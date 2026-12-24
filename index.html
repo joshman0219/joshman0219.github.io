@@ -383,27 +383,38 @@ const H = (n, i) => W.hourly[n][clamp(i, 0, W.n - 1)];
 const lightAt = (i) => { const s = W.sun[Math.floor(i / 24)] || W.sun[0], h = i % 24; return h + .5 > s[0] && h + .5 < s[1]; };
 const prob = (i) => H('precipitation_probability', i) ?? 0;
 const code = (i) => { const c = H('weather_code', i) ?? 3; return kind(c) && prob(i) < 25 ? 3 : c; };
-const wet = (i) => i < W.n && (kind(H('weather_code', i) ?? 0) ? prob(i) >= 25 : prob(i) >= 55);
+const wet = (i) => i < W.n && (kind(H('weather_code', i) ?? 0) ? prob(i) >= 25 : prob(i) >= 40);
 const wetKind = (i) => kind(H('weather_code', i) ?? 0) || (H('temperature_2m', i) <= 32 ? 'snow' : 'rain');
 const curT = () => R(W.current.temperature_2m);
 const fresh = () => (SAMPLE ? SAMPLE.got : Date.now()) - W.got < 5400e3;
-/* if the radar shows rain overhead that the forecast missed, the radar wins */
+/* the radar straight above, now and projected over the next hour; when it and the forecast disagree, the radar wins */
 let over = null;
-const overhead = () => !!over && over.wet && over.k === key(places[at]) && Date.now() - over.t < 12e5;
+const sky1 = () => over && over.k === key(places[at]) && Date.now() - over.t < 9e5 && over.a.length ? over.a.map((x) => ({ ...x, in: (x.time * 1000 - Date.now()) / 6e4 })) : null;
+const radarNow = () => { const a = sky1(); if (!a) return null; let b = a[0]; for (const x of a) if (x.in <= 3) b = x; return b; };
 const calcCode = () => fresh() ? W.current.weather_code : code(W.N);
-const byRadar = () => overhead() && !kind(calcCode());
+const byRadar = () => !!radarNow()?.wet && !kind(calcCode());
 const nowCode = () => byRadar() ? (W.current.temperature_2m <= 33 ? 71 : 61) : calcCode();
+const pixel = (u) => new Promise((ok, no) => {
+  const im = new Image(), t = setTimeout(no, 9000); im.crossOrigin = 'anonymous'; im.onerror = () => { clearTimeout(t); no(); };
+  im.onload = () => {
+    clearTimeout(t); try {
+      const c = document.createElement('canvas'); c.width = c.height = 13; const x = c.getContext('2d'); x.drawImage(im, 122, 122, 13, 13, 0, 0, 13, 13);
+      const d = x.getImageData(0, 0, 13, 13).data; let mid = 0, all = 0;
+      for (let q = 0; q < 169; q++) { const i = q * 4, px = q % 13, py = Math.floor(q / 13), hit = d[i + 3] > 200 && (d[i + 2] > d[i] + 40 || (d[i] > 170 && d[i + 2] < 90)); if (hit) { all++; if (Math.abs(px - 6) < 3 && Math.abs(py - 6) < 3) mid++; } }
+      ok({ wet: mid >= 12, near: all >= 42 });
+    } catch (e) { no(e); }
+  };
+  im.src = u;
+});
 async function lookUp(p, my) {
   if (over && over.k === key(p) && Date.now() - over.t < 24e4) return;
-  try {
-    const j = await getJSON('https://api.rainviewer.com/public/weather-maps.json'), f = j.radar.past.at(-1);
-    if (!f || Date.now() / 1000 - f.time > 1500) return;
-    const im = new Image(); im.crossOrigin = 'anonymous';
-    await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = `${j.host}${f.path}/256/7/${p.lat.toFixed(3)}/${p.lon.toFixed(3)}/2/0_0.png`; });
-    const c = document.createElement('canvas'); c.width = c.height = 5; const x = c.getContext('2d'); x.drawImage(im, 126, 126, 5, 5, 0, 0, 5, 5);
-    const d = x.getImageData(0, 0, 5, 5).data; let n = 0; for (let i = 0; i < 100; i += 4) if (d[i + 3] > 120 && (d[i + 2] > d[i] + 40 || (d[i] > 170 && d[i + 2] < 90))) n++;
-    if (my !== seq) return; const was = overhead(); over = { k: key(p), t: Date.now(), wet: n >= 15 }; if (W && was !== overhead()) render();
-  } catch {}
+  const soft = async (u) => { try { return await getJSON(u); } catch { return null; } };
+  const [rv, lw] = await Promise.all([soft('https://api.rainviewer.com/public/weather-maps.json'), soft('https://api.librewxr.net/public/weather-maps.json')]);
+  const now = Date.now() / 1000, list = [], tail = `/256/7/${p.lat.toFixed(3)}/${p.lon.toFixed(3)}/2/`, last = rv?.radar?.past?.at(-1);
+  if (last && now - last.time < 1500) list.push([last.time, rv.host + last.path + tail + '0_0.png']);
+  for (const f of lw?.radar?.nowcast || []) if (f.time > (last?.time || now - 900) && f.time < now + 4500) list.push([f.time, lw.host + f.path + tail + '0_0.png']);
+  const a = (await Promise.all(list.map(([time, u]) => pixel(u).then((x) => ({ time, ...x }), () => null)))).filter(Boolean);
+  if (my !== seq || !a.length) return; over = { k: key(p), t: Date.now(), a }; if (W) render();
 }
 const when = (i) => { const h = i % 24, d = Math.floor(i / 24) - W.D0; return (h === 0 ? 'midnight' : h === 12 ? 'noon' : clock(h)) + (d === 1 && h >= 5 ? ' tomorrow' : d > 1 ? ' ' + wd(parse(W.daily.time[W.D0 + d])) : ''); };
 
@@ -416,14 +427,29 @@ function soon() {
 }
 function soonStrip() {
   const a = soon(); if (!a || !a.some((x) => x.wet)) return '';
+  const sky = sky1(); if (sky && sky.length > 3 && sky.some((x) => x.wet) !== a.slice(0, 4).some((x) => x.wet)) return '';
   const top = Math.max(.05, ...a.map((x) => x.amt));
   return `<div class="soon" role="img" aria-label="Rain over the next two hours">${a.map((x) => `<i class="${x.wet ? '' : 'd'}" style="height:${x.wet ? Math.max(24, R(x.amt / top * 100)) : 9}%"></i>`).join('')}</div><div class="sl"><span>Now</span><span>1 hour</span><span>2 hours</span></div>`;
 }
 const mins = (m) => { const r = Math.max(5, R(m / 5) * 5); return r >= 105 ? '2 hours' : r >= 55 && r <= 65 ? 'an hour' : r + ' minutes'; };
 /* what the rain is doing: the one answer every screen shares */
 function rainStory() {
-  if (byRadar()) { const k = kind(nowCode()); return { on: true, k, radar: true, text: `Radar shows ${KW[k].toLowerCase()} over you now.` }; }
-  const st = hourStory(), a = soon(); if (!a) return st;
+  const st = hourStory(), a = soon(), sky = sky1(), rn = radarNow();
+  if (sky && rn) {
+    const k = kind(nowCode()) || (W.current.temperature_2m <= 33 ? 'snow' : 'rain'), K = KW[k], next = sky.filter((x) => x.in > rn.in), long = next.length && next.at(-1).in > 35;
+    if (rn.wet) {
+      const e = next.findIndex((x, i) => !x.wet && (i + 1 >= next.length || !next[i + 1].wet));
+      if (e >= 0) return { on: true, k, e: W.N + 1, soon: Math.max(5, next[e].in), text: `${K} now, easing in about ${mins(next[e].in)}.` };
+      return { on: true, k, radar: true, long, text: long ? `${K} for at least the next hour.` : `Radar shows ${K.toLowerCase()} over you now.` };
+    }
+    if (!kind(calcCode())) {
+      const j = next.findIndex((x) => x.wet);
+      if (j >= 0) return { on: false, k, s: W.N, e: W.N + 1, soon: Math.max(5, next[j].in), text: `${K} could reach you in about ${mins(next[j].in)}.` };
+      if (rn.near || next.some((x) => x.near)) return { on: false, k, s: W.N, e: W.N + 1, near: true, text: 'Showers nearby over the next hour.' };
+      if (long) return st;
+    }
+  }
+  if (!a) return st;
   const on = !!kind(nowCode()) || (a[0].wet && a[0].in === 0);
   if (on) {
     const e = a.findIndex((x, i) => i && !x.wet && (i + 1 >= a.length || !a[i + 1].wet)); if (e < 1) return st;
@@ -464,7 +490,7 @@ function hourStory() {
     return { on: false, s, e, k, text: top >= 50 ? (e - s >= 3 && e < s + 30 ? `${K} from about ${when(s)} to ${when(e)}.` : `${K} likely around ${when(s)}.`) : `A chance of ${K.toLowerCase()} around ${when(s)}.` };
   }
   let d = W.D0 + 1; while (d < W.daily.time.length && d < W.D0 + 8 && (W.daily.precipitation_probability_max[d] ?? 0) < 30 && !(s < W.n && Math.floor(s / 24) === d)) d++;
-  return { on: false, s: s < W.n ? s : null, text: d >= W.D0 + 8 ? 'Dry all week.' : d - 1 <= W.D0 ? 'Dry for the rest of today.' : `Dry through ${d - 1 === W.D0 + 1 ? 'tomorrow' : wd(parse(W.daily.time[d - 1]))}.` };
+  return { on: false, s: s < W.n ? s : null, text: d >= W.D0 + 8 ? 'Dry all week.' : d - 1 <= W.D0 ? (W.h < 19 ? 'Dry for the rest of today.' : 'Rain possible tomorrow.') : `Dry through ${d - 1 === W.D0 + 1 ? 'tomorrow' : wd(parse(W.daily.time[d - 1]))}.` };
 }
 
 /* ---------- drawing ---------- */
@@ -500,7 +526,7 @@ function drawToday() {
   $('scrub').value = h; $('scrub').setAttribute('aria-valuetext', clock(h) + ', ' + $('temp').textContent);
   const [sr, ss] = W.sun[W.D0], nx = story.on ? story.e : story.s;
   let nt = 'Not soon';
-  if (story.radar) nt = 'See radar';
+  if (story.radar) nt = story.long ? 'Over an hour' : 'See radar'; else if (story.near) nt = 'Nearby';
   else if (story.soon != null) nt = story.soon < 5 ? 'Any minute' : `In ${Math.max(5, R(story.soon / 5) * 5)} min`;
   else if (nx != null) { const d = Math.floor(nx / 24) - W.D0; nt = d === 0 || (d === 1 && nx % 24 < 5) ? (nx % 24 ? clock(nx % 24) : 'Midnight') : d === 1 ? 'Tomorrow' : d < 7 ? wd(parse(W.daily.time[W.D0 + d])) : MO[new Date(parse(W.daily.time[W.D0 + d])).getUTCMonth()].slice(0, 3) + ' ' + new Date(parse(W.daily.time[W.D0 + d])).getUTCDate(); }
   const sunNext = W.h < sr ? ['Sunrise', sr] : W.h < ss ? ['Sunset', ss] : ['Sunrise', (W.sun[W.D0 + 1] || W.sun[W.D0])[0]];
