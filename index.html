@@ -711,7 +711,10 @@ function frame(i) {
   $('rs').setAttribute('aria-valuetext', c + ', ' + $('rrel').textContent + (f.f ? ', forecast' : ''));
   $('rtag').textContent = f.f ? 'Forecast' : 'Radar'; $('rtag').className = f.f ? 'f' : '';
   frames.forEach((l, j) => l && l.setOpacity(j === i ? (f.src === 'h' ? .72 : .8) : 0));
+  state();
 }
+/* a picture that is missing must never pass for dry weather */
+function state() { const l = frames[fr]; $('rmsg').textContent = l && l.ok ? '' : l && l.ok === false ? 'This picture didn’t load, so there may be rain it isn’t showing.' : 'Loading…'; }
 function play(on) {
   clearTimeout(timer); $('rplay').innerHTML = on ? PAUSE : PLAY; $('rplay').setAttribute('aria-label', on ? 'Pause' : 'Play'); $('rplay').dataset.on = on ? 1 : '';
   if (!on) return;
@@ -737,12 +740,13 @@ function fill(still) {
   const next = () => {
     if (mine !== run || !order.length) return; const i = order.shift(), f = FR[i], old = frames[i], l = layer(f); let bad = 0, done = false;
     const end = () => {
-      if (done || mine !== run) return; done = true; l.ok = bad < 2; if (old) old.remove();
-      if (i === nowI) $('rmsg').textContent = l.ok ? '' : 'The radar isn’t answering right now. Try again in a few minutes.';
+      if (done || mine !== run) return; done = true; l.ok = !bad; if (old) old.remove();
+      if (bad && !f.again) { f.again = 1; order.push(i); }
+      if (i === fr) state();
       if (!started && ready() > 4 && !$('rsheet').hidden) { started = true; play(true); }
       next();
     };
-    l.on('tileerror', () => bad++).on('load', end); setTimeout(end, 8000); frames[i] = l; l.addTo(map); if (i === fr) l.setOpacity(.8);
+    l.on('tileerror', () => bad++).on('load', end); setTimeout(end, 8000); frames[i] = l; l.addTo(map); if (i === fr) { l.setOpacity(.8); if (!old) state(); }
   };
   next();
 }
@@ -750,20 +754,20 @@ async function timeline(p, still) {
   if (Date.now() - gotAt < 3e5 && gotFor === key(p) && ready() > 3) { frame(nowI); return play(!still); }
   const soonest = async (u) => { try { return await getJSON(u); } catch { return null; } };
   const [rv, lw, hr] = await Promise.all([getJSON('https://api.rainviewer.com/public/weather-maps.json'), soonest('https://api.librewxr.net/public/weather-maps.json'), inUS(p) ? soonest('https://mesonet.agron.iastate.edu/data/gis/images/4326/hrrr/refd_1080.json') : null]);
-  frames.forEach((l) => l && l.remove()); frames = [];
+  frames.forEach((l) => l && l.remove()); frames = []; FR = [];
   const T = '/512/{z}/{x}/{y}/2/1_1.png', now = Date.now() / 1000;
   FR = rv.radar.past.slice(-7).map((f) => ({ time: f.time, url: rv.host + f.path + T })); nowI = FR.length - 1;
   let last = FR[nowI].time;
   for (const f of lw?.radar?.nowcast || []) if (f.time > last && f.time < now + 4500) { FR.push({ time: f.time, f: 1, src: 'n', url: lw.host + f.path + T }); last = f.time; }
   if (hr?.model_init_utc) {
     const t0 = Date.parse(hr.model_init_utc) / 1000, id = hr.model_init_utc.replace(/\D/g, '').slice(0, 12);
-    for (let t = Math.ceil((last + 600) / 1800) * 1800; t <= now + 4.2 * 3600; t += 1800) { const m = (t - t0) / 60; if (m >= 0 && m <= 1080) FR.push({ time: t, f: 1, src: 'h', url: `https://mesonet.agron.iastate.edu/c/tile.py/1.0.0/hrrr::REFD-F${String(m).padStart(4, '0')}-${id}/{z}/{x}/{y}.png` }); }
+    for (let t = Math.ceil((last + 600) / 1800) * 1800; t <= now + 4.2 * 3600; t += 1800) { const m = (t - t0) / 60; if (m >= 0 && m <= 1080) FR.push({ time: t, f: 1, src: 'h', url: `https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/hrrr::REFD-F${String(m).padStart(4, '0')}-${id}/{z}/{x}/{y}.png` }); }
   }
   gotAt = Date.now(); gotFor = key(p); ruler(); frame(nowI); fill(still);
 }
 $('radar').onclick = async () => {
   const p = places[at]; sheet('rsheet', true); $('rdone').focus(); play(false);
-  if (!ready()) $('rmsg').textContent = 'Loading the radar…';
+  if (!ready()) $('rmsg').textContent = 'Loading…';
   try {
     await need();
     const c = [p.lat, p.lon], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
