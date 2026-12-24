@@ -463,8 +463,11 @@ function dayInfo(d) {
   k = k || kind(D.weather_code[d]) || (hi <= 33 ? 'snow' : 'rain');
   const cs = []; for (let i = d * 24 + 8; i < d * 24 + 18 && i < W.n; i++) cs.push(Math.min(H('weather_code', i) ?? 3, 3)); cs.sort((a, b) => a - b);
   const c = cs.length ? cs[cs.length >> 1] : Math.min(D.weather_code[d], 3), gust = D.wind_gusts_10m_max[d] ?? 0, isWet = best >= 30;
-  const wear = hi < 34 ? 'Bundle up.' : hi < 50 ? 'Coat weather.' : hi < 63 ? 'Light jacket.' : hi < 78 ? 'Comfortable.' : hi < 88 ? 'Warm, short sleeves.' : 'Hot. Drink water.';
-  const say = isWet ? `${wear} ${k === 'rain' ? (best >= 60 ? 'Bring an umbrella' : 'Might need an umbrella') : k === 'storm' ? 'Storms possible' : k === 'snow' ? 'Snow possible' : 'Watch for ice'}${first > from && first % 24 > 9 ? ` from about ${clock(first % 24)}` : ''}.`
+  /* clothes and umbrella go by the waking hours, since a day's high or its rain can fall overnight */
+  const awake = []; let pAwake = 0; for (let h = 7; h < 23; h++) { const i = d * 24 + h; if (i >= W.n) break; if (h >= 8 && h <= 20 && H('temperature_2m', i) != null) awake.push(H('temperature_2m', i)); if (i >= from) pAwake = Math.max(pAwake, prob(i)); }
+  const dm = awake.length ? R(Math.max(...awake)) : hi, night = hi - dm >= 8, late = night && !([0, 1, 2, 3, 4, 5, 6, 7].some((h) => H('temperature_2m', d * 24 + h) >= hi - 2));
+  const wear = dm < 34 ? 'Bundle up.' : dm < 50 ? 'Coat weather.' : dm < 63 ? 'Light jacket.' : dm < 78 ? 'Comfortable.' : dm < 88 ? 'Warm, short sleeves.' : 'Hot. Drink water.';
+  const say = night ? `${wear} ${late ? `About ${dm}° in the day, ${hi}° late at night.` : `The ${hi}° is overnight, then about ${dm}° in the day.`}${pAwake >= 50 ? ` ${KW[k]} too.` : ''}` : isWet && pAwake < 30 && awake.length && d !== W.D0 ? `${wear} ${KW[k]} mainly overnight.` : isWet ? `${wear} ${k === 'rain' ? (best >= 60 ? 'Bring an umbrella' : 'Might need an umbrella') : k === 'storm' ? 'Storms possible' : k === 'snow' ? 'Snow possible' : 'Watch for ice'}${first > from && first % 24 > 9 ? ` from about ${clock(first % 24)}` : ''}.`
     : `${wear} ${gust >= 35 ? 'Windy, with gusts near ' + R(gust) + '.' : lo <= 32 && hi > 34 ? 'Freezing overnight.' : c <= 1 ? 'Plenty of sun.' : c === 2 ? 'Some sun.' : 'Mostly cloudy, no rain.'}`;
   return { hi, lo, p: Math.max(0, best), k, c, isWet, say, word: isWet ? KW[k] : gust >= 35 ? 'Windy' : word(c, true) };
 }
