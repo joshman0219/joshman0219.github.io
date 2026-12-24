@@ -1,0 +1,13 @@
+<!DOCTYPE html><meta charset="utf-8"><title>t</title><pre id="o"></pre><script>
+const o=document.getElementById('o'),log=(s)=>{o.textContent+=s+'\n'};
+const img=(n,u)=>new Promise(r=>{const t=performance.now(),i=new Image();i.crossOrigin='anonymous';i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);let q={};try{const d=x.getImageData(0,0,i.width,i.height).data;for(let k=0;k<d.length;k+=4)if(d[k+3]){const h=[d[k],d[k+1],d[k+2],d[k+3]].join();q[h]=(q[h]||0)+1}}catch(e){q='taint'}log(n+' ok '+i.width+' '+Math.round(performance.now()-t)+'ms '+JSON.stringify(Object.entries(q).sort((a,b)=>b[1]-a[1]).slice(0,70).map(e=>e[0]).join(' ')));r()};i.onerror=()=>{log(n+' FAIL '+Math.round(performance.now()-t));r()};i.src=u});
+const js=async(n,u)=>{try{const r=await fetch(u);log(n+' '+(await r.text()).slice(0,900))}catch(e){log(n+' FAIL '+e)}};
+(async()=>{
+const z=new Date(Date.now()-115*6e4).toISOString().slice(0,13).replace(/[-T]/g,'')+'00';log(z);
+await js('iemjson','https://mesonet.agron.iastate.edu/data/gis/images/4326/hrrr/refd_1080.json');
+await img('iem','https://mesonet.agron.iastate.edu/c/tile.py/1.0.0/hrrr::REFD-F0180-'+z+'/6/17/25.png');
+await img('iem2','https://mesonet.agron.iastate.edu/c/tile.py/1.0.0/hrrr::REFD-F0195-'+z+'/6/17/25.png');
+await js('lib','https://api.librewxr.net/public/weather-maps.json');
+try{const j=await(await fetch('https://api.librewxr.net/public/weather-maps.json')).json();for(const f of [j.radar.past.at(-1),...j.radar.nowcast].slice(0,7))await img('lib'+f.time,j.host+f.path+'/512/6/17/25/2/1_1.png')}catch(e){log('x'+e)}
+const k=await(await fetch('https://api.rainviewer.com/public/weather-maps.json')).json();await img('rv',k.host+k.radar.past.at(-1).path+'/512/6/17/25/2/1_1.png');log('DONE')})()
+</script>
