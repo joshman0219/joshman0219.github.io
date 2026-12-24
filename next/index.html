@@ -64,7 +64,7 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .head b{display:block;font-size:20px;font-weight:500;line-height:1.2}
 #stamp{display:block;font-size:14px;line-height:1.3;opacity:.92}
-.tools{display:flex;align-items:center;margin-top:-6px}
+.tools svg{flex:none}.tools{flex:none;display:flex;align-items:center;margin-top:-6px}
 #radar{height:40px;padding:0 14px 0 11px;border-radius:20px;background:var(--tp,rgba(255,255,255,.18));display:flex;align-items:center;gap:7px;font-weight:500;text-shadow:none;margin-right:6px}
 .pin{width:44px;height:44px;margin:0 -10px 0 0;display:grid;place-items:center;flex:none}
 #temp{font-size:clamp(76px,12.6vh,116px);line-height:.95;font-weight:500;letter-spacing:-.045em;margin:4px 0 6px -5px;min-height:.95em;font-variant-numeric:tabular-nums}
@@ -362,7 +362,7 @@ async function load(force) {
   if (c) { use(c.d, c.got); render(); }
   if (!c || force || Date.now() - c.got > 6e5) {
     try { const d = await getJSON(`${FC}&latitude=${p.lat}&longitude=${p.lon}`); if (my !== seq) return; store.set('fc.' + k, { d, got: Date.now() }); err = ''; use(d, Date.now()); }
-    catch { if (my !== seq) return; err = 'Can’t reach the weather service. Tap here to try again.'; }
+    catch { if (my !== seq) return; err = 'Can’t reach the weather service. Tap to try again.'; setTimeout(() => { if (my === seq && err && !document.hidden) load(true); }, 3e4); }
     render();
   }
   getJSON(`https://api.weather.gov/alerts/active?point=${p.lat.toFixed(4)},${p.lon.toFixed(4)}`).then((a) => { if (my !== seq) return; alerts = (a.features || []).map((f) => f.properties).filter((x) => x && x.status === 'Actual'); drawAlert(); }).catch(() => {});
