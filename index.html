@@ -79,7 +79,7 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 </style>
 <section class="view" id="today" aria-label="Today">
 <svg id="scene" aria-hidden="true" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice">
-<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0"/><stop offset=".18"/><stop offset=".37"/><stop offset=".5"/><stop offset=".65"/></linearGradient></defs>
+<defs><linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe6ea" stop-opacity="0"/><stop offset=".6" stop-color="#dfe6ea"/></linearGradient><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0"/><stop offset=".18"/><stop offset=".37"/><stop offset=".5"/><stop offset=".65"/></linearGradient></defs>
 <rect width="390" height="844" fill="url(#sky)"/>
 <path id="stars" fill="#fff"/>
 <g transform="translate(0 -78)">
@@ -92,7 +92,7 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 </g><path id="bolt" d="M282 391L262 425H278L266 458L302 415H285L298 391Z" fill="#ffe27a"/></g>
 <path data-f="ridgeA" d="M0 528C28 508 44 474 66 470S104 506 122 498 160 430 184 428 226 502 248 500 292 458 312 458 362 506 390 516V844H0Z"/>
 <path d="M184 428C168 429 153 459 141 478C152 474 158 466 166 470S178 482 186 472 200 476 211 478C202 456 195 428 184 428ZM66 470C52 472 40 488 30 503C42 500 48 492 56 496S72 498 80 492 90 494 95 495C84 484 77 469 66 470ZM312 458C301 458 285 472 271 486C284 484 290 479 298 484S314 482 322 478 334 484 344 486C332 472 323 458 312 458Z" fill="#fff" opacity=".62"/>
-<rect id="fog" y="400" width="390" height="200" fill="#dfe6ea"/>
+<rect id="fog" y="380" width="390" height="230" fill="url(#mist)"/>
 <path data-f="ridgeB" d="M0 566C70 528 130 536 200 560S330 552 390 526V844H0Z"/>
 <path data-s=".7" d="M0 566C70 528 130 536 200 560S330 552 390 526V540C330 566 270 584 200 572S70 540 0 580Z" fill="#fff"/>
 <g id="trees">
@@ -223,7 +223,8 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 #rtime small i{width:56px;height:8px;border-radius:4px;background:linear-gradient(90deg,#3fa9e8,#1fb01f 35%,#f5d800 65%,#e02a1a)}
 #rs{width:100%;height:34px;margin:0;accent-color:#ffc163}
 #rmsg{position:absolute;z-index:1;inset:0;display:grid;place-items:center;text-align:center;padding:40px;font-size:18px;pointer-events:none}
-#map .maplibregl-ctrl-bottom-right{bottom:calc(env(safe-area-inset-bottom) + 2px)}#map .maplibregl-ctrl-attrib{font-size:11px;color:#222}
+#map{background:#1d2a4d;z-index:0;font:inherit}.base{filter:invert(1) hue-rotate(185deg) brightness(.82) contrast(.82) saturate(.75)}
+#map .leaflet-control-attribution{margin-bottom:calc(env(safe-area-inset-bottom) + 4px);font-size:11px;background:rgba(16,27,63,.75);color:#d5dcf2}#map .leaflet-control-attribution a{color:#fff}
 .dotme{width:18px;height:18px;border-radius:50%;background:#ffc163;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.5)}
 </style>
 <div class="sheet" id="rsheet" role="dialog" aria-modal="true" aria-label="Radar" hidden><div id="map"></div><p id="rmsg" role="status"></p><button id="rdone">Done</button>
@@ -527,7 +528,7 @@ function scene(h, live) {
   op('moon', night * clamp(1 - gloom * 1.05)); op('stars', night * clamp(.95 - cl * .8)); op('clouds', cl);
   const dk = clamp(night + (up ? 0 : .3)), ca = mixA(mixA(hex('#f6f7f9'), hex('#4a5480'), dk), mixA(c.mid, c.low, .55), gloom), cb = mixA(mixA(hex('#dfe8ef'), hex('#3e4873'), dk), mixA(c.top, c.mid, .7), gloom);
   all('[data-c]').forEach((e) => e.setAttribute('fill', rgb(e.dataset.c === 'a' ? ca : cb)));
-  op('fog', c0 === 45 || c0 === 48 ? lerp(.5, .16, night) : 0); op('bolt', c0 >= 95 ? .95 : 0);
+  op('fog', c0 === 45 || c0 === 48 ? lerp(.75, .34, night) : 0); op('bolt', c0 >= 95 ? .95 : 0);
   const shade = clamp(night * .72 + gloom * .22);
   all('[data-t]').forEach((e) => { const t = e.dataset.t; e.setAttribute('fill', t === 'trunk' ? rgb(c.pine) : S.trees ? rgb(mixA(hex(S.trees[t]), c.pine, shade)) : 'none'); });
   $('trees').setAttribute('display', S.trees ? 'inline' : 'none');
@@ -665,41 +666,39 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('rsheet').
 /* radar: the last 50 minutes, in 5 minute steps */
 const inUS = () => { const p = places[at]; return !!p && !SAMPLE && p.lat > 24 && p.lat < 50 && p.lon > -126 && p.lon < -66; };
 const FR = Array.from({ length: 11 }, (_, i) => 50 - i * 5), PLAY = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.500v15l13-7.500Z"/></svg>', PAUSE = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
-let map = null, me = null, fr = 10, timer = 0, stamp5 = 0, lib = null;
-const need = () => lib ||= new Promise((ok, no) => { const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'vendor/maplibre-gl.css'; document.head.append(c); const x = document.createElement('script'); x.src = 'vendor/maplibre-gl.js'; x.onload = ok; x.onerror = () => { lib = null; no(); }; document.head.append(x); });
+let map = null, me = null, frames = [], fr = 10, timer = 0, stamp5 = 0, lib = null;
+const need = () => lib ||= new Promise((ok, no) => { const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'vendor/leaflet.css'; document.head.append(c); const x = document.createElement('script'); x.src = 'vendor/leaflet.js'; x.onload = ok; x.onerror = () => { lib = null; no(); }; document.head.append(x); });
 function frame(i) {
   fr = i; $('rs').value = i; $('rwhen').textContent = FR[i] ? `${FR[i]} minutes ago` : 'Latest';
-  if (map && map.getLayer('r0')) FR.forEach((_, j) => map.setPaintProperty('r' + j, 'raster-opacity', j === i ? .78 : 0));
+  frames.forEach((l, j) => l.setOpacity(j === i ? .72 : 0));
 }
 function play(on) {
   clearTimeout(timer); $('rplay').innerHTML = on ? PAUSE : PLAY; $('rplay').setAttribute('aria-label', on ? 'Pause' : 'Play'); $('rplay').dataset.on = on ? 1 : '';
   if (on) { const go = () => { frame((fr + 1) % 11); timer = setTimeout(go, fr === 10 ? 1900 : 420); }; timer = setTimeout(go, 700); }
 }
 function layers() {
-  const t = Math.floor(Date.now() / 3e5); if (t === stamp5 && map.getLayer('r0')) return; stamp5 = t;
-  const under = map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
-  FR.forEach((m, i) => {
-    if (map.getLayer('r' + i)) map.removeLayer('r' + i); if (map.getSource('r' + i)) map.removeSource('r' + i);
-    map.addSource('r' + i, { type: 'raster', tileSize: 256, maxzoom: 9, tiles: [`https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913${m ? '-m' + String(m).padStart(2, '0') + 'm' : ''}/{z}/{x}/{y}.png?t=${t}`] });
-    map.addLayer({ id: 'r' + i, type: 'raster', source: 'r' + i, paint: { 'raster-opacity': i === fr ? .78 : 0, 'raster-fade-duration': 0, 'raster-opacity-transition': { duration: 0 } } }, under);
-  });
+  const t = Math.floor(Date.now() / 3e5); if (t === stamp5) return; stamp5 = t;
+  frames.forEach((l) => l.remove());
+  frames = FR.map((m, i) => L.tileLayer(`https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913${m ? '-m' + String(m).padStart(2, '0') + 'm' : ''}/{z}/{x}/{y}.png?t=${t}`, { opacity: i === fr ? .72 : 0, maxNativeZoom: 9, maxZoom: 11, zIndex: 5, className: 'rad', keepBuffer: 1, updateWhenZooming: false, attribution: i ? '' : 'Radar: <a href="https://mesonet.agron.iastate.edu/">Iowa State</a>' }).addTo(map));
 }
 $('radar').onclick = async () => {
-  const p = places[at]; sheet('rsheet', true); $('rdone').focus(); fr = 10; frame(10);
+  const p = places[at]; sheet('rsheet', true); $('rdone').focus(); fr = 10; frame(10); play(false);
   if (!map) $('rmsg').textContent = 'Loading the radar…';
   try {
     await need();
-    const c = [p.lon, p.lat], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const c = [p.lat, p.lon], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!map) {
-      map = new maplibregl.Map({ container: 'map', style: 'https://tiles.openfreemap.org/styles/fiord', center: c, zoom: 6.6, minZoom: 3, maxZoom: 10, dragRotate: false, pitchWithRotate: false, attributionControl: { compact: false, customAttribution: 'Radar: Iowa State' } });
-      map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation();
-      const el = document.createElement('div'); el.className = 'dotme'; me = new maplibregl.Marker({ element: el }).setLngLat(c).addTo(map);
-      map.on('load', () => { $('rmsg').textContent = ''; layers(); frame(10); play(!still); });
-      map.on('error', () => { if (!map.isStyleLoaded() && !map.getLayer('r0')) $('rmsg').textContent = 'The map didn’t load. Check your connection, then close this and open it again.'; });
-    } else { map.resize(); map.jumpTo({ center: c, zoom: 6.6 }); me.setLngLat(c); if (map.isStyleLoaded() || map.getLayer('r0')) { layers(); frame(10); play(!still); } }
+      map = L.map('map', { zoomControl: false, minZoom: 4, maxZoom: 11, maxBounds: [[15, -140], [58, -50]] }).setView(c, 7);
+      map.attributionControl.setPrefix('');
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { className: 'base', maxZoom: 11, zIndex: 1, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
+      me = L.marker(c, { icon: L.divIcon({ className: 'dotme', iconSize: [18, 18] }), interactive: false, keyboard: false }).addTo(map);
+    } else { map.invalidateSize(); map.setView(c, 7, { animate: false }); me.setLatLng(c); }
+    layers(); $('rmsg').textContent = '';
+    let bad = 0; frames[10].on('tileerror', () => { if (++bad === 4) $('rmsg').textContent = 'The radar isn’t answering right now. Try again in a few minutes.'; }).on('tileload', () => { $('rmsg').textContent = ''; });
+    if (!$('rsheet').hidden) play(!still);
   } catch { $('rmsg').textContent = 'The radar didn’t load. Check your connection, then close this and open it again.'; }
 };
-$('rdone').onclick = () => { play(false); sheet('rsheet', false); if (map && !map.getLayer('r0')) { map.remove(); map = null; } $('radar').focus(); };
+$('rdone').onclick = () => { play(false); sheet('rsheet', false); $('radar').focus(); };
 $('rplay').onclick = () => play(!$('rplay').dataset.on);
 $('rs').oninput = (e) => { play(false); frame(+e.target.value); };
 
