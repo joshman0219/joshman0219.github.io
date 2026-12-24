@@ -210,7 +210,7 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 <form id="find"><input id="q" aria-label="City or ZIP code" placeholder="City or ZIP code" autocomplete="off" enterkeyhint="search"><button class="btn">Search</button></form>
 <button class="btn q" id="here">Use where I am now</button>
 <p id="msg" role="status"></p><div id="found"></div><div id="saved"></div>
-<p class="credit">Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Alerts by the US National Weather Service. Radar by <a href="https://mesonet.agron.iastate.edu/" target="_blank" rel="noopener">Iowa State</a>. Keep your phone’s emergency alerts on too.</p>
+<p class="credit">Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Alerts by the US National Weather Service. Radar by <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a>. Keep your phone’s emergency alerts on too.</p>
 </div>
 <style>
 #rsheet{padding:0;overflow:hidden;background:#1d2a4d}
@@ -220,15 +220,15 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 #rplay{width:48px;height:48px;border-radius:24px;background:#ffc163;color:var(--ink);display:grid;place-items:center;grid-row:1/3}
 #rtime{font-size:17px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
 #rtime small{font-size:13px;font-weight:400;color:var(--soft);display:flex;align-items:center;gap:6px}
-#rtime small i{width:56px;height:8px;border-radius:4px;background:linear-gradient(90deg,#3fa9e8,#1fb01f 35%,#f5d800 65%,#e02a1a)}
+#rtime small i{width:56px;height:8px;border-radius:4px;background:linear-gradient(90deg,#8fdcee,#0a92c8 30%,#ffe600 55%,#ff8a00 75%,#d01212)}
 #rs{width:100%;height:34px;margin:0;accent-color:#ffc163}
-#rmsg{position:absolute;z-index:1;inset:0;display:grid;place-items:center;text-align:center;padding:40px;font-size:18px;pointer-events:none}
-#map{background:#1d2a4d;z-index:0;font:inherit}.base{filter:invert(1) hue-rotate(185deg) brightness(.82) contrast(.82) saturate(.75)}
+#rmsg{position:absolute;z-index:1;inset:0;display:grid;place-items:center;text-align:center;padding:40px;font-size:18px;pointer-events:none;text-shadow:0 0 14px #101b3f,0 0 6px #101b3f}
+#map{background:#1d2a4d;z-index:0;font:inherit}.base{filter:invert(1) hue-rotate(185deg) brightness(.95) contrast(.74) saturate(.45) sepia(.25) hue-rotate(185deg)}
 #map .leaflet-control-attribution{margin-bottom:calc(env(safe-area-inset-bottom) + 4px);font-size:11px;background:rgba(16,27,63,.75);color:#d5dcf2}#map .leaflet-control-attribution a{color:#fff}
 .dotme{width:18px;height:18px;border-radius:50%;background:#ffc163;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.5)}
 </style>
 <div class="sheet" id="rsheet" role="dialog" aria-modal="true" aria-label="Radar" hidden><div id="map"></div><p id="rmsg" role="status"></p><button id="rdone">Done</button>
-<div id="rbar"><button id="rplay" aria-label="Pause"></button><div id="rtime"><span id="rwhen"></span><small>Light<i></i>Heavy</small></div><input id="rs" type="range" min="0" max="10" step="1" value="10" aria-label="Radar time"></div></div>
+<div id="rbar"><button id="rplay" aria-label="Pause"></button><div id="rtime"><span id="rwhen"></span><small>Light<i></i>Heavy</small></div><input id="rs" type="range" min="0" max="6" step="1" value="6" aria-label="Radar time"></div></div>
 <div class="sheet" id="asheet" role="dialog" aria-modal="true" aria-label="Weather alert" hidden><header><h1 id="atitle"></h1><button id="adone">Done</button></header><p id="atext"></p></div>
 </div>
 
@@ -475,7 +475,7 @@ function drawToday() {
   const kw = story.k ? KW[story.k] : 'Rain';
   const bo = bestOut();
   $('facts').innerHTML = [[story.on ? `${kw} ends` : `Next ${(story.k ? kw : 'rain').toLowerCase()}`, nt], ['Wind', R(live ? W.current.wind_speed_10m : lerpH('wind_speed_10m', h)) + ' mph'], ['Humidity', R(live ? W.current.relative_humidity_2m : lerpH('relative_humidity_2m', h)) + '%'], bo || ['UV today', '–'], ['Air quality', air(aqi)], [sunNext[0], clock(sunNext[1], 1).replace(/\s[AP]M/, '')]].map(([a, b]) => `<div><span>${a}</span><b>${esc(b)}</b></div>`).join('');
-  $('radar').hidden = !inUS();
+  $('radar').hidden = !hasRadar();
   scene(h, live);
 }
 
@@ -663,44 +663,54 @@ $('alert').onclick = () => { $('atitle').textContent = alerts[0].event; $('atext
 $('adone').onclick = () => { sheet('asheet', false); $('alert').focus(); };
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('rsheet').hidden) $('rdone').click(); else if (!$('asheet').hidden) $('adone').click(); else if (!$('places').hidden && places.length) $('pdone').click(); } });
 
-/* radar: the last 50 minutes, in 5 minute steps */
-const inUS = () => { const p = places[at]; return !!p && !SAMPLE && p.lat > 24 && p.lat < 50 && p.lon > -126 && p.lon < -66; };
-const FR = Array.from({ length: 11 }, (_, i) => 50 - i * 5), PLAY = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.500v15l13-7.500Z"/></svg>', PAUSE = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
-let map = null, me = null, frames = [], fr = 10, timer = 0, stamp5 = 0, lib = null;
+/* radar: the last hour, in 10 minute steps; newest first, then the older ones one by one */
+const hasRadar = () => !!places[at] && !SAMPLE;
+const PLAY = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.500v15l13-7.500Z"/></svg>', PAUSE = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+let map = null, me = null, frames = [], FR = [], fr = 0, timer = 0, gotAt = 0, lib = null;
 const need = () => lib ||= new Promise((ok, no) => { const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'vendor/leaflet.css'; document.head.append(c); const x = document.createElement('script'); x.src = 'vendor/leaflet.js'; x.onload = ok; x.onerror = () => { lib = null; no(); }; document.head.append(x); });
+const ready = () => frames.filter((l) => l && l.ok).length;
 function frame(i) {
-  fr = i; $('rs').value = i; $('rwhen').textContent = FR[i] ? `${FR[i]} minutes ago` : 'Latest';
-  frames.forEach((l, j) => l.setOpacity(j === i ? .72 : 0));
+  fr = i; $('rs').value = i; const m = FR[i] ? Math.max(0, R((Date.now() / 1000 - FR[i].time) / 60)) : 0;
+  $('rwhen').textContent = !FR[i] ? '' : i === FR.length - 1 ? 'Latest' : `${m} minutes ago`;
+  frames.forEach((l, j) => l && l.setOpacity(j === i ? .8 : 0));
 }
 function play(on) {
   clearTimeout(timer); $('rplay').innerHTML = on ? PAUSE : PLAY; $('rplay').setAttribute('aria-label', on ? 'Pause' : 'Play'); $('rplay').dataset.on = on ? 1 : '';
-  if (on) { const go = () => { frame((fr + 1) % 11); timer = setTimeout(go, fr === 10 ? 1900 : 420); }; timer = setTimeout(go, 700); }
+  if (!on) return;
+  const go = () => { const n = FR.length; let i = fr; do i = (i + 1) % n; while (i !== fr && !frames[i]?.ok); frame(i); timer = setTimeout(go, i === n - 1 ? 1900 : 520); };
+  timer = setTimeout(go, 700);
 }
-function layers() {
-  const t = Math.floor(Date.now() / 3e5); if (t === stamp5) return; stamp5 = t;
-  frames.forEach((l) => l.remove());
-  frames = FR.map((m, i) => L.tileLayer(`https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913${m ? '-m' + String(m).padStart(2, '0') + 'm' : ''}/{z}/{x}/{y}.png?t=${t}`, { opacity: i === fr ? .72 : 0, maxNativeZoom: 9, maxZoom: 11, zIndex: 5, className: 'rad', keepBuffer: 1, updateWhenZooming: false, attribution: i ? '' : 'Radar: <a href="https://mesonet.agron.iastate.edu/">Iowa State</a>' }).addTo(map));
+async function layers(still) {
+  if (Date.now() - gotAt < 3e5 && ready()) return play(!still);
+  const j = await getJSON('https://api.rainviewer.com/public/weather-maps.json');
+  frames.forEach((l) => l && l.remove()); frames = []; FR = j.radar.past.slice(-7); gotAt = Date.now(); $('rs').max = FR.length - 1;
+  const mine = gotAt, last = FR.length - 1; let bad = 0; fr = last;
+  const addOne = (i) => {
+    if (mine !== gotAt || i < 0) return;
+    const l = L.tileLayer(`${j.host}${FR[i].path}/512/{z}/{x}/{y}/2/1_1.png`, { tileSize: 512, zoomOffset: -1, maxNativeZoom: 8, maxZoom: 11, opacity: i === fr ? .8 : 0, zIndex: 5, keepBuffer: 0, updateWhenZooming: false, attribution: i === last ? 'Radar: <a href="https://www.rainviewer.com/">RainViewer</a>' : '' });
+    let next = false; const on = () => { if (next) return; next = true; l.ok = !l.fail; if (i === last) { $('rmsg').textContent = l.ok ? '' : 'The radar isn’t answering right now. Try again in a few minutes.'; } if (!l.ok && i === last) { gotAt = 0; return; } if (i === Math.max(0, last - 2) && !still && !$('rsheet').hidden) play(true); addOne(i - 1); };
+    l.on('tileerror', () => { if (++bad > 3) l.fail = true; }).on('load', on); setTimeout(on, 7000); frames[i] = l; l.addTo(map); frame(fr);
+  };
+  addOne(last);
 }
 $('radar').onclick = async () => {
-  const p = places[at]; sheet('rsheet', true); $('rdone').focus(); fr = 10; frame(10); play(false);
-  if (!map) $('rmsg').textContent = 'Loading the radar…';
+  const p = places[at]; sheet('rsheet', true); $('rdone').focus(); play(false);
+  if (!ready()) $('rmsg').textContent = 'Loading the radar…';
   try {
     await need();
     const c = [p.lat, p.lon], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!map) {
-      map = L.map('map', { zoomControl: false, minZoom: 4, maxZoom: 11, maxBounds: [[15, -140], [58, -50]] }).setView(c, 7);
+      map = L.map('map', { zoomControl: false, minZoom: 4, maxZoom: 11 }).setView(c, 7);
       map.attributionControl.setPrefix('');
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { className: 'base', maxZoom: 11, zIndex: 1, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
       me = L.marker(c, { icon: L.divIcon({ className: 'dotme', iconSize: [18, 18] }), interactive: false, keyboard: false }).addTo(map);
     } else { map.invalidateSize(); map.setView(c, 7, { animate: false }); me.setLatLng(c); }
-    layers(); $('rmsg').textContent = '';
-    let bad = 0; frames[10].on('tileerror', () => { if (++bad === 4) $('rmsg').textContent = 'The radar isn’t answering right now. Try again in a few minutes.'; }).on('tileload', () => { $('rmsg').textContent = ''; });
-    if (!$('rsheet').hidden) play(!still);
+    await layers(still);
   } catch { $('rmsg').textContent = 'The radar didn’t load. Check your connection, then close this and open it again.'; }
 };
 $('rdone').onclick = () => { play(false); sheet('rsheet', false); $('radar').focus(); };
 $('rplay').onclick = () => play(!$('rplay').dataset.on);
-$('rs').oninput = (e) => { play(false); frame(+e.target.value); };
+$('rs').oninput = (e) => { play(false); if (frames[+e.target.value]) frame(+e.target.value); };
 
 /* open instantly from the saved copy, and pick up new versions quietly */
 let newer = false;
