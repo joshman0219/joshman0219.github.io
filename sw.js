@@ -1,12 +1,13 @@
 /* Opens the app from its saved copy at once, then checks for a newer one in the background. */
-const C = 'weather-v5';
+const C = 'weather-v6';
 const SHELL = ['./', 'icon.png', 'vendor/leaflet.js', 'vendor/leaflet.css'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET') return;
   if (u.origin === location.origin) {
-    const page = e.request.mode === 'navigate', key = page ? './' : e.request;
+    const page = e.request.mode === 'navigate'; if (page && !['/', '/index.html'].includes(u.pathname)) return;
+    const key = page ? './' : e.request;
     e.respondWith(caches.open(C).then(async (c) => {
       const old = await c.match(key);
       const fresh = fetch(page ? './' : e.request, { cache: 'no-cache' }).then(async (r) => {
