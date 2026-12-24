@@ -451,7 +451,7 @@ function bestOut() {
 }
 const air = (v) => v == null ? '–' : v <= 50 ? 'Good' : v <= 100 ? 'Fair' : v <= 150 ? 'Poor' : v <= 200 ? 'Unhealthy' : 'Hazardous';
 function hourStory() {
-  const n = W.N, raining = !!kind(nowCode()) || wet(n);
+  const n = W.N, raining = !!kind(nowCode()) || (!fresh() && wet(n));
   if (raining) {
     let e = n + 1; while (e < n + 30 && (wet(e) || wet(e + 1))) e++;
     const k = kind(nowCode()) || wetKind(n);
