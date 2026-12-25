@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#101b3f">
 <link rel="apple-touch-icon" href="../icon.png">
 <link rel="icon" href="../icon.png">
-<link rel="modulepreload" href="world.js?v=7"><link rel="modulepreload" href="../vendor/three.module.min.js">
+<link rel="modulepreload" href="world.js?v=8"><link rel="modulepreload" href="../vendor/three.module.min.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#101b3f;--soft:#d5dcf2;--g:22px;--top:calc(env(safe-area-inset-top) + 10px)}
@@ -753,7 +753,7 @@ function fit() {
 { const o = new ResizeObserver(fit); o.observe($('one')); if (SIZE > 1) o.observe($('line')); } document.fonts?.ready.then(fit);
 new IntersectionObserver((e) => { seen = e[0].isIntersecting; alive(); }, { root: $('snap'), threshold: .02 }).observe($('world'));
 const flat = () => { world = null; $('app').classList.add('flat'); $('two').style.background = 'var(--ground)'; for (const v of ['--tf', '--bf', '--bi', '--tp', '--bp', '--rule']) $('app').style.removeProperty(v); if (W) drawToday(); else scene(12, 1); };
-import('./world.js?v=7').then((m) => { world = m.createWorld($('world')); fit(); if (W) drawToday(); else scene(12, 1); world.intro(); alive(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
+import('./world.js?v=8').then((m) => { world = m.createWorld($('world')); fit(); if (W) drawToday(); else scene(12, 1); world.intro(); alive(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
 /* touch: one finger turns the block; pinch or double tap zooms in, then one finger moves around and a twist turns it */
 let zoomed = false;
 function zoomUi(on) {

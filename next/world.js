@@ -71,7 +71,7 @@ function buildWorld(opt) {
 
   /* the subway: a tunnel that runs round inside the block, cut open along its edge */
   const std = (o) => new T.MeshStandardMaterial({ vertexColors: true, roughness: .86, ...o });
-  const TQ = 5.64, TR0 = 1.5, glowT = new Bag(), sgn = new Bag(), boards = [], neon = [], neonM = []; let bulbM, wheel;
+  const TQ = 5.64, TR0 = 1.5, glowT = new Bag(), sgn = new Bag(), boards = [], neon = [], neonM = []; let bulbM, wheel; const cloths = [];
   { const rr = (h, q) => { const p = new T.Path(), a = h - q; p.moveTo(-a, -h); p.lineTo(a, -h); p.absarc(a, -a, q, -PI / 2, 0); p.lineTo(h, a); p.absarc(a, a, q, 0, PI / 2); p.lineTo(-a, h); p.absarc(-a, a, q, PI / 2, PI); p.lineTo(-h, -a); p.absarc(-a, -a, q, PI, PI * 1.5); return p; };
     const ring = (bag, h, q, th, y, ht, c) => { const p = new T.Shape(rr(h, q).getPoints(10)); p.holes.push(new T.Path(rr(h - th, Math.max(.05, q - th)).getPoints(10))); const g = new T.ExtrudeGeometry(p, { depth: ht, bevelEnabled: false }); g.rotateX(-PI / 2); bag.add(g, c, 0, y, 0); };
     /* core wall, floor bed, rails, third rail */
@@ -117,10 +117,10 @@ function buildWorld(opt) {
   const hx = 2.0, zf = .72, w = 2.1;
   { const L = (z) => { const t = (z - zf) / (2.04 - zf), e = t * t * (3 - 2 * t); return [hx - .86 + e * .22, hx + .98 + e * .5]; };
     const sh = new T.Shape(); for (let i = 0; i <= 12; i++) { const z = zf + (2.06 - zf) * i / 12; i ? sh.lineTo(L(z)[0], -z) : sh.moveTo(L(z)[0], -z); } for (let i = 12; i >= 0; i--) { const z = zf + (2.06 - zf) * i / 12; sh.lineTo(L(z)[1], -z); }
-    const g = new T.ExtrudeGeometry(sh, { depth: .035, bevelEnabled: false }); g.rotateX(-PI / 2); road.add(g, '#85868b', 0, 0, 0);
-    const tone = ['#a3a3a6', '#97989d', '#adacab', '#9fa0a5']; let k = 0; for (let z = zf + .05; z < 2.03; z += .078) { const [a, b] = L(z); for (let x = a + .03 + (k % 2) * .075; x < b - .06; x += .15) road.box(Math.min(.136, b - x - .02), .012, .064, tone[Math.floor(R() * 4)], x + .068, .034, z, 0, 0); k++; }
+    const g = new T.ExtrudeGeometry(sh, { depth: .035, bevelEnabled: false }); g.rotateX(-PI / 2); road.add(g, '#43454b', 0, 0, 0);
+    const tone = ['#63656c', '#6e7077', '#595b62', '#777980'], W0 = .074, ca = Math.SQRT1_2; for (let a = -40; a < 40; a++) for (let b = -40; b < 40; b++) { const k = (((a - b) % 4) + 4) % 4; if (k !== 0 && k !== 3) continue; const u = (a + (k ? .5 : 1)) * W0, v = (b + (k ? 1 : .5)) * W0, x = hx + .1 + (u - v) * ca, z = 1.35 + (u + v) * ca; if (z < zf - .03 || z > 2.02) continue; const [l, r2] = L(z); if (x < l + .045 || x > r2 - .045) continue; road.box(k ? W0 - .009 : W0 * 2 - .009, .012, k ? W0 * 2 - .009 : W0 - .009, tone[Math.floor(Q() * 4)], x, .034, z, -PI / 4, 0); } for (let z = zf + .08; z < 2.0; z += .152) { const [l, r2] = L(z), [l2, r3] = L(z + .01); road.box(.07, .015, .142, tone[Math.floor(Q() * 4)], l + .035, .034, z, Math.atan2(l2 - l, .01), 0); road.box(.07, .015, .142, tone[Math.floor(Q() * 4)], r2 - .035, .034, z, Math.atan2(r3 - r2, .01), 0); }
     /* walk along the right side to the front door */
-    road.box(.5, .035, 1.5, '#85868b', hx + w / 2 + .27, 0, zf - .62, 0, 0); for (let z = zf - 1.32; z < zf + .1; z += .1) for (let i = 0; i < 3; i++) road.box(.146, .012, .086, tone[Math.floor(R() * 4)], hx + w / 2 + .11 + i * .158, .034, z, 0, 0);
+    road.box(.5, .035, 1.5, '#43454b', hx + w / 2 + .27, 0, zf - .62, 0, 0); for (let z = zf - 1.32; z < zf + .1; z += .1) for (let i = 0; i < 3; i++) road.box(.146, .012, .086, tone[Math.floor(R() * 4)], hx + w / 2 + .11 + i * .158, .034, z, 0, 0);
     solid.m = null; { const x = L(2.05).map((v) => 2 + (v - 2) * HK); solid.box(x[1] - x[0], .1, .6, '#c3c1bb', (x[0] + x[1]) / 2, 0, zS - 1.2, 0, .02); } }
   road.m = null;
 
@@ -182,7 +182,7 @@ function buildWorld(opt) {
 
   solid.m = HM;
   /* the house: a white modern farmhouse with a steep front gable */
-  const wall = '#fdfcf9', batten = '#e9e7e1', trim = '#ffffff', shingle = '#565660', black = '#26282e', stone = '#bfa283', glass = '#6f8da3';
+  const wall = '#fdfcf9', batten = '#e9e7e1', trim = '#ffffff', shingle = '#565660', black = '#26282e', stone = '#e4ded1', glass = '#6f8da3';
   const D = 2.75, zb = zf - D, zc = zf - D / 2, eave = 1.5, ridge = 2.42;
   const prism = (pts, dp, c, x, y, z, ry = 0, bag = solid) => { const p = new T.Shape(); pts.forEach(([a, b], i) => i ? p.lineTo(a, b) : p.moveTo(a, b)); p.closePath(); const g = new T.ExtrudeGeometry(p, { depth: dp, bevelEnabled: false }); g.translate(0, 0, -dp / 2); bag.add(g, c, x, y, z, ry); };
   /* a flat roof plank between two points of a cross section, dp deep; ry turns the section */
@@ -214,13 +214,13 @@ function buildWorld(opt) {
   for (const s of [-1, 1]) sash(.11, .15, hx + s * .84, eave + .33, zf - .165, 0);
   /* carriage doors, painted white: plain panels in a raised frame */
   const gy = .1, gh = .72, gwid = 1.56; solid.box(gwid + .12, gh + .08, .05, trim, hx, .05, zf + .012, 0, .008); solid.box(gwid, gh, .03, '#f8f7f4', hx, .07, zf + .03, 0, 0);
-  for (let i = 0; i < 4; i++) { const pw = gwid / 4, x = hx - gwid / 2 + pw * (i + .5), lw = pw - .07; pane(lw, .115, x, .07 + gh - .095, zf + .048, 0, 2, glass); for (let j = 1; j < 3; j++) solid.box(.013, .115, .014, trim, x - lw / 2 + lw * j / 3, .07 + gh - .152, zf + .05, 0, 0); solid.box(lw, .013, .014, trim, x, .07 + gh - .102, zf + .05, 0, 0);
+  for (let i = 0; i < 4; i++) { const pw = gwid / 4, x = hx - gwid / 2 + pw * (i + .5), lw = pw - .07; pane(lw, .115, x, .07 + gh - .095, zf + .048, 0, 2, glass); for (const q of [-1, 1]) solid.box(.013, gh - .23, .014, '#eceae5', x + q * pw / 6, .11, zf + .046, 0, 0); for (let j = 1; j < 2; j++) solid.box(.013, .115, .014, trim, x - lw / 2 + lw * j / 2, .07 + gh - .152, zf + .05, 0, 0); solid.box(lw, .013, .014, trim, x, .07 + gh - .102, zf + .05, 0, 0);
     for (const s of [-1, 1]) solid.box(.036, gh, .032, trim, x + s * (pw / 2 - .018), .07, zf + .048, 0, .004); solid.box(pw, .045, .032, trim, x, .07, zf + .048, 0, .004); solid.box(pw, .045, .032, trim, x, .07 + gh - .2, zf + .048, 0, .004); solid.box(pw, .034, .032, trim, x, .07 + gh - .034, zf + .048, 0, .004);
   }
-  for (const s of [-1, 1]) for (const q of [-.032, .032]) solid.box(.012, .1, .02, black, hx + s * gwid / 4 + q, .33, zf + .07, 0, .003);
-  for (const s of [-1, 1]) solid.box(.15, .17, .05, stone, hx + s * (w / 2 - .075), .0, zf + .02, 0, .01);
+  for (const q of [-.034, .034]) { solid.box(.011, .115, .02, black, hx + q, .33, zf + .07, 0, .003); for (const y of [.325, .435]) solid.box(.018, .018, .014, black, hx + q, y, zf + .066, 0, .004); }
+  for (const s of [-1, 1]) { solid.box(.15, .19, .05, '#cfc8ba', hx + s * (w / 2 - .075), .0, zf + .02, 0, .004); for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) solid.box(.068, .026, .056, ['#efeadf', '#e6e0d3', '#f3efe6'][(i + j) % 3], hx + s * (w / 2 - .075) + (j - .5) * .073 + (i % 2 ? .004 : -.004), .003 + i * .0312, zf + .02, 0, .004); }
   /* black barn lights and downspouts */
-  const barn = [-.42, .42].map((x) => { solid.box(.022, .022, .09, black, hx + x, 1.04, zf + .05, 0, 0); solid.add(new T.CylinderGeometry(.022, .058, .06, 12), black, hx + x, 1.0, zf + .1); return [hx + x, .96, zf + .12]; });
+  const barn = [-.5, .5].map((x) => { solid.box(.022, .022, .09, black, hx + x, 1.04, zf + .05, 0, 0); solid.add(new T.CylinderGeometry(.022, .058, .06, 12), black, hx + x, 1.0, zf + .1); return [hx + x, .96, zf + .12]; });
   for (const s of [-1, 1]) { solid.box(.03, eave - .12, .03, black, hx + s * (w / 2 - .02), .08, zf + .035, 0, .008); solid.box(.026, .5, .026, black, hx + s * .69, eave + .06, zf - .1, 0, .008); }
   /* right side: the upstairs room that reaches over the front door, on a dark timber post */
   const px = hx + w / 2 + .23, p0 = zf - .32, p1 = zb + .3, pl = p0 - p1; solid.box(.46, .62, pl, wall, px, .98, (p0 + p1) / 2, 0, .01);
@@ -234,31 +234,39 @@ function buildWorld(opt) {
   const hedge = (x, z, r = .2) => { const g = smooth(new T.IcosahedronGeometry(r, 2)); g.scale(1, .85, 1); solid.add(g, ['#3f7a48', '#4a8750', '#36703f'][Math.floor(R() * 3)], x, r * .6, z); };
   for (const [x, z, q] of [[.86, .98, .16], [.62, 1.2, .14], [.72, .55, .18], [.68, .05, .17], [.72, -.45, .18], [3.22, .98, .15], [3.75, -.55, .15], [3.78, -1.0, .16], [3.78, -1.45, .15]]) hedge(x, z, q);
   for (let i = 0; i < 190; i++) { const g = new T.IcosahedronGeometry(.018 + R() * .018, 0); g.scale(1.4, .6, 1); solid.add(g, ['#7a4a34', '#6a3f2e', '#8d5a3c'][i % 3], .2 + R() * .72, .012, .35 + R() * 1.55, R() * 3); }
+  /* cloth that hangs from one edge and moves with the wind */
+  const cloth = (nu, nv, at, mat, place) => { const g = new T.PlaneGeometry(1, 1, nu, nv), P = g.attributes.position, uv = g.attributes.uv, v3 = new T.Vector3(), m = new T.Mesh(g, mat); m.castShadow = true; m.frustumCulled = false; if (place) m.applyMatrix4(place); neon.push(m); cloths.push((t, w) => { for (let i = 0; i < P.count; i++) { at(uv.getX(i), uv.getY(i), t, w, v3); P.setXYZ(i, v3.x, v3.y, v3.z); } P.needsUpdate = true; g.computeVertexNormals(); }); return m; };
+  /* the flag on the front of the garage */
+  { const A = new T.Vector3(hx - .925, .905, zf + .03), d = new T.Vector3(-.3, .68, .67).normalize(), LP = .8, pole = new T.CylinderGeometry(.0085, .0095, LP, 8); pole.translate(0, LP / 2, 0); pole.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d)); solid.add(pole, '#c9ccd0', A.x, A.y, A.z); solid.ball(.02, '#e8bd55', A.x + d.x * LP, A.y + d.y * LP, A.z + d.z * LP, 1, 2); solid.box(.04, .06, .03, '#4a4f57', A.x, A.y - .035, zf + .014, 0, .006); { const g = new T.CylinderGeometry(.016, .016, .07, 10); g.translate(0, .03, 0); g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d)); solid.add(g, '#4a4f57', A.x, A.y, A.z); }
+    const k = document.createElement('canvas'); k.width = 760; k.height = 400; const x = k.getContext('2d'), sh = 400 / 13; for (let i = 0; i < 13; i++) { x.fillStyle = i % 2 ? '#fbfaf6' : '#b81f35'; x.fillRect(0, i * sh, 760, sh + 1); } x.fillStyle = '#27376b'; x.fillRect(0, 0, 304, sh * 7);
+    x.fillStyle = '#ffffff'; const star = (cx, cy, r2) => { x.beginPath(); for (let i = 0; i < 10; i++) { const a = -PI / 2 + i * PI / 5, q = i % 2 ? r2 * .4 : r2; x.lineTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q); } x.fill(); }; for (let r2 = 0; r2 < 9; r2++) for (let c = 0; c < (r2 % 2 ? 5 : 6); c++) star(304 / 12 * (1 + c * 2 + (r2 % 2)), sh * 7 / 10 * (r2 + 1), 13);
+    const t = new T.CanvasTexture(k); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const fm = new T.MeshStandardMaterial({ map: t, side: T.DoubleSide, roughness: .85, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: .03 }); fm.userData = { d: .04, n: .42 }; neonM.push(fm);
+    const n = new T.Vector3().crossVectors(d, new T.Vector3(0, -1, 0)).normalize(), f = new T.Vector3(); cloth(20, 12, (u, v, tm, w, o) => { const s = .385 + v * .39, drift = .22 + w * .75; f.set(-.55 * drift, -1, .32 * drift).normalize(); const L = u * .64, wob = Math.sin(v * 7.5 + u * 2.6 - tm * (1.3 + w * 3)) * .032 * Math.pow(u, .7) + Math.sin(u * 7 - tm * (1.8 + w * 4) + v * 2) * (.006 + w * .03) * u; o.copy(A).addScaledVector(d, s - u * .05 * (1 - v)).addScaledVector(f, L).addScaledVector(n, wob); o.z = Math.max(o.z, zf + .05); }, fm, HM);
+  }
   solid.m = null;
   solid.box(.05, .42, .05, '#6b5442', 4.25, 0, 2.0); solid.box(.16, .14, .28, '#2f5d8a', 4.25, .4, 2.0, 0, .06); solid.box(.02, .1, .05, '#e2492b', 4.35, .5, 2.05);
   solid.cyl(.07, .08, .24, '#d8402f', -.25, .08, 2.55, 10); solid.ball(.075, '#d8402f', -.25, .34, 2.55); solid.cyl(.03, .03, .22, '#d8402f', -.25, .2, 2.55, 8);
   if (!opt.full) {  for (let i = 0; i < 17; i++) solid.box(.105, .42 + (i % 2) * .012, .03, i % 3 ? '#c99f6c' : '#bd925f', 3.98 + i * .098, 0, -1.72, 0, .008); for (let i = 0; i < 13; i++) solid.box(.03, .42 + (i % 2) * .012, .105, i % 3 ? '#c99f6c' : '#bd925f', 5.6, 0, -1.66 + i * .113, 0, .008); for (const x of [4.0, 4.8, 5.6]) solid.box(.06, .5, .06, '#b0854f', x, 0, -1.72, 0, .01); }
 
   /* a neon drive-in: long, low and streamlined, with a carport and a big roadside sign */
-  const CN = { x0: -5.55, x1: -4.08, z0: .12, z1: 1.5, y: .84 }, SG = [-5.2, 1.72], red = '#d3281f', cream = '#fbf6ea';
+  let W3; const CN = { x0: -5.55, x1: -4.08, z0: .12, z1: 1.5, y: .84 }, SG = [-5.2, 1.72], red = '#d3281f', cream = '#fbf6ea';
   const nm = (c, d, n, o = {}) => { const m = new T.MeshStandardMaterial({ color: c, emissive: c, roughness: .4, emissiveIntensity: d, ...o }); m.userData = { d, n }; neonM.push(m); return m; };
   const nRed = nm('#ff3528', .25, 1.7), nWarm = nm('#ffe2a6', .3, 1.25), nBlue = nm('#49c6ff', .25, 1.3), nLight = nm('#fff0cf', .75, 1.1);
   const nb = { red: new Bag(), warm: new Bag(), blue: new Bag() };
   { road.box(3.35, .045, 3.12, '#5b606c', -4.02, -.012, .5, 0, .02); road.box(1.2, .06, .7, '#6a6f7b', -3.55, .038, 2.33, 0, .01);
-    const x0 = -5.6, x1 = -2.78, z0 = -1.12, z1 = .1, q = .5, H = .98;
-    /* footprint with one round corner */
-    const foot = (e) => { const p = new T.Shape(), Q2 = q + e; p.moveTo(x0 - e, -z0 + e); p.lineTo(x0 - e, -z1 - e); p.lineTo(x1 + e - Q2, -z1 - e); p.absarc(x1 + e - Q2, -z1 - e + Q2, Q2, -PI / 2, 0); p.lineTo(x1 + e, -z0 + e); return p; };
-    const lay = (bag, e, y, h, c) => { const g = new T.ExtrudeGeometry(foot(e), { depth: h, bevelEnabled: false, curveSegments: 14 }); g.rotateX(-PI / 2); bag.add(g, c, 0, y, 0); };
-    lay(solid, 0, 0, .16, red); lay(solid, -.045, .1, .55, '#3a4652'); lay(solid, .02, .6, .3, cream); lay(solid, .05, .88, .05, red); lay(solid, -.02, .9, .06, '#e3ddd0'); lay(solid, .03, .15, .025, '#d9dde0');
-    lay(nb.red, .032, .665, .018, red); lay(nb.red, .032, .72, .018, red); lay(nb.warm, .07, .6, .02, cream);
-    /* window ribbon, wrapped round the corner */
-    const e = -.045, win1 = (x, z, a, w) => pane(w, .38, x + Math.sin(a) * .012, .4, z + Math.cos(a) * .012, a, Q() * .12, '#cfe3ea'), bar = (x, z, a) => solid.box(.02, .4, .02, '#eef1f3', x + Math.sin(a) * .015, .2, z + Math.cos(a) * .015, a, 0);
-    const fx = x1 - q; for (let i = 0; i < 8; i++) { const w = (fx - x0) / 8, x = x0 + w * (i + .5); win1(x, z1 + e, 0, w - .03); bar(x + w / 2, z1 + e, 0); }
-    for (let i = 0; i < 4; i++) { const a = (i + .5) / 4 * PI / 2; win1(fx + Math.sin(a) * (q + e), z1 - q + Math.cos(a) * (q + e), a, .155); const b = i / 4 * PI / 2; bar(fx + Math.sin(b) * (q + e), z1 - q + Math.cos(b) * (q + e), b); }
-    for (let i = 0; i < 3; i++) { const w = (z1 - q - z0) / 3, z = z1 - q - w * (i + .5); win1(x1 + e, z, PI / 2, w - .03); bar(x1 + e, z + w / 2, PI / 2); }
-    /* stepped tower over the door, rooftop gear */
-    for (const [u, h] of [[-.17, 1.32], [0, 1.52], [.17, 1.32]]) solid.box(.15, h, .3, u ? cream : red, -3.62 + u, 0, z1 - .04, 0, .03); for (const u of [-.085, .085]) nb.red.box(.022, 1.34, .022, red, -3.62 + u, .1, z1 + .125, 0, .008); nb.warm.ball(.06, cream, -3.62, 1.58, z1 - .04, 1, 2); solid.box(.24, .46, .03, '#53483f', -3.62, .03, z1 + .115, 0, .01); nb.warm.box(.17, .36, .02, cream, -3.62, .08, z1 + .125, 0, 0);
-    for (const [x, z, a, h, d] of [[-5.05, -.62, .42, .16, .34], [-4.35, -.72, .3, .12, .3], [-3.35, -.72, .34, .14, .28]]) { solid.box(a, h, d, '#c5cbd0', x, .95, z, 0, .02); solid.cyl(.07, .07, .03, '#8d959c', x, .95 + h, z, 14); } solid.cyl(.035, .035, .26, '#aab1b7', -4.7, .95, -.8, 10);
+    const x0 = -5.6, x1 = -2.78, z0 = -1.12, z1 = .06, H = .9, tile = '#b3261f', tileD = '#8f1c18', panel2 = '#efe6d4';
+    /* cream panelled hall on a dark base, tall windows between piers */
+    solid.box(x1 - x0, .1, z1 - z0, '#6b2622', (x0 + x1) / 2, 0, (z0 + z1) / 2, 0, 0); solid.box(x1 - x0 - .06, .56, z1 - z0 - .06, '#2d3740', (x0 + x1) / 2, .08, (z0 + z1) / 2, 0, 0); solid.box(x1 - x0 + .02, .28, z1 - z0 + .02, panel2, (x0 + x1) / 2, .62, (z0 + z1) / 2, 0, .008);
+    for (let x = x0 + .235; x < x1 - .1; x += .235) for (const s of [z1 + .011, z0 - .011]) solid.box(.008, .28, .004, '#cfc4ae', x, .62, s, 0, 0); for (const y of [.71, .8]) solid.box(x1 - x0 + .024, .006, z1 - z0 + .024, '#cfc4ae', (x0 + x1) / 2, y, (z0 + z1) / 2, 0, 0); for (let z = z0 + .2; z < z1; z += .2) for (const x of [x0 - .011, x1 + .011]) solid.box(.004, .28, .008, '#cfc4ae', x, .62, z, 0, 0);
+    const fr = '#dfe4e7'; for (let i = 0; i < 6; i++) { const x = x0 + .22 + i * .36, w2 = .27; solid.box(.09, .54, .05, panel2, x - w2 / 2 - .045, .09, z1 - .012, 0, .006); if (i === 5) solid.box(.09, .54, .05, panel2, x + w2 / 2 + .045, .09, z1 - .012, 0, .006); pane(w2, .5, x, .36, z1 - .024, 0, Q() * .1, '#5b7484'); for (const q of [-1, 0, 1]) solid.box(.011, .5, .014, fr, x + q * (w2 / 2 - .004), .11, z1 - .02, 0, 0); solid.box(w2, .01, .014, fr, x, .46, z1 - .02, 0, 0); }
+    /* ribbed red roof band */
+    solid.box(x1 - x0 - .06, .2, z1 - z0 - .1, tileD, (x0 + x1) / 2, H, (z0 + z1) / 2 - .02, 0, 0); for (let x = x0 + .06; x < x1 - .04; x += .055) solid.box(.022, .2, z1 - z0 - .076, '#a8302a', x, H, (z0 + z1) / 2 - .02, 0, 0); for (let z = z0 + .08; z < z1 - .06; z += .055) solid.box(x1 - x0 - .036, .2, .022, '#a8302a', (x0 + x1) / 2, H, z, 0, 0); solid.box(x1 - x0 - .03, .022, z1 - z0 - .07, '#7a1815', (x0 + x1) / 2, H + .2, (z0 + z1) / 2 - .02, 0, .004); solid.box(x1 - x0 - .12, .012, z1 - z0 - .16, '#d9d3c6', (x0 + x1) / 2, H + .216, (z0 + z1) / 2 - .02, 0, 0);
+    /* the red tiled corner */
+    { const bx0 = -3.42, bx1 = -2.7, bz0 = -.82, bz1 = .2, bh = 1.02, cx = (bx0 + bx1) / 2, cz = (bz0 + bz1) / 2; solid.box(bx1 - bx0, bh, bz1 - bz0, tile, cx, 0, cz, 0, .008); for (let i = 1; i < 8; i++) solid.box(bx1 - bx0 + .006, .007, bz1 - bz0 + .006, tileD, cx, i * bh / 8, cz, 0, 0); for (let i = 1; i < 3; i++) for (const z of [bz0 - .002, bz1 + .002]) solid.box(.007, bh, .004, tileD, bx0 + (bx1 - bx0) * i / 3, 0, z, 0, 0); for (let i = 1; i < 4; i++) for (const x of [bx0 - .002, bx1 + .002]) solid.box(.004, bh, .007, tileD, x, 0, bz0 + (bz1 - bz0) * i / 4, 0, 0); solid.box(bx1 - bx0 + .03, .03, bz1 - bz0 + .03, '#e9e2d3', cx, bh, cz, 0, .006); nb.red.box(bx1 - bx0 + .036, .014, .012, red, cx, bh - .02, bz1 + .012, 0, 0); nb.red.box(.012, .014, bz1 - bz0 + .036, red, bx1 + .012, bh - .02, cz, 0, 0);
+      solid.box(.012, .2, .012, '#f2c22e', bx1 + .16, .02, bz1 - .2, 0, .004); solid.box(.012, .2, .012, '#f2c22e', bx1 + .16, .02, bz1 - .62, 0, .004); W3 = () => { words('DOGS & RINGS', '#fff8e8', .6, .1, null, cx, .8, bz1 + .008, 0, [.15, 1.0]); const m = new T.Matrix4().makeRotationY(PI / 2).setPosition(bx1 + .008, 0, cz); words('DOGS & RINGS', '#fff8e8', .82, .13, m, 0, .8, 0, 0, [.15, 1.0]); }; }
+    /* rooftop gear and three pennants */
+    for (const [x, z, a, h, d2] of [[-5.0, -.7, .4, .12, .3], [-4.1, -.74, .3, .1, .26]]) { solid.box(a, h, d2, '#c5cbd0', x, H + .22, z, 0, .02); solid.cyl(.06, .06, .025, '#8d959c', x, H + .22 + h, z, 14); }
+    [['#2f9e5b', -4.75], ['#d8261f', -4.0], ['#f2c22e', -3.2]].forEach(([c, x], i) => { const y0 = H + .2, z = -.28, hp = .62; dry.cyl(.0085, .011, hp, '#e8ecef', x, y0, z, 7); dry.ball(.016, '#e8ecef', x, y0 + hp + .008, z, 1, 1); cloth(8, 3, (u, v, t, w, o) => { const top2 = y0 + hp - .015, half = .115 * (1 - u); o.set(x + .008 + u * .33, top2 - .115 + (v - .5) * 2 * half - u * u * (.055 - w * .04), z + Math.sin(u * 5 - t * (2.4 + w * 4) + i * 1.9) * .04 * u + u * .05); }, new T.MeshStandardMaterial({ color: c, side: T.DoubleSide, roughness: .8 })); });
     /* carport */
     const cw = CN.x1 - CN.x0, cd = CN.z1 - CN.z0, mx = (CN.x0 + CN.x1) / 2, mz = (CN.z0 + CN.z1) / 2; solid.box(cw, .09, cd, cream, mx, CN.y - .045, mz, 0, .04); nb.red.box(cw + .012, .028, .012, red, mx, CN.y - .012, CN.z1 + .004, 0, 0); nb.red.box(.012, .028, cd, red, CN.x1 + .004, CN.y - .012, mz, 0, 0);
     for (const x of [CN.x0 + .1, mx, CN.x1 - .1]) { const g = new T.CylinderGeometry(.024, .024, .84, 8); g.rotateX(.2); dry.add(g, '#eef1f3', x, .4, CN.z1 - .2); } for (const x of [-.36, .36]) nb.warm.box(.5, .02, .06, cream, mx + x, CN.y - .062, CN.z1 - .32, 0, 0);
@@ -286,6 +294,7 @@ function buildWorld(opt) {
     const words = (txt, c, w2, h2, m, x, y, z, rz, em) => { const k = document.createElement('canvas'); k.width = 512; k.height = Math.round(512 * h2 / w2); const g = k.getContext('2d'); g.fillStyle = c; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; let f = 200; const fam = '"Futura-CondensedExtraBold", "AvenirNextCondensed-Heavy", "Arial Narrow", "Liberation Sans Narrow", Impact, sans-serif'; g.font = `800 ${f}px ${fam}`; const M2 = g.measureText(txt), up = M2.actualBoundingBoxAscent, sx = 490 / M2.width, sy = k.height * .9 / up; g.translate(256, k.height * .95); g.scale(sx, sy); g.fillText(txt, 0, 0); const t = new T.CanvasTexture(k); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const mt = new T.MeshStandardMaterial({ map: t, transparent: true, roughness: .5, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: em[0], depthWrite: false }); mt.userData = { d: em[0], n: em[1] }; neonM.push(mt); const q2 = new T.Mesh(new T.PlaneGeometry(w2, h2), mt); q2.position.set(x, y, z); q2.rotation.z = rz; q2.updateMatrix(); if (m) q2.applyMatrix4(m); neon.push(q2); };
     words('CHILI DOGS', '#fff6df', 1.08, .4, M4, .005, 1.71, .083, .09, [.25, 1.1]); words('DRIVE-IN', '#c9211a', .8, .19, M4, .0, 1.07, .064, .08, [.1, .55]); { const Mb = M4.clone().multiply(new T.Matrix4().makeRotationY(PI)); words('CHILI DOGS', '#fff6df', 1.08, .4, Mb, -.005, 1.71, .083, -.09, [.25, 1.1]); words('DRIVE-IN', '#c9211a', .8, .19, Mb, .0, 1.07, .064, -.08, [.1, .55]); }
     boards.forEach(([x, y, z]) => { words('BROOKHAVEN', '#ffffff', 1.16, .108, null, x, y + .034, z, 0, [.25, .8]); words('OGLETHORPE UNIV.', '#ffe9d6', .74, .05, null, x, y - .066, z, 0, [.25, .7]); });
+    W3();
     const xb = [];
     if (opt.full) {
       const at4 = (x, z, a) => new T.Matrix4().makeRotationY(a).setPosition(x, 0, z), all = [sgn, solid, dry, nb.red, nb.warm, nb.blue, crown], inM = (m, fn) => { const k = all.map((b) => b.m); all.forEach((b) => { b.m = m; }); fn(); all.forEach((b, i) => { b.m = k[i]; }); };
@@ -466,7 +475,7 @@ function buildWorld(opt) {
   root.add(strings);
   root.add(tun.mesh(look(std({ roughness: .8 }), { snow: 0, self: [.3, .95], pools: 1 }), true)); if (stn.g.length) root.add(stn.mesh(look(std(), { snow: .85, self: [.02, .55] }))); root.add(dry.mesh(look(std({ roughness: .45 }), { snow: 0, self: [0, .1] })));
   root.add(sgn.mesh(look(std({ roughness: .5 }), { snow: .8, self: [0, .75] }))); neon.forEach((q) => root.add(q));
-  return { wheel, neonM, bulbM, whiteM, crownM, bloomM, root, grassMat, bareM, leafM, lamps, lights: strings, sign: [SG[0], 1.75, SG[1]], xm, firM, flames, goldM, starM, dr, spinner, xt, chimney: HP([hx - .62, 2.82, zb + .55]), zS, porch: HP([hx, .95, zf + .34]), barn: barn.map(HP), entry: HP([px, .86, zf - 1.15]) };
+  return { cloths, wheel, neonM, bulbM, whiteM, crownM, bloomM, root, grassMat, bareM, leafM, lamps, lights: strings, sign: [SG[0], 1.75, SG[1]], xm, firM, flames, goldM, starM, dr, spinner, xt, chimney: HP([hx - .62, 2.82, zb + .55]), zS, porch: HP([hx, .95, zf + .34]), barn: barn.map(HP), entry: HP([px, .86, zf - 1.15]) };
 }
 
 /* ---------- things that move ---------- */
@@ -664,7 +673,7 @@ export function createWorld(canvas, opt = {}) {
     /* traffic, trains, a walker, smoke */
     M.cars.forEach((c, i) => { const v = i ? -1 : 1, sp = i ? .85 : 1.05, L = 14, x = ((time * sp + i * 6.2 + 6.7) % L) - 7, X0 = x * v, e2 = clamp((5.9 - Math.abs(x)) * 1.6); c.position.set(X0, .03, B.zS + v * .43); c.rotation.y = v > 0 ? 0 : PI; c.scale.setScalar(Math.max(.001, e2)); c.visible = e2 > .02; c.w.forEach((w) => w.rotation.z = -time * sp * 11); });
     { const L = 13, x = (time * .32 + 5.2) % L - 6.5, e2 = clamp((5.8 - Math.abs(x)) * 2); M.who.position.set(-x, .09, B.zS + 1.1); M.who.rotation.y = PI; M.who.scale.setScalar(Math.max(.001, e2)); const w = Math.sin(time * 6) * .5 * (motion ? 1 : 0); M.legs[0].rotation.z = w; M.legs[1].rotation.z = -w; const u = clamp(now.rain * 4 + now.snow * 2); M.um.scale.setScalar(Math.max(.001, u)); M.um.visible = u > .02; }
-    TR.step(time, n, motion); FK?.step(time, now.rain);
+    TR.step(time, n, motion); FK?.step(time, now.rain); B.cloths.forEach((f) => f(time, now.wind));
     M.smoke.forEach((m, i) => { const f = (time * .16 + i / 6) % 1; m.position.set(B.chimney[0] + f * f * now.wind * 1.6, B.chimney[1] + f * 1.5, B.chimney[2]); m.scale.setScalar(.35 + f * 1.5); m.material.opacity = .5 * (1 - f) * clamp(f * 8); m.material.color.copy(C.mat.color); m.visible = seas !== 'summer'; });
     if (!held) { if (goal != null) yaw = lerp(yaw, goal, 1 - Math.exp(-dt * 1.5)); yaw += vy * dt; vy *= Math.exp(-dt * 2.4); if (Math.abs(vy) < .02) vy = 0; } if (intro > 0) intro = motion && !jump ? Math.max(0, intro - dt / 1.5) : 0;
     const ie = intro * intro * intro; stage.rotation.y = yaw - ie * .9; stage.scale.setScalar(1 - ie * .22); stage.position.y = (motion ? Math.sin(time * .8) * .09 : 0) - ie * 1.4;
