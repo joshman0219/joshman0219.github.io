@@ -221,8 +221,8 @@ function buildWorld() {
     for (const [dx, dy, dz, r] of [[0, .82, 0, .3], [.2, .7, .1, .22], [-.2, .72, -.06, .23], [.05, .7, -.22, .21], [-.04, .68, .22, .21], [.08, 1.0, .04, .19]]) { const g = smooth(new T.IcosahedronGeometry(r * h, 2)); g.scale(1, .88, 1); leaf[k].add(g, R() < .5 ? '#ffffff' : '#ececec', x + dx * h, dy * h, z + dz * h); }
   };
   [[5.25, -4.3, 2.0], [4.75, -3.45, 1.6], [5.35, -2.3, 1.9], [4.55, -2.55, 2.1], [-5.4, -1.15, 1.35], [-.75, -2.95, 1.5], [.1, -3.05, 1.25]].forEach((a) => pine(...a));
-  const xt = [-1.05, .95]; { const [x, z] = xt; pine(x, z, 2.05); }
-  [[-5.35, 2.6, .1, 0], [4.75, .75, 1.05, 0], [.05, 1.35, 1.5, 2], [-2.15, 5.3, 1.35, 0], [2.4, 5.3, 1.4, 1], [4.4, 5.25, 1.3, 2], [-5.3, -1.6 + .75, .1, 1]].filter((a) => a[2] > .5).forEach((a) => oak(...a)); oak(-5.25, 2.95 - 2.25 - 1.05, 1.35, 1);
+  const xt = [-1.05, .95], fir = new Bag(); { const keep = sway.g.length; pine(xt[0], xt[1], 2.05); fir.g.push(...sway.g.splice(keep)); }
+  [[-5.35, 2.6, .1, 0], [4.75, .75, 1.05, 0], [-.12, .22, 1.5, 2], [-2.15, 5.3, 1.35, 0], [2.4, 5.3, 1.4, 1], [4.4, 5.25, 1.3, 2], [-5.3, -1.6 + .75, .1, 1]].filter((a) => a[2] > .5).forEach((a) => oak(...a)); oak(-5.25, 2.95 - 2.25 - 1.05, 1.35, 1);
   for (let i = 0; i < 26; i++) { const x = (R() - .5) * 11, z = 5.05 + R() * .6; if (Math.abs(x + 2.1) > .3 && Math.abs(x - 2.4) > .3) hedge(x, z, .05 + R() * .05); }
 
   /* meshes */
@@ -245,26 +245,37 @@ function buildWorld() {
   const ws = new T.Shape(); for (let i = 0; i <= 40; i++) { const a = i / 40 * PI * 2, rr = 1 + Math.sin(a * 3) * .07, x = Math.cos(a) * 1.55 * rr, y = -Math.sin(a) * 1.18 * rr; i ? ws.lineTo(x, y) : ws.moveTo(x, y); }
   const water = new T.Mesh(new T.ShapeGeometry(ws, 24), new T.MeshStandardMaterial({ color: '#4bb3d6', roughness: .16, metalness: .05 })); water.rotation.x = -PI / 2; water.position.set(-3.55, .045, .25); water.receiveShadow = true; root.add(water);
 
-  /* holiday lights: eaves of the house, the porch, the tall pine */
-  const xmas = new T.Group(), pts = [];
+  /* blue and white Hanukkah lights: along the roof lines of the house and around the gazebo */
+  const strings = new T.Group(), pts = [];
   for (let i = 0; i <= 15; i++) for (const q of [-1, 1]) { const f = i / 15; if (f < 1 || q > 0) pts.push([hx + q * (gw / 2 + .07) * (1 - f), eave - .02 + sh2 - .09 + f * (pk - sh2 + .1), zf + .08]); }
   for (let i = 0; i <= 4; i++) for (const q of [-1, 1]) pts.push([hx + q * (.74 + i * .1), eave - .08, zf + .16]);
   for (let i = 0; i <= 9; i++) for (const q of [-1, 1]) { const f = i / 9; if (f < 1 || q > 0) pts.push([hx + w / 2 + .1, eave - .02 + f * (ridge - eave), zc + q * (D / 2 + .08) * (1 - f)]); }
   for (let i = 0; i <= 14; i++) pts.push([hx + w / 2 + .58, 1.57, p1 + (p0 - p1) * i / 14]);
   pts.forEach((p, i) => { pts[i] = HP(p); });
-  for (let i = 0; i < 46; i++) { const f = i / 46, a = f * PI * 2 * 5.2, r = .62 * (1 - f) + .05; pts.push([xt[0] + Math.cos(a) * r, .52 + f * 1.62, xt[1] + Math.sin(a) * r]); }
-  const cs = ['#ff4b3e', '#ffd34d', '#4fd06a', '#4aa8ff'].map(col), pos = new Float32Array(pts.length * 3), cc = new Float32Array(pts.length * 3), ps = new Float32Array(pts.length);
-  pts.forEach((p, i) => { pos.set(p, i * 3); cs[i % 4].toArray(cc, i * 3); ps[i] = i * 1.7; });
+  for (let i = 0; i < 20; i++) { const a = i / 20 * PI * 2; pts.push([-4.75 + Math.cos(a) * .58, .74 - Math.abs(Math.sin(a * 4)) * .035, 1.65 + Math.sin(a) * .58]); }
+  const cs = ['#2468ff', '#ffffff'].map(col), pos = new Float32Array(pts.length * 3), cc = new Float32Array(pts.length * 3), ps = new Float32Array(pts.length);
+  pts.forEach((p, i) => { pos.set(p, i * 3); cs[i % 2].toArray(cc, i * 3); ps[i] = i * 1.7; });
   const xg = new T.BufferGeometry(); xg.setAttribute('position', new T.BufferAttribute(pos, 3)); xg.setAttribute('color', new T.BufferAttribute(cc, 3)); xg.setAttribute('ph', new T.BufferAttribute(ps, 1));
   const xm = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uTime: U.uTime, uNight: U.uNight, uPx: { value: 1 } }, vertexShader: `attribute float ph; attribute vec3 color; varying vec3 c; varying float t; uniform float uTime; uniform float uNight; uniform float uPx; void main(){ c = color; t = .72 + .28 * sin(uTime * 2.2 + ph); vec4 m = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * m; gl_PointSize = uPx * mix(.17, .4, uNight) / -m.z; }`,
     fragmentShader: `varying vec3 c; varying float t; uniform float uNight; void main(){ float d = length(gl_PointCoord - .5) * 2.; float core = smoothstep(mix(.8, .36, uNight), mix(.6, .2, uNight), d), halo = pow(max(0., 1. - d), 2.) * .75 * uNight; vec3 k = mix(c, vec3(1.), core * .35); gl_FragColor = vec4(k * (core + halo) * t, core * t + halo * t * .35); }`, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor });
-  xmas.add(new T.Points(xg, xm)); const star = new T.Mesh(new T.OctahedronGeometry(.13), new T.MeshBasicMaterial({ color: '#ffe27a' })); star.position.set(xt[0], 2.2, xt[1]); xmas.add(star); root.add(xmas);
-  /* wreath on the door */
-  const wr = new T.Mesh(new T.TorusGeometry(.1, .035, 6, 14), new T.MeshStandardMaterial({ color: '#2f7a45' })); wr.scale.setScalar(.62); wr.position.set(px - .01, .42, zf - 1.42 + .07);
-  for (const x of [-.39, .39]) { const q = new T.Mesh(new T.TorusGeometry(.085, .03, 6, 14), wr.material); q.position.set(hx + x, .36, zf + .09); xmas.add(q); const k = new T.Mesh(new T.SphereGeometry(.028, 8, 6), new T.MeshStandardMaterial({ color: '#d5392f' })); k.position.set(hx + x, .285, zf + .115); xmas.add(k); } xmas.add(wr);
-
-  xmas.children.forEach((m) => { if (m.isMesh && m !== star) { m.updateMatrix(); m.applyMatrix4(HM); } });
-  return { whiteM, crownM, bloomM, root, grassMat, bareM, leafM, water, lamps, xmas, xm, chimney: HP([hx - .62, 2.82, zb + .55]), zS, porch: HP([hx, .95, zf + .34]), barn: barn.map(HP), entry: HP([px, .86, zf - 1.15]) };
+  strings.add(new T.Points(xg, xm));
+  const firM = fir.mesh(look(std({ roughness: .9 }), { sway: 1, snow: .95 })); root.add(firM);
+  /* the menorah, turned toward the street corner; candles fill from the right */
+  const gold = new Bag(), flames = [], MK = 1.62, mg = new T.Group(); mg.position.set(xt[0], 0, xt[1]); mg.rotation.y = PI / 4; mg.scale.setScalar(MK); strings.add(mg);
+  gold.box(.46, .05, .24, '#d9a93f', 0, 0, 0, 0, .015); gold.box(.32, .05, .17, '#e8bd55', 0, .05, 0, 0, .015); gold.cyl(.05, .075, .06, '#d9a93f', 0, .1, 0, 14); gold.cyl(.021, .027, .66, '#e8bd55', 0, .14, 0, 12); gold.ball(.042, '#f0ca68', 0, .32, 0, 1, 2); gold.ball(.036, '#f0ca68', 0, .5, 0, 1, 2);
+  for (let i = 1; i <= 4; i++) { const g = new T.TorusGeometry(i * .098, .0185, 8, 32, PI); g.rotateZ(PI); gold.add(g, '#e8bd55', 0, .68, 0); }
+  const wax = new Bag(); for (const i of [0, 4, 3, 2, 1, -1, -2, -3, -4]) { const y = i ? .68 : .79; gold.cyl(.029, .016, .05, '#f0ca68', i * .098, y, 0, 12); wax.cyl(.0125, .0125, .1, i % 2 ? '#ffffff' : '#3f7bff', i * .098, y + .045, 0, 10); const f = new T.Mesh(new T.SphereGeometry(.021, 12, 10), new T.MeshBasicMaterial({ color: '#ffd984' })); f.position.set(i * .098, y + .185, 0); f.userData.y = y + .145; flames.push(f); mg.add(f); }
+  const goldM = gold.mesh(look(new T.MeshStandardMaterial({ vertexColors: true, roughness: .34, metalness: .25, emissive: '#c77a1e', emissiveIntensity: 0 }), { snow: .55 })); mg.add(goldM, wax.mesh(look(std(), { snow: 0 })));
+  /* a glowing Star of David in the front gable */
+  const starM = new T.MeshStandardMaterial({ color: '#2f6bff', roughness: .4, emissive: '#3f7dff', emissiveIntensity: 0 });
+  for (const [x, y, z, q] of [[hx, eave + .84, zf + .055, .17]]) for (const up of [0, PI]) { const t = new T.Mesh(new T.TorusGeometry(q, .02, 6, 3), starM); t.position.set(x, y, z); t.rotation.z = PI / 2 + up; t.updateMatrix(); t.applyMatrix4(HM); strings.add(t); }
+  /* a dreidel spinning on the lawn, nun gimel hei shin */
+  const dr = new T.Group(), dm = std({ vertexColors: false, color: '#2f6bff', roughness: .4 }), dm2 = std({ vertexColors: false, color: '#f4f7ff', roughness: .5 }), put = (geo, mat, y) => { const q = new T.Mesh(geo, mat); q.position.y = y; q.castShadow = true; dr.add(q); return q; };
+  put(new RoundedBoxGeometry(.34, .3, .34, 3, .035), dm, .37); { const g = new T.ConeGeometry(.23, .22, 4); g.rotateX(PI); g.rotateY(PI / 4); put(g, dm, .115); } put(new T.CylinderGeometry(.028, .028, .2, 10), dm2, .62); put(new T.SphereGeometry(.042, 12, 10), dm2, .73);
+  ['\u05E0', '\u05D2', '\u05D4', '\u05E9'].forEach((ch, i) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.font = 'bold 116px "Arial Hebrew", "New Peninim MT", Arial, "Noto Sans Hebrew", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; const m = x.measureText(ch), up = m.actualBoundingBoxAscent, dn = m.actualBoundingBoxDescent; x.fillText(ch, 64, 64 + (up - dn) / 2); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const q = new T.Mesh(new T.PlaneGeometry(.25, .25), new T.MeshStandardMaterial({ map: t, transparent: true, roughness: .6, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: .12 })), a = -i * PI / 2; q.position.set(Math.sin(a) * .1725, .37, Math.cos(a) * .1725); q.rotation.y = a; dr.add(q); });
+  const spinner = new T.Group(); spinner.add(dr); spinner.position.set(-1.92, .02, 1.66); spinner.scale.setScalar(1.12); strings.add(spinner);
+ root.add(strings);
+  return { whiteM, crownM, bloomM, root, grassMat, bareM, leafM, water, lamps, lights: strings, xm, firM, flames, goldM, starM, dr, spinner, xt, chimney: HP([hx - .62, 2.82, zb + .55]), zS, porch: HP([hx, .95, zf + .34]), barn: barn.map(HP), entry: HP([px, .86, zf - 1.15]) };
 }
 
 /* ---------- things that move ---------- */
@@ -335,8 +346,8 @@ export function createWorld(canvas) {
   const sc = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, 5, 90), stage = new T.Group(); sc.add(stage);
   const B = buildWorld(), M = movers(B), C = clouds(), X = weather(); stage.add(B.root, M.g, C.g, X.g);
   const hemi = new T.HemisphereLight('#dff0ff', '#c79f7a', 1.5), sun = new T.DirectionalLight('#fff1d6', 3.2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 50 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .035; sun.shadow.radius = 5; sc.add(hemi, sun, sun.target);
-  const warm = [new T.PointLight('#ffb35c', 0, 5.5, 1.7), new T.PointLight('#ffc27a', 0, 4.6, 1.7), new T.PointLight('#ffc27a', 0, 4.6, 1.7), new T.PointLight('#ff9a6a', 0, 7, 1.6)]; warm[0].position.set(B.porch[0], .85, B.porch[2] + .25); warm[1].position.set(...B.lamps[0]); warm[2].position.set(...B.lamps[1]); warm[3].position.set(-3.55, 1.7, -3.2); warm.forEach((l) => stage.add(l));
-  const gt = glowTex(), halos = [...B.lamps.map((p) => [p, 1.0, '#ffd08a']), [B.entry, .75, '#ffb560'], [[-4.4, 5.6, -4.4], 1.9, '#ffcf6a'], [[-1.05, 2.2, .95], 1.2, '#ffe27a'], ...B.barn.map((p) => [p, .55, '#ffc070']), [[2.05, 3.8, -4.6], 1.2, '#dfe9ff'], [[3.38, 3.8, -4.5], 1.2, '#dfe9ff'], [[-4.91, 4.68, -2.42], 1.25, '#ffd890'], [[-4.19, 4.68, -2.42], 1.25, '#ffd890'], [[-1.1, 5.5, -4.45], 1.1, '#ffcf6a'], [[.5, 5.35, -4.72], 1.3, '#a9c8ff'], [[-2.55, .95, -2.62], 2.1, '#ff7a66']].map(([p, s, c]) => { const q = new T.Sprite(new T.SpriteMaterial({ map: gt, color: c, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0 })); q.position.set(...p); q.scale.setScalar(s); stage.add(q); return q; });
+  const warm = [new T.PointLight('#ffb35c', 0, 5.5, 1.7), new T.PointLight('#ffc27a', 0, 4.6, 1.7), new T.PointLight('#ffc27a', 0, 4.6, 1.7), new T.PointLight('#ff9a6a', 0, 7, 1.6)]; warm[0].position.set(B.porch[0], .85, B.porch[2] + .25); warm[1].position.set(...B.lamps[0]); warm[2].position.set(...B.lamps[1]); warm[3].position.set(-3.55, 1.7, -3.2); warm.forEach((l) => stage.add(l)); const flame = new T.PointLight('#ffb04f', 0, 4.4, 1.7); flame.position.set(-.85, 1.65, 1.2); stage.add(flame);
+  const gt = glowTex(), halos = [...B.lamps.map((p) => [p, 1.0, '#ffd08a']), [B.entry, .75, '#ffb560'], [[-4.4, 5.6, -4.4], 1.9, '#ffcf6a'], [[-4.75, .85, 1.65], 1.5, '#8db4ff'], ...B.barn.map((p) => [p, .55, '#ffc070']), [[2.05, 3.8, -4.6], 1.2, '#dfe9ff'], [[3.38, 3.8, -4.5], 1.2, '#dfe9ff'], [[-4.91, 4.68, -2.42], 1.25, '#ffd890'], [[-4.19, 4.68, -2.42], 1.25, '#ffd890'], [[-1.1, 5.5, -4.45], 1.1, '#ffcf6a'], [[.5, 5.35, -4.72], 1.3, '#a9c8ff'], [[-2.55, .95, -2.62], 2.1, '#ff7a66'], [[-1.05, 1.42, .95], 2.5, '#ffbf5e'], [[2, 2.86, .5], .95, '#5f92ff']].map(([p, s, c]) => { const q = new T.Sprite(new T.SpriteMaterial({ map: gt, color: c, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0 })); q.position.set(...p); q.scale.setScalar(s); stage.add(q); return q; });
   const pool = new T.MeshBasicMaterial({ map: gt, color: '#ffb45e', transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); for (const [x, , z] of B.lamps) { const q = new T.Mesh(new T.PlaneGeometry(2.5, 2.5), pool); q.rotation.x = -PI / 2; q.position.set(x, .1, z); stage.add(q); }
   const shade = new T.Mesh(new T.PlaneGeometry(17, 17), new T.MeshBasicMaterial({ map: gt, color: '#1a2340', transparent: true, opacity: .3, depthWrite: false })); shade.rotation.x = -PI / 2; shade.position.y = -3.6; shade.renderOrder = -1; sc.add(shade);
 
@@ -345,7 +356,7 @@ export function createWorld(canvas) {
   const still = matchMedia('(prefers-reduced-motion: reduce)'); let motion = !still.matches; still.addEventListener?.('change', () => { motion = !still.matches; wake(); });
   const q = new T.Object3D();
 
-  let K = 1, topTo = null, botTo = 0, Z = 1, TX = 0, TY = 0, base = 0;
+  let candles = 8, K = 1, topTo = null, botTo = 0, Z = 1, TX = 0, TY = 0, base = 0;
   function frameCam() { if (Z === 1) { TX = W0 / 2; TY = H0 / 2; }
     cam.aspect = W0 / H0; const el = .5, room = clamp(1 - top - bot, .3, 1) * H0; /* fit the block, about 17.4 wide and 14.6 tall on screen, into the free band */
     const s = K > 1 ? Math.min(W0 / 17.3 * K, room / 14.1) : Math.min(W0 / 17.3, room / 14.4), dist = H0 / s / (2 * Math.tan(cam.fov * PI / 360));
@@ -354,7 +365,7 @@ export function createWorld(canvas) {
     const px = Z * r.getPixelRatio() * H0 / (2 * Math.tan(cam.fov * PI / 360)); B.xm.uniforms.uPx.value = X.sm.uniforms.uPx.value = X.fm.uniforms.uPx.value = px;
   }
   function applySeason() {
-    const L = LEAF[seas]; B.leafM.forEach((m, i) => { m.visible = !!L; if (L) m.material.color.set(L[i]); }); B.bareM.visible = !L; B.bloomM.visible = seas === 'spring' || seas === 'summer'; B.grassMat.color.set(TURF[seas]); B.xmas.visible = xm;
+    const L = LEAF[seas]; B.leafM.forEach((m, i) => { m.visible = !!L; if (L) m.material.color.set(L[i]); }); B.bareM.visible = !L; B.bloomM.visible = seas === 'spring' || seas === 'summer'; B.grassMat.color.set(TURF[seas]); B.lights.visible = xm; B.firM.visible = !xm;
     X.leaves.visible = seas === 'fall' || seas === 'spring'; if (L) for (let i = 0; i < 60; i++) X.leaves.setColorAt(i, col(seas === 'fall' ? L[i % 3] : i % 2 ? '#fbd3e0' : '#f6b3cb')); if (X.leaves.instanceColor) X.leaves.instanceColor.needsUpdate = true;
   }
   const c1 = new T.Color(), mix3 = (a, b, t) => c1.set(a).lerp(new T.Color(b), t).clone();
@@ -368,7 +379,7 @@ export function createWorld(canvas) {
     sun.intensity = lerp(lerp(3.4, 1.0, g), lerp(.85, .4, g), n) * clamp(Math.abs(n - .55) * 4.5);
     hemi.color.copy(mix3('#d9ecff', '#ffd2b8', clamp(low * 1.2 - .3) * (1 - g))).lerp(new T.Color('#aebdcc'), g * .7).lerp(new T.Color('#8593d6'), n); hemi.groundColor.set('#d2b08c').lerp(new T.Color('#8b93a0'), g * .7).lerp(new T.Color('#57507f'), n); hemi.intensity = lerp(lerp(1.8, 2.05, g), 1.45, n); B.crownM.material.emissiveIntensity = clamp(n * 1.1) * .62; B.whiteM.material.emissiveIntensity = (clamp(n * 1.1) * .62) * 1.25;
     U.uNight.value = clamp(n * 1.05 + g * .25); U.uHome.value = clamp(n * 1.2 + g * .55 + clamp(low * 2 - 1.2)); U.uSnow.value = clamp(now.settled * 1.15); U.uWet.value = now.wet; U.uWind.value = now.wind;
-    const lv = [5.2, 4.2, 4.2, 5]; warm.forEach((l, i) => l.intensity = lv[i] * clamp(n * 1.2 + g * .2)); halos.forEach((h, i) => { h.material.opacity = clamp(n * 1.1 + g * .15) * [.75, .75, .75, .75, .6, .4, .55, .8, .8, .6, .6, .75, .75, .55, .4, .38][i]; }); halos[6].visible = xm; pool.opacity = clamp(n * 1.1 + g * .1) * .34;
+    const lv = [5.2, 4.2, 4.2, 5]; warm.forEach((l, i) => l.intensity = lv[i] * clamp(n * 1.2 + g * .2)); halos.forEach((h, i) => { h.material.opacity = clamp(n * 1.1 + g * .15) * [.75, .75, .75, .75, .6, .4, .55, .8, .8, .6, .6, .75, .75, .55, .4, .38, .62, .34][i]; }); halos[6].visible = xm; halos[16].visible = xm && candles >= 0; halos[16].material.opacity *= .35 + candles * .08; halos[17].visible = xm; flame.visible = xm; flame.intensity = xm ? clamp(n * 1.2 + g * .3) * (1.5 + candles * .32) * (motion ? 1 + Math.sin(time * 7.3) * .035 + Math.sin(time * 11.9) * .025 : 1) : 0; if (xm) { B.starM.emissiveIntensity = clamp(n * 1.1 + g * .25) * 1.35; B.goldM.material.emissiveIntensity = clamp(n) * .32; B.flames.forEach((f, i) => { f.visible = i <= candles && (i > 0 || candles > 0); const k = 1 + (motion ? Math.sin(time * 9 + i * 2.1) * .1 + Math.sin(time * 14.3 + i) * .06 : 0); f.scale.set(.95, 1.95 * k, .95); f.position.y = f.userData.y + .04 * k; f.position.x = (i ? [4, 3, 2, 1, -1, -2, -3, -4][i - 1] : 0) * .098 + (motion ? Math.sin(time * 3.1 + i * 1.7) * .0025 : 0); }); B.dr.rotation.y = motion ? time * 2.6 : .78; B.spinner.rotation.set(motion ? Math.sin(time * 1.25) * .07 : 0, 0, motion ? Math.cos(time * 1.25) * .07 : 0); } pool.opacity = clamp(n * 1.1 + g * .1) * .34;
     B.water.material.color.copy(mix3('#4bb8da', '#7d97a8', g * .7)).lerp(new T.Color('#1d3f7a'), n * .85).lerp(new T.Color('#dcecf5'), U.uSnow.value * .75);
     C.mat.color.copy(mix3('#ffffff', '#8f9bab', g * .85)).lerp(new T.Color('#8d94bd'), n * .8); C.mat.emissive.copy(C.mat.color); C.mat.emissiveIntensity = lerp(.2, .17, n);
     C.list.forEach((m) => { const d = m.userData, t = clamp(now.cloud * 8.2 - d.i * 1.05); d.v = jump ? t : lerp(d.v, t, k * .7); m.visible = d.v > .02; m.scale.setScalar(Math.max(.001, d.v)); m.position.x = d.x + Math.sin(time * .07 + d.i * 2) * .55; m.position.y = d.y + Math.sin(time * .35 + d.i) * .06; });
@@ -400,7 +411,7 @@ export function createWorld(canvas) {
   canvas.addEventListener('webglcontextrestored', wake);
   applySeason.call(null, seas = 'winter');
   return {
-    set(p, jump) { const { season, xmas, warm: wd, ...rest } = p; for (const n in rest) if (n in want) want[n] = rest[n]; warmDay = !!wd; if (season && (season !== seas || xmas !== xm)) { seas = season; xm = !!xmas; applySeason(); } if (jump) step(.016, true); else if (Object.keys(rest).some((n) => n in want && Math.abs(want[n] - now[n]) > .02)) wake(); },
+    set(p, jump) { const { season, lights, candles: cn, warm: wd, ...rest } = p; if (cn != null && cn !== candles) { candles = cn; wake(); } for (const n in rest) if (n in want) want[n] = rest[n]; warmDay = !!wd; if (season && (season !== seas || lights !== xm)) { seas = season; xm = !!lights; applySeason(); } if (jump) step(.016, true); else if (Object.keys(rest).some((n) => n in want && Math.abs(want[n] - now[n]) > .02)) wake(); },
     intro() { step(.016, true); intro = 1; r.compile(sc, cam); wake(); }, wake, aim(y) { if (goal != null && y == null) goal = 0; else goal = y; if (y == null) setTimeout(() => { goal = null; }, 2500); wake(); },
     resize(w, h, t, b, k = 1) { if (!w || !h) return; K = k;
       /* only the free band changed (a longer sentence, an alert): ease to the new size instead of jumping */
