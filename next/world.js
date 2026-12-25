@@ -245,7 +245,7 @@ function buildWorld(opt) {
   }
   solid.m = null;
   solid.box(.05, .42, .05, '#6b5442', 4.25, 0, 2.0); solid.box(.16, .14, .28, '#2f5d8a', 4.25, .4, 2.0, 0, .06); solid.box(.02, .1, .05, '#e2492b', 4.35, .5, 2.05);
-  solid.cyl(.07, .08, .24, '#d8402f', -.25, .08, 2.55, 10); solid.ball(.075, '#d8402f', -.25, .34, 2.55); solid.cyl(.03, .03, .22, '#d8402f', -.25, .2, 2.55, 8);
+  solid.cyl(.07, .08, .24, '#d8402f', -.25, .0, 1.9, 10); solid.ball(.075, '#d8402f', -.25, .26, 1.9); solid.cyl(.03, .03, .22, '#d8402f', -.25, .12, 1.9, 8);
   if (!opt.full) {  for (let i = 0; i < 17; i++) solid.box(.105, .42 + (i % 2) * .012, .03, i % 3 ? '#c99f6c' : '#bd925f', 3.98 + i * .098, 0, -1.72, 0, .008); for (let i = 0; i < 13; i++) solid.box(.03, .42 + (i % 2) * .012, .105, i % 3 ? '#c99f6c' : '#bd925f', 5.6, 0, -1.66 + i * .113, 0, .008); for (const x of [4.0, 4.8, 5.6]) solid.box(.06, .5, .06, '#b0854f', x, 0, -1.72, 0, .01); }
 
   /* the green: a big shade oak in a round of brick, string lights, winding paths, benches and cherry trees */
@@ -401,7 +401,7 @@ function buildWorld(opt) {
   }
   /* street lamps and a signal */
   const lamps = []; const lamp = (x, z, dir) => { solid.cyl(.03, .045, 1.25, '#3b4252', x, .05, z, 8); solid.box(.04, .04, .34, '#3b4252', x, 1.28, z + dir * .15, 0, .01); solid.cyl(.05, .09, .08, '#3b4252', x, 1.2, z + dir * .3, 10); lamps.push([x, 1.17, z + dir * .3]); };
-  lamp(-2.42, 2.2, 1); lamp(st ? 3.35 : .55, 4.95, -1); lamp(opt.full ? 3.98 : 5.35, 2.2, 1); lamp(-4.9, 4.95, -1);
+  lamp(-2.42, 2.07, 1); lamp(st ? 3.35 : .55, 4.95, -1); lamp(opt.full ? 3.98 : 5.35, 2.07, 1); lamp(-4.9, 4.95, -1);
 
   /* trees */
   const pine = (x, z, h = 1.7) => { sway.cyl(.05, .07, h * .3, '#7a5238', x, 0, z, 7); for (let i = 0; i < 4; i++) { const g = new T.ConeGeometry(h * (.31 - i * .062), h * .36, 11); sway.add(g, ['#2f6b4a', '#35754f', '#3b8056', '#43895c'][i], x, h * (.34 + i * .185), z, i * .5); } };
@@ -496,36 +496,65 @@ function familyCar(neonM) {
   return { g, hl, tl, am };
 }
 
-/* two people out for a walk, hand in hand, dressed for the season */
+/* a family out for a walk, dressed for the season: he pushes the stroller and holds her hand */
 function theTwo() {
-  const std = (c, o = {}) => new T.MeshStandardMaterial({ color: c, ...o }), g = new T.Group(), ppl = [], mat = std('#ffffff', { roughness: .85, vertexColors: true }), mesh = (b, p) => { const m = new T.Mesh(mergeGeometries(b.g), mat); m.castShadow = true; p.add(m); return m; };
+  const std = (c, o = {}) => new T.MeshStandardMaterial({ color: c, ...o }), g = new T.Group(), ppl = [], mat = std('#ffffff', { roughness: .85, vertexColors: true }), mesh = (b, p) => { const m = new T.Mesh(mergeGeometries(b.g), mat); m.castShadow = true; m.receiveShadow = true; p.add(m); return m; }, AL = .156, Y0 = new T.Vector3(0, -1, 0), v = new T.Vector3();
+  const face = (b, r, skin, iris, x, y, dz, k = 1) => { for (const s of [-1, 1]) { const e = new T.SphereGeometry(.0098 * k, 10, 8); e.scale(.45, 1, .92); b.add(e, '#fbf8f3', x, y, s * dz); const i = new T.SphereGeometry(.0079 * k, 10, 8); i.scale(.42, 1, 1); b.add(i, iris, x + .0034 * k, y - .0004, s * dz * .97); const q = new T.SphereGeometry(.0046 * k, 8, 6); q.scale(.42, 1, 1); b.add(q, '#1a1512', x + .0061 * k, y - .0004, s * dz * .97); b.ball(.0016 * k, '#ffffff', x + .0082 * k, y + .003 * k, s * dz * .97 - .002 * k, 1, 1); } };
   const person = (o) => {
-    const p = new T.Group(), b = new Bag(), W = o.w, H = o.h; p.position.z = o.z;
-    b.ball(.052, o.skin, 0, H + .066, 0, 1.08); b.ball(.0085, o.skin, .053, H + .062, 0); for (const s of [-1, 1]) b.ball(.007, '#2b2320', .046, H + .076, s * .02);
-    if (o.long) { b.ball(.058, o.hair, -.01, H + .08, 0, 1.02); b.box(.05, .13, .1, o.hair, -.038, H - .03, 0, 0, .024); } else b.ball(.0555, o.hair, -.01, H + .085, 0, .88);
-    b.box(.012, .02, .06, o.skin, .034, H + .042, 0, 0, .004); b.cyl(.02, .02, .03, o.skin, 0, H - .004, 0, 8); mesh(b, p);
+    const p = new T.Group(), W = o.w, H = o.h, head = new T.Group(), hb = new Bag(), nb2 = new Bag(), fr = new Bag(); p.position.z = o.z; p.scale.setScalar(o.k); head.position.y = H; p.add(head);
+    hb.ball(.052, o.skin, 0, .066, 0, 1.08); hb.ball(.0085, o.skin, .053, .06, 0); face(hb, .052, o.skin, o.eyes, .0468, .076, .0205); for (const s of [-1, 1]) { hb.box(.005, .0035, .0175, o.brow, .048, .0905, s * .021, s * -.1, 0); hb.ball(.0105, o.cheek, .0385, .053, s * .028, .75, 1); } { const m = new T.TorusGeometry(.0125, .0022, 5, 10, PI * .8); m.rotateZ(PI + PI * .1); m.rotateY(PI / 2); hb.add(m, '#b4574f', .0492, .049, 0); }
+    if (o.long) { hb.ball(.0545, o.hair, -.013, .074, 0, 1.0); hb.box(.062, .155, .11, o.hair, -.034, -.055, 0, 0, .028); for (const s of [-1, 1]) hb.box(.046, .125, .022, o.hair, -.006, -.03, s * .0485, s * .12, .0105); fr.box(.026, .016, .084, o.hair, .034, .101, 0, 0, .007); fr.ball(.0585, o.hair, -.011, .084, 0, 1, 2); } else { hb.ball(.053, o.hair, -.011, .077, 0, .88); fr.box(.034, .02, .08, o.hair, .029, .104, 0, 0, .009); fr.ball(.056, o.hair, -.011, .087, 0, .9, 2); for (const s of [-1, 1]) hb.box(.018, .03, .008, o.hair, .008, .06, s * .0505, 0, .003); }
+    nb2.cyl(.02, .02, .03, o.skin, 0, H - .004, 0, 8); mesh(hb, head); mesh(nb2, p); const bangs = mesh(fr, head);
+    const hat = new Bag(); { const c = new T.SphereGeometry(.0585, 22, 12, 0, PI * 2, 0, 1.5); c.scale(1, 1.08, 1); c.rotateZ(.24); hat.add(c, o.scarf, -.004, .079, 0); const t = new T.TorusGeometry(.0575, .0082, 7, 26); t.rotateX(PI / 2); t.rotateZ(.24); hat.add(t, o.scarf, -.005, .084, 0); hat.ball(.0165, '#ffffff', -.018, .15, 0); } const cap = mesh(hat, head);
     const legs = [-1, 1].map((s) => { const l = new T.Group(), q = new Bag(); q.cyl(.021, .027, .19, o.pants, 0, -.19, 0, 8); q.box(.062, .026, .038, o.shoe, .011, -.21, 0, 0, .01); l.position.set(0, .225, s * W * .27); mesh(q, l); p.add(l); return l; });
-    /* a coat, a long sleeved top or short sleeves */
     const fits = [[o.coat, 1, 1.13], [o.top, 1, 1], [o.tee, 0, .97]].map(([c, long, k], i) => {
-      const f = new T.Group(), q = new Bag(); q.box(.088 * k, i ? .17 : .205, W * k, c, 0, i ? H - .165 : H - .2, 0, 0, .034); if (!i) { q.add(new T.TorusGeometry(.034, .015, 6, 14).rotateX(PI / 2), o.scarf, 0, H + .008, 0); q.box(.016, .075, .026, o.scarf, .05, H - .075, o.out * .018, 0, .006); q.ball(.058, o.scarf, -.006, H + .096, 0, .8); q.ball(.017, '#ffffff', -.006, H + .148, 0); } mesh(q, f);
+      const f = new T.Group(), q = new Bag(); q.box(.088 * k, i ? .17 : .205, W * k, c, 0, i ? H - .165 : H - .2, 0, 0, .034); if (!i) { q.add(new T.TorusGeometry(.034, .015, 6, 14).rotateX(PI / 2), o.scarf, 0, H + .008, 0); q.box(.016, .075, .026, o.scarf, .05, H - .075, o.out * .018, 0, .006); } mesh(q, f);
       const arms = [-1, 1].map((s) => { const a = new T.Group(), t = new Bag(), L = .152; t.cyl(.0165 * k, .021 * k, long ? L - .014 : .06, c, 0, long ? -L + .014 : -.06, 0, 8); if (!long) t.cyl(.0125, .0145, L - .06, o.skin, 0, -L, 0, 8); t.ball(.0165, i ? o.skin : o.scarf, 0, -L - .004, 0); a.position.set(0, H - .022, s * (W * k * .5 + .008)); mesh(t, a); f.add(a); return a; }); p.add(f); return { f, arms };
     });
-    g.add(p); ppl.push({ p, legs, fits, ...o });
+    g.add(p); ppl.push({ p, head, cap, bangs, legs, fits, ...o });
   };
-  person({ h: .395, w: .135, z: -.105, out: -1, skin: '#eebf9d', hair: '#4a3226', pants: '#34435f', shoe: '#e9e6df', coat: '#2f4a6d', top: '#4d7a68', tee: '#5a9bd0', scarf: '#d9dde2' });
-  person({ h: .362, w: .118, z: .105, out: 1, long: true, skin: '#f2c8a8', hair: '#5b3a28', pants: '#2b2f3a', shoe: '#f5f2ec', coat: '#b8434a', top: '#d98a5a', tee: '#f2d06b', scarf: '#f6efe2' });
-  /* one umbrella for both, and hearts when you tap them */
-  const um = new T.Group(), top = new T.Mesh(new T.ConeGeometry(.34, .15, 10, 1, true), std('#3d5fc4', { side: T.DoubleSide, roughness: .6 })), st = new T.Mesh(new T.CylinderGeometry(.008, .008, .42, 6), std('#e3e3e3')); top.position.y = .7; st.position.y = .5; top.castShadow = true; um.add(top, st); um.position.set(.05, 0, -.03); g.add(um);
-  const hs = new T.Shape(); hs.moveTo(0, -.05); hs.bezierCurveTo(-.09, .012, -.05, .075, 0, .035); hs.bezierCurveTo(.05, .075, .09, .012, 0, -.05); const hg = new T.ExtrudeGeometry(hs, { depth: .016, bevelEnabled: true, bevelSize: .007, bevelThickness: .007, bevelSegments: 2, curveSegments: 10 }), hearts = [0, 1, 2, 3, 4].map((i) => { const m = new T.Mesh(hg, new T.MeshStandardMaterial({ color: i % 2 ? '#ff7d95' : '#ff3f5f', emissive: '#ff2f55', emissiveIntensity: .45, roughness: .4 })); m.visible = false; g.add(m); return m; });
+  person({ h: .395, w: .135, z: -.15, k: 1.045, out: -1, skin: '#eebf9d', cheek: '#ecb093', hair: '#4a3022', brow: '#3e281c', eyes: '#6f4522', pants: '#34435f', shoe: '#e9e6df', coat: '#2f4a6d', top: '#4d7a68', tee: '#5a9bd0', scarf: '#d9dde2' });
+  person({ h: .362, w: .118, z: .155, k: .895, out: 1, long: true, skin: '#f2c8a8', cheek: '#f3b8a3', hair: '#59392a', brow: '#4a2f22', eyes: '#5d9168', pants: '#2b2f3a', shoe: '#f5f2ec', coat: '#b8434a', top: '#d98a5a', tee: '#f2d06b', scarf: '#f6efe2' });
+  /* reach a hand to a point, bending the arm a little if it is near */
+  const reach = (q, i, arm, x, y, z) => { const a = q.fits[i].arms[arm]; v.set(x, (y - q.p.position.y), z - q.z).divideScalar(q.k).sub(a.position); const d = v.length(); a.quaternion.setFromUnitVectors(Y0, v.normalize()); a.scale.set(1, clamp(d / AL, .72, 1.12), 1); };
+  /* the stroller */
+  const car = new T.Group(), wheels = [], HX = .135, HY = .292; car.position.set(HX + .165, .005, -.165); g.add(car);
+  const sb = new Bag(), rod2 = (A, B2, r, c) => { const p = new T.Vector3(...A), d = new T.Vector3(...B2).sub(p), q = new T.CylinderGeometry(r, r, d.length(), 7); q.translate(0, d.length() / 2, 0); q.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize())); sb.add(q, c, p.x, p.y, p.z); }, metal = '#aeb4bb', shell = '#38415a', shellD = '#2a3146', blush = '#f2b3c0';
+  for (const s of [-1, 1]) { rod2([-.1, .04, s * .066], [.075, .15, s * .058], .005, metal); rod2([.1, .036, s * .06], [-.05, .15, s * .062], .005, metal); rod2([-.05, .15, s * .062], [-.165, HY, s * .055], .0055, metal); } const bar = new T.CapsuleGeometry(.0085, .1, 4, 8); bar.rotateX(PI / 2); sb.add(bar, '#5b4636', -.165, HY, 0); sb.box(.15, .035, .1, shellD, -.01, .055, 0, 0, .012);
+  { const p = new T.Shape(); p.moveTo(-.085, .16); p.lineTo(-.075, .235); p.quadraticCurveTo(-.07, .25, -.055, .245); p.lineTo(-.02, .165); p.lineTo(.075, .165); p.quadraticCurveTo(.108, .17, .105, .145); p.quadraticCurveTo(.09, .11, .05, .108); p.lineTo(-.045, .112); p.quadraticCurveTo(-.08, .12, -.085, .16); const q = new T.ExtrudeGeometry(p, { depth: .096, bevelEnabled: true, bevelSize: .008, bevelThickness: .012, bevelSegments: 3, curveSegments: 8 }); q.translate(0, 0, -.048); sb.add(q, shell); }
+  { const p = new T.Shape(); p.moveTo(-.058, .238); p.lineTo(-.018, .172); p.lineTo(.07, .171); p.lineTo(.07, .16); p.lineTo(-.03, .158); p.lineTo(-.068, .23); const q = new T.ExtrudeGeometry(p, { depth: .084, bevelEnabled: false }); q.translate(0, 0, -.042); sb.add(q, '#fdf3ee', .004, .004, 0); } mesh(sb, car);
+  for (const [x, r] of [[-.1, .04], [.1, .034]]) for (const s of [-1, 1]) { const w = new T.Group(), q = new Bag(), t = new T.TorusGeometry(r - .008, .0085, 8, 20); q.add(t, '#22262e'); for (let i = 0; i < 3; i++) q.box(.006, (r - .008) * 2, .006, metal, 0, -(r - .008), 0, 0, 0, 0, i * PI / 3); q.g.slice(1).forEach(() => {}); w.position.set(x, r, s * .068); mesh(q, w); car.add(w); wheels.push([w, r]); }
+  /* the canopy folds forward in rain, snow and summer sun */
+  const can = new T.Group(), cb = new Bag(); for (let i = 0; i < 5; i++) { const q = new T.SphereGeometry(.1, 4, 18, PI * (1.36 + i * .125), PI * .126, 0, PI); q.rotateX(PI / 2); q.scale(1, .98, .6); cb.add(q, i % 2 ? shell : '#46547a'); } { const t = new T.TorusGeometry(.1, .0035, 5, 22, PI); t.scale(1, 1, 1); t.rotateY(PI / 2); t.scale(1, .98, .6); t.rotateZ(-PI * .14); cb.add(t, '#c9cfd6'); } const canM = new T.Mesh(mergeGeometries(cb.g), std('#ffffff', { roughness: .8, vertexColors: true, side: T.DoubleSide })); canM.castShadow = true; can.add(canM); can.position.set(-.048, .196, 0); car.add(can);
+  /* the baby, snug under a blanket, with a bow, or a bear hat when it's cold */
+  const baby = new T.Group(), bh = new T.Group(), b1 = new Bag(), skinB = '#f5cdb2'; baby.position.set(-.03, .2, 0); baby.rotation.z = .42; car.add(baby); bh.position.set(0, .032, 0); baby.add(bh);
+  b1.ball(.0375, skinB, 0, .02, 0, .98, 3); b1.ball(.006, '#f0bda0', .0375, .015, 0, 1, 1); face(b1, .037, skinB, '#6b5138', .0325, .024, .0155, .86); for (const s of [-1, 1]) { b1.ball(.0092, '#f7b9a6', .0278, .0095, s * .0198, .85, 1); b1.ball(.008, skinB, -.002, .018, s * .037, 1, 1); } { const m = new T.TorusGeometry(.0085, .0019, 5, 10, PI * .85); m.rotateZ(PI + PI * .075); m.rotateY(PI / 2); b1.add(m, '#c4574f', .0355, .0075, 0); } mesh(b1, bh);
+  const bow = new Bag(); { const c = new T.SphereGeometry(.0385, 18, 10, 0, PI * 2, 0, .85); c.rotateZ(.25); bow.add(c, '#6a4632', -.002, .021, 0); const t = new T.TorusGeometry(.0312, .0027, 6, 26); t.rotateX(PI / 2); bow.add(t, '#ffffff', 0, .0425, 0); for (const s of [-1, 1]) { const l = new T.SphereGeometry(.0125, 10, 8); l.scale(.6, .85, 1.15); bow.add(l, '#f27fa0', .0245, .05, s * .0125, 0, s * .4); } bow.ball(.0055, '#e2607f', .029, .0495, 0, 1, 1); } const bowM = mesh(bow, bh);
+  const bear = new Bag(); { const c = new T.SphereGeometry(.0425, 18, 12, 0, PI * 2, 0, 1.35); c.rotateZ(.3); bear.add(c, '#f7ede1', -.003, .022, 0); const t = new T.TorusGeometry(.0415, .005, 6, 26); t.rotateX(PI / 2); t.rotateZ(.3); bear.add(t, '#ffffff', -.0055, .031, 0); for (const s of [-1, 1]) { bear.ball(.0135, '#f7ede1', -.004, .058, s * .027, 1, 2); bear.ball(.0085, blush, .0045, .059, s * .0275, 1, 1); } } const bearM = mesh(bear, bh);
+  const arms = [-1, 1].map((s) => { const a = new T.Group(), q = new Bag(), t = new T.CapsuleGeometry(.0095, .026, 4, 8); t.translate(0, -.02, 0); q.add(t, '#ffe3e8'); q.ball(.0092, skinB, 0, -.043, 0, 1, 1); a.position.set(.006, .012, s * .031); mesh(q, a); baby.add(a); return a; }); const bod = new Bag(); bod.box(.045, .05, .058, '#ffe3e8', 0, -.03, 0, 0, .02); mesh(bod, baby);
+  const bl = new Bag(); bl.box(.112, .036, .088, blush, .034, .158, 0, 0, .017); bl.box(.022, .04, .09, '#fff6f2', -.012, .158, 0, 0, .009); for (let i = 0; i < 6; i++) bl.ball(.0052, '#ffffff', .012 + (i % 3) * .028, .1945 - (i % 3) * .0008, (i < 3 ? -1 : 1) * .02, .5, 1); mesh(bl, car);
+  /* one umbrella for the two of them, a clear cover for the stroller, and hearts when you tap */
+  const um = new T.Group(), top = new T.Mesh(new T.ConeGeometry(.35, .15, 10, 1, true), std('#3d5fc4', { side: T.DoubleSide, roughness: .6 })), st = new T.Mesh(new T.CylinderGeometry(.007, .007, .54, 6), std('#e3e3e3')); top.position.y = .82; st.position.y = .55; top.castShadow = true; um.add(top, st); um.position.set(.05, 0, .03); g.add(um);
+  const clear = new T.Mesh(new T.SphereGeometry(.13, 18, 12, 0, PI * 2, 0, 1.75), new T.MeshStandardMaterial({ color: '#dfeaf5', transparent: true, opacity: .2, roughness: .1, depthWrite: false })); clear.scale.set(1.0, .88, .62); clear.position.set(.005, .188, 0); car.add(clear);
+  const hs = new T.Shape(); hs.moveTo(0, -.05); hs.bezierCurveTo(-.09, .012, -.05, .075, 0, .035); hs.bezierCurveTo(.05, .075, .09, .012, 0, -.05); const hg = new T.ExtrudeGeometry(hs, { depth: .016, bevelEnabled: true, bevelSize: .007, bevelThickness: .007, bevelSegments: 2, curveSegments: 10 }), hearts = [0, 1, 2, 3, 4, 5].map((i) => { const m = new T.Mesh(hg, new T.MeshStandardMaterial({ color: i % 2 ? '#ff7d95' : '#ff3f5f', emissive: '#ff2f55', emissiveIntensity: .45, roughness: .4 })); m.visible = false; g.add(m); return m; });
   let seasn = ''; const L = 26;
-  return { g, step(time, now, seas, warm, motion, love, face) {
-    const k = seas === 'winter' ? 0 : seas === 'summer' ? 2 : 1; if (k !== seasn) { seasn = k; ppl.forEach((q) => q.fits.forEach((f, i) => f.f.visible = i === k)); }
+  return { g, step(time, now, seas, warm, motion, love, face2) {
+    const k = seas === 'winter' ? 0 : seas === 'summer' ? 2 : 1; if (k !== seasn) { seasn = k; ppl.forEach((q) => { q.fits.forEach((f, i) => f.f.visible = i === k); q.cap.visible = k === 0; q.bangs.visible = k !== 0; }); bearM.visible = k === 0; bowM.visible = k !== 0; }
     /* out along the front of the house one way, then home the other, stopping when you tap */
-    if (motion && love <= 0) this.t += Math.min(.1, Math.max(0, time - this.last)) * .27; this.last = time; const u = ((this.t + 7.7) % L + L) % L, back = u >= 13, x = (back ? u - 13 : u) - 6.5, X = back ? -x : x, e = clamp((5.75 - Math.abs(x)) * 2.4);
-    g.position.set(X, .086, 2.35); g.scale.setScalar(Math.max(.001, e * 1.12)); g.visible = e > .02; const turn = love > 0 ? clamp((1 - love) * 6) * clamp(love * 5) : 0; g.rotation.y = back ? PI : 0;
-    const w = Math.sin(this.t * 24) * .5 * (1 - turn), wetU = clamp(now.rain * 4 + now.snow * 2); um.scale.setScalar(Math.max(.001, wetU)); um.visible = wetU > .02;
-    ppl.forEach((q, i) => { const v = i ? w : -w; q.legs[0].rotation.z = v; q.legs[1].rotation.z = -v; q.p.position.y = Math.abs(Math.cos(this.t * 24)) * .008 + Math.abs(Math.sin(love * PI * 3)) * turn * .05; q.p.rotation.y = (i ? 1 : -1) * turn * .75; const f = q.fits[k], inn = i ? 0 : 1; f.arms[inn].rotation.x = (i ? 1 : -1) * .34; f.arms[inn].rotation.z = Math.sin(this.t * 12) * .16 * (1 - turn); f.arms[1 - inn].rotation.z = !i && wetU > .3 ? 1.2 : v * .8; });
-    hearts.forEach((m, i) => { const p = clamp((1 - love) * 1.5 - i * .11); m.visible = love > 0 && p > 0 && p < 1; if (!m.visible) return; m.position.set((i - 2) * .07 + Math.sin(p * 5 + i) * .05, .56 + p * .62, (i % 2 - .5) * .1); m.scale.setScalar(1.25 * clamp(p * 6) * clamp((1 - p) * 4)); m.rotation.y = -g.rotation.y - face + PI / 4 * 0 + Math.sin(p * 6 + i) * .3; });
+    if (motion && love <= 0) this.t += Math.min(.1, Math.max(0, time - this.last)) * .25; this.last = time; const u = ((this.t + 8.05) % L + L) % L, back = u >= 13, x = (back ? u - 13 : u) - 6.5, X = back ? -x : x, e = clamp((5.7 - Math.abs(x)) * 2.4), sc2 = 1.06;
+    g.position.set(X, .086, 2.405); g.scale.setScalar(Math.max(.001, e * sc2)); g.visible = e > .02; g.rotation.y = back ? PI : 0; const still = love > 0 ? clamp((1 - love) * 6) * clamp(love * 5) : 0;
+    const c = Math.sin(this.t * 25), w = c * .46 * (1 - still), wetU = clamp(now.rain * 4 + now.snow * 2); um.scale.setScalar(Math.max(.001, wetU)); um.visible = clear.visible = wetU > .02; clear.material.opacity = .22 * wetU; const shade2 = Math.max(wetU, k === 2 && now.night < .5 ? .55 : 0); can.rotation.z = lerp(.42, -.3, shade2);
+    wheels.forEach(([m, r]) => { m.rotation.z = -this.t / (r * sc2); });
+    ppl.forEach((q, i) => {
+      const s = i ? w : -w; q.legs[0].rotation.z = s; q.legs[1].rotation.z = -s; q.p.position.y = Math.abs(Math.cos(this.t * 25)) * .008 + Math.abs(Math.sin(love * PI * 4)) * still * .035;
+      /* now and then they glance at each other or down at the stroller */
+      const gl = Math.max(0, Math.sin(time * .5 + i * 2.2)) ** 6, dn = Math.max(0, Math.sin(time * .37 + 1 + i * 1.3)) ** 8; q.head.rotation.y = (i ? 1 : -1) * Math.max(gl * .7 * (1 - still), still * (.35 + .3 * Math.sin(love * 9))); q.head.rotation.z = -Math.max(dn * .22, still * .16);
+    });
+    const [him, her] = ppl, swing = Math.sin(this.t * 12.5) * .02 * (1 - still); reach(him, k, 0, HX, HY + .006, -.2);
+    if (wetU > .3) { reach(her, k, 0, .05, .37, .03); reach(him, k, 1, HX, HY + .006, -.13); } else { reach(him, k, 1, .012 + swing, .236, .012); reach(her, k, 0, .012 + swing, .236, .012); }
+    { const a = her.fits[k].arms[1]; a.scale.set(1, 1, 1); a.rotation.set(-.06 - still * .3, 0, -w * .75 + still * .9); }
+    baby.position.y = .2 + Math.sin(time * 1.4) * .0012 + Math.abs(Math.sin(love * PI * 6)) * still * .008; bh.rotation.y = Math.sin(time * .6) * .28; bh.rotation.x = Math.sin(time * .43) * .07; arms.forEach((a, i) => { const s = i ? 1 : -1; a.rotation.set(s * -(.5 + still * 1.5 + Math.sin(time * 2.3 + i) * .1), 0, .75 + still * (1.1 + Math.sin(time * 13 + i * 2) * .45)); });
+    hearts.forEach((m, i) => { const p = clamp((1 - love) * 1.55 - i * .1); m.visible = love > 0 && p > 0 && p < 1; if (!m.visible) return; const fromBaby = i % 2; m.position.set((fromBaby ? .27 : .02) + Math.sin(p * 5 + i) * .045, (fromBaby ? .33 : .58) + p * .6, fromBaby ? -.16 : (i - 2) * .05); m.scale.setScalar((fromBaby ? .95 : 1.25) * clamp(p * 6) * clamp((1 - p) * 4)); m.rotation.y = -g.rotation.y - face2 + Math.sin(p * 6 + i) * .3; });
   }, t: 0, last: 0 };
 }
 
@@ -777,7 +806,7 @@ export function createWorld(canvas, opt = {}) {
     if (!motion) { Z = z; TX = x1; TY = y1; trip = null; frameCam(); } else trip = { z0: Z, x0: TX, y0: TY, z, x: x1, y: y1, t: 0 }; wake();
   }
   /* the opening: close on the flag, then out to the whole block */
-  let show = null, spin = null; const HOLD = 1.5, PULL = 4.6, Z0 = 4.7, F0 = new T.Vector3(1.5, 1.12, 1.0);
+  let show = null, spin = null; const HOLD = 1.5, PULL = 4.6, Z0 = 4.7, F0 = new T.Vector3(1.42, .98, 1.22);
   function opening(dt) {
     const m = show; m.t += dt * m.rate; if (m.rate > 1) m.rate = Math.min(9, m.rate + dt * 14); const q = clamp((m.t - HOLD) / PULL), e = q * q * q * (q * (q * 6 - 15) + 10), a = clamp(m.t / (HOLD + PULL));
     intro = 0; vy = 0; goal = null; yaw = -.5 * (1 - a) * (1 - a) * (1 + a * 1.2); stage.rotation.y = yaw; stage.updateMatrixWorld(); Z = 1; frameCam(); cam.updateMatrixWorld(); const v = stage.localToWorld(F0.clone()).project(cam), hx = (v.x + 1) / 2 * W0, hy = (1 - v.y) / 2 * H0;
@@ -793,7 +822,7 @@ export function createWorld(canvas, opt = {}) {
     for (const [n, b, dec] of spots) if (!dec || xm) see(n, b);
     for (const c of TR.where()) see('train', box([c[0] - .62, -1.36, c[1] - .62], [c[0] + .62, -.62, c[1] + .62]));
     FK?.where().forEach((c, i) => { if (c && see('folk', box([c[0] - .2, 0, c[1] - .2], [c[0] + .2, .58, c[1] + .2]), .3)) folkAt = i; });
-    if (US.g.visible) { const c = US.g.position; see('us', box([c.x - .26, 0, c.z - .28], [c.x + .26, .66, c.z + .28]), .6); } return name;
+    if (US.g.visible) { const c = US.g.position; see('us', box([c.x - (US.g.rotation.y ? .46 : .14), 0, c.z - .3], [c.x + (US.g.rotation.y ? .14 : .46), .66, c.z + .3]), .6); } return name;
   }
   /* a finger covers more than a point, so look just around it for the small things */
   function poke(x, y) {
