@@ -56,6 +56,8 @@ export function sound(AC) {
       else if (n === 'bell') for (const s of [0, .2]) { bell(2210, t + s, .045, .6); bell(2275, t + s, .03, .6); }
       else if (n === 'dog') for (const s of [0, .24]) { tone(520, 210, t + s, .12, .17, 'sawtooth', filt('lowpass', 1300, 1.2, gain(.8, fxb))); hush(t + s, .08, .3, 900, .8); }
       else if (n === 'hey') { tone(1250, 1850, t, .13, .05); tone(1850, 1400, t + .17, .2, .05); }
+      else if (n === 'boom') { const v = .55 + Math.random() * .45; hush(t, .9, .9 * v, 110, .6, 'lowpass'); tone(95, 38, t, .5, .16 * v); for (let i = 0; i < 9; i++) hush(t + .25 + Math.random() * .7, .035, .1 * v * Math.random(), 3200 + Math.random() * 2500, 2); }
+      else if (n === 'tick') tone(880, 860, t, .14, .05, 'triangle');
       else if (n === 'sign') [659.3, 987.8, 1318.5, 1568, 1975.5].forEach((f, i) => bell(f, t + i * .07, .035, 1.5));
     },
     set(s) { const c = (v) => Math.max(0, Math.min(1, v)), warm = s.season === 'summer' ? 1 : s.season === 'winter' ? 0 : .55; const n = { rain: c(s.rain), snow: c(s.snow), wind: c(s.wind), storm: s.storm || 0, bugs: c(s.night * 1.5 - .4) * c(1 - s.rain * 2.5) * (s.warm ? warm : 0), birds: c(1 - s.night * 2) * c(1 - s.rain * 2) * (s.season === 'winter' ? .25 : .8) }; if (Object.keys(n).some((k) => Math.abs((st[k] ?? -9) - n[k]) > .012)) { st = n; mix(); } },
