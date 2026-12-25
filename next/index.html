@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#101b3f">
 <link rel="apple-touch-icon" href="../icon.png">
 <link rel="icon" href="../icon.png">
-<link rel="modulepreload" href="world.js?v=5"><link rel="modulepreload" href="../vendor/three.module.min.js">
+<link rel="modulepreload" href="world.js?v=6"><link rel="modulepreload" href="../vendor/three.module.min.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#101b3f;--soft:#d5dcf2;--g:22px;--top:calc(env(safe-area-inset-top) + 10px)}
@@ -83,6 +83,11 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 .axis span{position:absolute;white-space:nowrap;transform:translateX(-50%)}.axis span:first-child{transform:none}.axis span:last-child{transform:translateX(-100%)}
 #more{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:40px;margin-top:4px;font-size:15px;font-weight:500}
 .wide #app:not(.flat) #more{height:32px;margin-top:0;font-size:0}.wide #app:not(.flat) #more svg{width:26px;height:26px}.wide #app:not(.flat) .curve{margin-top:-4px}
+#one .now,#dock,#nav{transition:opacity .28s,visibility 0s,color .35s}.zoomed #one .now,.zoomed #dock,.zoomed #nav{opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+#ztop,#zbar{position:absolute;z-index:4;left:var(--g);display:flex;align-items:center;gap:10px;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}.zoomed #ztop,.zoomed #zbar{opacity:1;visibility:visible;transition:opacity .3s .1s,visibility 0s}
+#ztop{top:calc(var(--top) + 2px);height:44px;padding:0 17px;border-radius:22px;background:rgba(16,27,63,.86);color:#fff;font-size:18px;font-variant-numeric:tabular-nums;pointer-events:none}#ztop b{font-weight:600}
+#zbar{right:var(--g);bottom:calc(env(safe-area-inset-bottom) + 20px);justify-content:space-between;pointer-events:none}#zbar button{pointer-events:auto;height:50px;padding:0 20px;border-radius:25px;background:rgba(16,27,63,.86);color:#fff;font-size:17px;font-weight:500;display:flex;align-items:center;gap:7px}#zbar #zplay{padding-left:15px}
+@media (prefers-reduced-motion:reduce){#one .now,#dock,#nav,#ztop,#zbar{transition:none!important}}
 #two{padding:calc(var(--top) + 8px) var(--g) calc(var(--navh,72px) + 6px);overflow-y:auto}
 #two header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}#two h2{font-size:clamp(25px,3.700vh,31px);line-height:1.08;font-weight:600;letter-spacing:-.015em;text-wrap:balance}
 #up{flex:none;width:44px;height:44px;border-radius:22px;background:var(--bp,rgba(255,255,255,.2));display:grid;place-items:center;transform:rotate(180deg)}
@@ -146,7 +151,9 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 <input id="scrub" type="range" min="0" max="24" step=".25" aria-label="Time of day"></div>
 <div class="axis"><span>12 AM</span><span style="left:25%">6 AM</span><span style="left:50%">Noon</span><span style="left:75%">6 PM</span><span style="left:100%">12 AM</span></div>
 <button id="more">Wind, humidity and more<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
-</div></div>
+</div>
+<div id="ztop" inert><b id="ztime"></b><span id="ztemp"></span></div>
+<div id="zbar" inert><button id="zplay"></button><button id="zout">Zoom out</button></div></div>
 <div class="pane" id="two"><header><h2 id="story"></h2><button id="up" aria-label="Back up"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></header><div id="strip"></div><div class="facts" id="facts"></div></div></div>
 </section>
 
@@ -746,27 +753,60 @@ function fit() {
 { const o = new ResizeObserver(fit); o.observe($('one')); if (SIZE > 1) o.observe($('line')); } document.fonts?.ready.then(fit);
 new IntersectionObserver((e) => { seen = e[0].isIntersecting; alive(); }, { root: $('snap'), threshold: .02 }).observe($('world'));
 const flat = () => { world = null; $('app').classList.add('flat'); $('two').style.background = 'var(--ground)'; for (const v of ['--tf', '--bf', '--bi', '--tp', '--bp', '--rule']) $('app').style.removeProperty(v); if (W) drawToday(); else scene(12, 1); };
-import('./world.js?v=5').then((m) => { world = m.createWorld($('world')); fit(); if (W) drawToday(); else scene(12, 1); world.intro(); alive(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
+import('./world.js?v=6').then((m) => { world = m.createWorld($('world')); fit(); if (W) drawToday(); else scene(12, 1); world.intro(); alive(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
+/* touch: one finger turns the block; pinch or double tap zooms in, then one finger moves around and a twist turns it */
+let zoomed = false;
+function zoomUi(on) {
+  if (zoomed === on) return; zoomed = on; $('app').classList.toggle('zoomed', on); $('world').style.touchAction = on ? 'none' : ''; $('snap').style.overflowY = on ? 'hidden' : '';
+  for (const el of [all('.now')[0], $('dock'), $('nav')]) el.inert = on; $('zbar').inert = $('ztop').inert = !on; if (on) $('snap').scrollTop = 0;
+}
+const zoomOut = () => { zoomUi(false); world?.zoomTo(1); world?.face(); };
+$('zout').onclick = zoomOut; $('zplay').onclick = () => $('play').click();
+new MutationObserver(() => { $('ztime').textContent = $('time').textContent; $('ztemp').textContent = $('temp').textContent; }).observe($('one').querySelector('.dock'), { childList: true, characterData: true, subtree: true });
 {
-  const c = $('world'); let p = null, tap = 0;
-  c.onpointerdown = (e) => { if (e.isPrimary) p = { x: e.clientX, y: e.clientY, x0: e.clientX, t: e.timeStamp, v: 0, on: false }; };
-  c.onpointermove = (e) => { if (!p || !e.isPrimary) return; const dx = e.clientX - p.x; if (!p.on) { if (Math.abs(e.clientX - p.x0) < 7) return; p.on = true; c.setPointerCapture(e.pointerId); world?.hold(true); } const dt = Math.max(1, e.timeStamp - p.t); p.v = lerp(p.v, dx / dt * 1000, .4); p.x = e.clientX; p.t = e.timeStamp; world?.drag(dx); };
-  const end = (e) => { if (!p) return; if (p.on) { world?.hold(false); world?.fling(e.timeStamp - p.t < 90 ? p.v : 0); } else if (e.type === 'pointerup') { if (e.timeStamp - tap < 350) world?.face(); tap = e.timeStamp; world?.wake(); } p = null; };
+  const c = $('world'), pts = new Map(); let p = null, tap = 0, tx = 0, ty = 0, g = null, turned = 0, twist = false;
+  const at2 = (e) => { const b = c.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
+  const span = () => { const [a, b] = [...pts.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.max(24, Math.hypot(b.x - a.x, b.y - a.y)), a: Math.atan2(b.y - a.y, b.x - a.x) }; };
+  const one = (q, e, on) => { p = { ...q, x0: q.x, y0: q.y, t: e.timeStamp, vx: 0, vy: 0, on }; };
+  c.onpointerdown = (e) => {
+    if (e.button > 0 || pts.size > 1) return; pts.set(e.pointerId, at2(e)); if (zoomed || pts.size === 2) for (const id of pts.keys()) try { c.setPointerCapture(id); } catch {}
+    if (pts.size === 2) { p = null; tap = 0; g = span(); turned = 0; twist = false; world?.hold(true); } else { one(at2(e), e, false); if (zoomed) world?.hold(true); }
+  };
+  c.onpointermove = (e) => {
+    if (!pts.has(e.pointerId)) return; const q = at2(e); pts.set(e.pointerId, q);
+    if (g) { const m = span(); let da = m.a - g.a; da = Math.atan2(Math.sin(da), Math.cos(da)); turned += da; if (Math.abs(turned) > .2) twist = true; world?.pinch(m.d / g.d, g.x, g.y, m.x - g.x, m.y - g.y, twist ? da : 0); g = m; if (world) zoomUi(world.zoom() > 1.1); return; }
+    if (!p) return; const dx = q.x - p.x, dy = q.y - p.y;
+    if (!p.on) { if ((zoomed ? Math.hypot(q.x - p.x0, q.y - p.y0) : Math.abs(q.x - p.x0)) < 7) return; p.on = true; c.setPointerCapture(e.pointerId); world?.hold(true); }
+    const dt = Math.max(1, e.timeStamp - p.t); p.vx = lerp(p.vx, dx / dt * 1000, .4); p.vy = lerp(p.vy, dy / dt * 1000, .4); p.x = q.x; p.y = q.y; p.t = e.timeStamp; if (zoomed) world?.pan(dx, dy); else world?.drag(dx);
+  };
+  const end = (e) => {
+    if (!pts.delete(e.pointerId)) return;
+    if (g) { g = null; if (world && world.zoom() < 1.15) { world.hold(false); zoomUi(false); world.zoomTo(1); } else if (pts.size) one([...pts.values()][0], e, true); return; }
+    if (!p) return; const q = p; p = null; world?.hold(false); const still = e.timeStamp - q.t < 90;
+    if (q.on) { if (zoomed) world?.slide(still ? q.vx : 0, still ? q.vy : 0); else world?.fling(still ? q.vx : 0); return; }
+    if (e.type !== 'pointerup') return;
+    if (e.timeStamp - tap < 350 && Math.hypot(q.x - tx, q.y - ty) < 40) { tap = 0; if (zoomed) zoomOut(); else if (world) { zoomUi(true); world.zoomTo(2.8, q.x, q.y); } } else { tap = e.timeStamp; tx = q.x; ty = q.y; world?.wake(); }
+  };
   c.onpointerup = end; c.onpointercancel = end;
-  c.onkeydown = (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); world?.turn(d * .5); } };
+  /* keep the phone from scrolling or zooming the page while the block is being zoomed */
+  for (const t of ['touchstart', 'touchmove']) c.addEventListener(t, (e) => { if ((e.touches.length > 1 || zoomed) && e.cancelable) e.preventDefault(); }, { passive: false });
+  c.addEventListener('gesturestart', (e) => e.preventDefault());
+  c.addEventListener('wheel', (e) => { if (!world || !(e.ctrlKey || zoomed)) return; e.preventDefault(); const q = at2(e); world.pinch(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .002)), q.x, q.y, 0, 0, 0); zoomUi(world.zoom() > 1.1); }, { passive: false });
+  c.onkeydown = (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); world?.turn(d * .5); } else if (world && (e.key === '+' || e.key === '=')) { zoomUi(true); world.zoomTo(world.zoom() * 1.5); } else if (world && e.key === '-') { if (world.zoom() < 1.7) zoomOut(); else world.zoomTo(world.zoom() / 1.5); } };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && zoomed) zoomOut(); });
 }
 const slide = (el) => $('snap').scrollTo({ top: el.offsetTop, behavior: quietMo.matches ? 'auto' : 'smooth' });
 $('more').onclick = () => slide($('two')); $('up').onclick = () => slide($('one'));
 
 /* ---------- play the whole day, 5 AM to midnight, then come back to now ---------- */
-const playLabel = () => { $('play').innerHTML = (playing ? PAUSE + 'Stop' : PLAY + 'Play day'); };
+const playLabel = () => { $('play').innerHTML = $('zplay').innerHTML = (playing ? PAUSE + 'Stop' : PLAY + 'Play day'); };
 function stopDay(stay) { if (!playing) return; cancelAnimationFrame(playing); playing = 0; playLabel(); world?.aim(null); if (!stay) scrub = null; if (W) drawToday(); }
 $('play').onclick = () => {
   if (playing) return stopDay(); if (!W) return;
   const LEN = 16e3; let t0 = 0, n = 0;
   const run = (t) => {
     t0 ||= t; const f = (t - t0) / LEN; if (f >= 1.06) return stopDay(); playing = requestAnimationFrame(run);
-    scrub = 5 + 18.95 * Math.min(1, f); if (!quietMo.matches) world?.aim(Math.sin(f / 1.06 * Math.PI * 2) * .3);
+    scrub = 5 + 18.95 * Math.min(1, f); if (!quietMo.matches && !zoomed) world?.aim(Math.sin(f / 1.06 * Math.PI * 2) * .3);
     if (n++ % 6 === 0) drawToday(); else { dotAt(scrub); if (world) scene(scrub, false); }
   };
   playing = requestAnimationFrame(run); playLabel();

@@ -545,12 +545,33 @@ export function createWorld(canvas, opt = {}) {
   const q = new T.Object3D();
 
   let candles = 8, K = 1, topTo = null, botTo = 0, Z = 1, TX = 0, TY = 0, base = 0;
+  /* how far the view may move at a given zoom, so the block never leaves the screen */
+  const ZMAX = 6; let S1 = 1, trip = null, px = 0, py = 0;
+  const lim = (z, x, y) => { const k = clamp((1 - 1 / z) * 1.5), my = (top + (1 - top - bot) * .5) * H0; return [clamp(x, lerp(W0 / 2, W0 / 2 - 7.6 * S1, k), lerp(W0 / 2, W0 / 2 + 7.6 * S1, k)), clamp(y, lerp(H0 / 2, my - 6.6 * S1, k), lerp(H0 / 2, my + 6.6 * S1, k))]; };
   function frameCam() { if (Z === 1) { TX = W0 / 2; TY = H0 / 2; }
     cam.aspect = W0 / H0; const el = .5, room = clamp(1 - top - bot, .3, 1) * H0; /* fit the block, about 17.4 wide and 14.6 tall on screen, into the free band */
-    const s = K > 1 ? Math.min(W0 / 17.3 * K, room / 14.5) : Math.min(W0 / 17.3, room / 14.8), dist = H0 / s / (2 * Math.tan(cam.fov * PI / 360));
+    const s = K > 1 ? Math.min(W0 / 17.3 * K, room / 14.5) : Math.min(W0 / 17.3, room / 14.8), dist = H0 / s / (2 * Math.tan(cam.fov * PI / 360)); S1 = s;
     cam.position.set(Math.sin(PI / 4) * Math.cos(el), Math.sin(el), Math.cos(PI / 4) * Math.cos(el)).multiplyScalar(dist); cam.lookAt(0, 0, 0); cam.near = Math.max(1, dist - 25); cam.far = dist + 40;
     const mid = (top + (1 - top - bot) * .5 - .5) * H0; base = -mid - 1.52 * s; cam.setViewOffset(W0 * Z, H0 * Z, TX * Z - W0 / 2, (TY + base) * Z - H0 / 2, W0, H0); cam.updateProjectionMatrix();
     const px = Z * r.getPixelRatio() * H0 / (2 * Math.tan(cam.fov * PI / 360)); B.bulbM.uniforms.uPx.value = B.xm.uniforms.uPx.value = X.sm.uniforms.uPx.value = X.fm.uniforms.uPx.value = px;
+  }
+  /* the spot on the ground under a point of the screen, in the block's own space, and back again */
+  const rayV = new T.Vector3(), eye = new T.Vector3();
+  const spot = (x, y) => { cam.updateMatrixWorld(); stage.updateMatrixWorld(); eye.setFromMatrixPosition(cam.matrixWorld); rayV.set(x / W0 * 2 - 1, 1 - y / H0 * 2, .5).unproject(cam).sub(eye); return stage.worldToLocal(eye.clone().addScaledVector(rayV, (stage.position.y - eye.y) / rayV.y)); };
+  const seenAt = (p) => { cam.updateMatrixWorld(); stage.updateMatrixWorld(); const v = stage.localToWorld(p.clone()).project(cam); return [(v.x + 1) / 2 * W0, (1 - v.y) / 2 * H0]; };
+  function pinch(f, x, y, dx, dy, da) {
+    trip = null; px = py = 0; goal = null; const g = da ? spot(x, y) : null, fx = TX + (x - W0 / 2) / Z, fy = TY + (y - H0 / 2) / Z; Z = clamp(Z * f, 1, ZMAX); if (Z < 1.002) Z = 1;
+    [TX, TY] = lim(Z, fx - (x + dx - W0 / 2) / Z, fy - (y + dy - H0 / 2) / Z); frameCam();
+    if (da) { yaw -= da; stage.rotation.y = yaw; if (Z > 1) { const [a, b] = seenAt(g); [TX, TY] = lim(Z, TX + (a - x - dx) / Z, TY + (b - y - dy) / Z); frameCam(); } } wake();
+  }
+  function pan(dx, dy) { trip = null; [TX, TY] = lim(Z, TX - dx / Z, TY - dy / Z); frameCam(); wake(); }
+  function zoomTo(z, x = W0 / 2, y = H0 / 2) {
+    px = py = 0; z = clamp(z, 1, ZMAX); const fx = TX + (x - W0 / 2) / Z, fy = TY + (y - H0 / 2) / Z, [x1, y1] = z === 1 ? [W0 / 2, H0 / 2] : lim(z, fx, fy);
+    if (!motion) { Z = z; TX = x1; TY = y1; trip = null; frameCam(); } else trip = { z0: Z, x0: TX, y0: TY, z, x: x1, y: y1, t: 0 }; wake();
+  }
+  function glide(dt) {
+    if (trip) { trip.t = Math.min(1, trip.t + dt / .6); const e = 1 - Math.pow(1 - trip.t, 3), t = trip, i0 = 1 / t.z0, i1 = 1 / t.z; Z = t.z0 * Math.pow(t.z / t.z0, e); const q2 = Math.abs(i0 - i1) < 1e-4 ? e : (i0 - 1 / Z) / (i0 - i1); TX = lerp(t.x0, t.x, q2); TY = lerp(t.y0, t.y, q2); if (t.t >= 1) { Z = t.z; trip = null; } frameCam(); }
+    else if (!held && (px || py)) { const [x, y] = lim(Z, TX - px * dt / Z, TY - py * dt / Z); TX = x; TY = y; const d = Math.exp(-dt * 4.5); px *= d; py *= d; if (Math.hypot(px, py) < 8) px = py = 0; frameCam(); }
   }
   function applySeason() {
     const L = LEAF[seas]; B.leafM.forEach((m, i) => { m.visible = !!L; if (L) m.material.color.set(L[i]); }); B.bareM.visible = !L; B.bloomM.visible = seas === 'spring' || seas === 'summer'; B.grassMat.color.set(TURF[seas]); B.lights.visible = xm; B.firM.visible = !xm;
@@ -558,6 +579,7 @@ export function createWorld(canvas, opt = {}) {
   }
   const c1 = new T.Color(), mix3 = (a, b, t) => c1.set(a).lerp(new T.Color(b), t).clone();
   function step(dt, jump) {
+    if (trip || px || py) glide(dt);
     if (topTo != null && (Math.abs(topTo - top) > .0004 || Math.abs(botTo - bot) > .0004)) { const e = jump || !motion ? 1 : 1 - Math.exp(-dt * 5); top = lerp(top, topTo, e); bot = lerp(bot, botTo, e); frameCam(); }
     const k = jump ? 1 : 1 - Math.exp(-dt * 5); for (const n in want) now[n] = lerp(now[n], want[n], n === 'sun' ? (Math.abs(want.sun - now.sun) > .3 ? 1 : k * 1.4 > 1 ? 1 : k * 1.4) : n === 'settled' || n === 'wet' ? (jump ? 1 : 1 - Math.exp(-dt * 1.6)) : k);
     const n = now.night, g = now.gloom, s = clamp(now.sun, 0, 1), low = 1 - Math.sin(s * PI);
@@ -588,7 +610,7 @@ export function createWorld(canvas, opt = {}) {
   function draw() { r.render(sc, cam); frames++; }
   /* it rests: full speed while something changes, gentler in steady weather, and stops after a while */
   function loop(t) {
-    raf = requestAnimationFrame(loop); const dt = Math.min(.1, (t - last) / 1000 || .016); const busy = held || vy || intro > 0 || quiet < 2; if (!busy && dt < 1 / 32) return; last = t; quiet += dt;
+    raf = requestAnimationFrame(loop); const dt = Math.min(.1, (t - last) / 1000 || .016); const busy = held || vy || trip || px || py || intro > 0 || quiet < 2; if (!busy && dt < 1 / 32) return; last = t; quiet += dt;
     /* if the phone can't keep up, draw fewer pixels */
     if (busy && frames > 20) { slow = lerp(slow, dt, .06); if (slow > .03 && r.getPixelRatio() > 1 && ++still0 > 50) { r.setPixelRatio(Math.max(1, r.getPixelRatio() * .75)); r.setSize(W0, H0, false); frameCam(); still0 = 0; slow = .016; } }
     if (motion) time += dt * clamp((60 - quiet) / 2.5); U.uTime.value = time; step(dt); draw(); if (quiet > 60 || (!motion && quiet > 2)) { cancelAnimationFrame(raf); raf = 0; }
@@ -605,7 +627,7 @@ export function createWorld(canvas, opt = {}) {
       if (w === W0 && h === H0 && topTo != null) { if (Math.abs(topTo - t / h) + Math.abs(botTo - b / h) > .0005) { topTo = t / h; botTo = b / h; wake(); } return; }
       topTo = t / h; botTo = b / h; W0 = w; H0 = h; top = t / h; bot = b / h; r.setSize(w, h, false); frameCam(); wake(); },
     start() { on = true; wake(); }, stop() { on = false; cancelAnimationFrame(raf); raf = 0; },
-    hold(v) { held = v; if (v) { vy = 0; goal = null; } wake(); }, drag(dx) { yaw += dx * .0095; wake(); }, fling(v) { vy = clamp(v * .0095, -7, 7); wake(); }, face() { const t = PI * 2; yaw = ((yaw + PI) % t + t) % t - PI; vy = -yaw * 2.4; wake(); }, turn(a) { vy = a * 2.4; wake(); },
+    zoom: () => trip ? trip.z : Z, pinch, pan, zoomTo, slide(x, y) { px = clamp(x, -3500, 3500); py = clamp(y, -3500, 3500); wake(); }, hold(v) { held = v; if (v) { vy = 0; goal = null; px = py = 0; trip = null; } wake(); }, drag(dx) { yaw += dx * .0095; wake(); }, fling(v) { vy = clamp(v * .0095, -7, 7); wake(); }, face() { const t = PI * 2; yaw = ((yaw + PI) % t + t) % t - PI; vy = -yaw * 2.4; wake(); }, turn(a) { vy = a * 2.4; wake(); },
     film(z, p) { Z = 1; frameCam(); if (p && z > 1.0001) { const v = new T.Vector3(p[0], p[1], p[2]).applyMatrix4(stage.matrixWorld).project(cam), k = (z - 1) / (p[3] - 1); const hx = (v.x + 1) / 2 * W0, hy = (1 - v.y) / 2 * H0, e = Math.min(1, k); TX = W0 / 2 + (hx - W0 / 2) * e; TY = H0 / 2 + (hy - H0 / 2) * e; Z = z; frameCam(); } },
     per: TR.PER, info: () => ({ frames, resting: !raf, calls: r.info.render.calls, tris: r.info.render.triangles, yaw }), pose(t, y = 0) { time = t; U.uTime.value = t; yaw = y; vy = 0; intro = 0; step(.016, true); intro = 0; stage.rotation.y = y; stage.scale.setScalar(1); draw(); }
   };
