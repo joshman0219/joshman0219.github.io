@@ -345,10 +345,10 @@ export function createWorld(canvas) {
   const still = matchMedia('(prefers-reduced-motion: reduce)'); let motion = !still.matches; still.addEventListener?.('change', () => { motion = !still.matches; wake(); });
   const q = new T.Object3D();
 
-  let Z = 1, TX = 0, TY = 0, base = 0;
+  let K = 1, topTo = null, botTo = 0, Z = 1, TX = 0, TY = 0, base = 0;
   function frameCam() { if (Z === 1) { TX = W0 / 2; TY = H0 / 2; }
     cam.aspect = W0 / H0; const el = .5, room = clamp(1 - top - bot, .3, 1) * H0; /* fit the block, about 17.4 wide and 14.6 tall on screen, into the free band */
-    const s = Math.min(W0 / 17.3, room / 14.4), dist = H0 / s / (2 * Math.tan(cam.fov * PI / 360));
+    const s = K > 1 ? Math.min(W0 / 17.3 * K, room / 14.1) : Math.min(W0 / 17.3, room / 14.4), dist = H0 / s / (2 * Math.tan(cam.fov * PI / 360));
     cam.position.set(Math.sin(PI / 4) * Math.cos(el), Math.sin(el), Math.cos(PI / 4) * Math.cos(el)).multiplyScalar(dist); cam.lookAt(0, 0, 0); cam.near = Math.max(1, dist - 25); cam.far = dist + 40;
     const mid = (top + (1 - top - bot) * .5 - .5) * H0; base = -mid - 1.75 * s; cam.setViewOffset(W0 * Z, H0 * Z, TX * Z - W0 / 2, (TY + base) * Z - H0 / 2, W0, H0); cam.updateProjectionMatrix();
     const px = Z * r.getPixelRatio() * H0 / (2 * Math.tan(cam.fov * PI / 360)); B.xm.uniforms.uPx.value = X.sm.uniforms.uPx.value = X.fm.uniforms.uPx.value = px;
@@ -359,6 +359,7 @@ export function createWorld(canvas) {
   }
   const c1 = new T.Color(), mix3 = (a, b, t) => c1.set(a).lerp(new T.Color(b), t).clone();
   function step(dt, jump) {
+    if (topTo != null && (Math.abs(topTo - top) > .0004 || Math.abs(botTo - bot) > .0004)) { const e = jump || !motion ? 1 : 1 - Math.exp(-dt * 5); top = lerp(top, topTo, e); bot = lerp(bot, botTo, e); frameCam(); }
     const k = jump ? 1 : 1 - Math.exp(-dt * 5); for (const n in want) now[n] = lerp(now[n], want[n], n === 'sun' ? (Math.abs(want.sun - now.sun) > .3 ? 1 : k * 1.4 > 1 ? 1 : k * 1.4) : n === 'settled' || n === 'wet' ? (jump ? 1 : 1 - Math.exp(-dt * 1.6)) : k);
     const n = now.night, g = now.gloom, s = clamp(now.sun, 0, 1), low = 1 - Math.sin(s * PI);
     /* the sun swings from one side of the block to the other; the moon takes the night */
@@ -401,7 +402,10 @@ export function createWorld(canvas) {
   return {
     set(p, jump) { const { season, xmas, warm: wd, ...rest } = p; for (const n in rest) if (n in want) want[n] = rest[n]; warmDay = !!wd; if (season && (season !== seas || xmas !== xm)) { seas = season; xm = !!xmas; applySeason(); } if (jump) step(.016, true); else if (Object.keys(rest).some((n) => n in want && Math.abs(want[n] - now[n]) > .02)) wake(); },
     intro() { step(.016, true); intro = 1; r.compile(sc, cam); wake(); }, wake, aim(y) { if (goal != null && y == null) goal = 0; else goal = y; if (y == null) setTimeout(() => { goal = null; }, 2500); wake(); },
-    resize(w, h, t, b) { if (!w || !h) return; W0 = w; H0 = h; top = t / h; bot = b / h; r.setSize(w, h, false); frameCam(); wake(); },
+    resize(w, h, t, b, k = 1) { if (!w || !h) return; K = k;
+      /* only the free band changed (a longer sentence, an alert): ease to the new size instead of jumping */
+      if (w === W0 && h === H0 && topTo != null) { if (Math.abs(topTo - t / h) + Math.abs(botTo - b / h) > .0005) { topTo = t / h; botTo = b / h; wake(); } return; }
+      topTo = t / h; botTo = b / h; W0 = w; H0 = h; top = t / h; bot = b / h; r.setSize(w, h, false); frameCam(); wake(); },
     start() { on = true; wake(); }, stop() { on = false; cancelAnimationFrame(raf); raf = 0; },
     hold(v) { held = v; if (v) { vy = 0; goal = null; } wake(); }, drag(dx) { yaw += dx * .0095; wake(); }, fling(v) { vy = clamp(v * .0095, -7, 7); wake(); }, face() { const t = PI * 2; yaw = ((yaw + PI) % t + t) % t - PI; vy = -yaw * 2.4; wake(); }, turn(a) { vy = a * 2.4; wake(); },
     film(z, p) { Z = 1; frameCam(); if (p && z > 1.0001) { const v = new T.Vector3(p[0], p[1], p[2]).applyMatrix4(stage.matrixWorld).project(cam), k = (z - 1) / (p[3] - 1); const hx = (v.x + 1) / 2 * W0, hy = (1 - v.y) / 2 * H0, e = Math.min(1, k); TX = W0 / 2 + (hx - W0 / 2) * e; TY = H0 / 2 + (hy - H0 / 2) * e; Z = z; frameCam(); } },
