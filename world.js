@@ -774,7 +774,7 @@ const carLine = (() => {
 function carKit(o) {
   const { X1, YM, YB, nb, T1, W1, end, YC, nc, R, RW, cx0, cx1, paint, P, crease = .214 } = o, { ss } = carLine;
   const zs = (x, y) => { const w = W1(x), t = T1(x); if (y <= YM) return w * (1 - .055 * ((YM - y) / (YM - YB)) ** 2); const k = clamp((y - YM) / (t - YM)); return w * (1 - k ** nb) ** (1 / nb) + .0022 * Math.exp(-(((y - crease) / .0075) ** 2)) * ss(-.5, -.4, x) * ss(.5, .38, x); };
-  const mesh2 = (bag, nu, nv, f, c, flip) => { const p = [], ix = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) p.push(...f(i / nu, j / nv)); for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = i * (nv + 1) + j, b = a + nv + 1; flip ? ix.push(a, a + 1, b, b, a + 1, b + 1) : ix.push(a, b, a + 1, b, b + 1, a + 1); } const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.setIndex(ix); q.computeVertexNormals(); /* faces must point out of the car, or it shades itself */ { const N = q.attributes.normal; let d = 0; for (let i = 0; i < N.count; i++) d += N.getX(i) * p[i * 3] * .35 + N.getY(i) * (p[i * 3 + 1] - .13) + N.getZ(i) * p[i * 3 + 2]; if (d < 0) { q.setIndex(ix.reverse()); q.computeVertexNormals(); } } bag.add(q, c); };
+  const mesh2 = (bag, nu, nv, f, c, flip, mid = [0, .13, 0]) => { const p = [], ix = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) p.push(...f(i / nu, j / nv)); for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = i * (nv + 1) + j, b = a + nv + 1; flip ? ix.push(a, a + 1, b, b, a + 1, b + 1) : ix.push(a, b, a + 1, b, b + 1, a + 1); } const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.setIndex(ix); q.computeVertexNormals(); /* faces must point out of the car, or it shades itself */ { const N = q.attributes.normal; let d = 0; for (let i = 0; i < N.count; i++) d += N.getX(i) * (p[i * 3] - mid[0]) * .35 + N.getY(i) * (p[i * 3 + 1] - mid[1]) + N.getZ(i) * (p[i * 3 + 2] - mid[2]); if (d < 0) { q.setIndex(ix.reverse()); q.computeVertexNormals(); } } bag.add(q, c); };
   /* one half section, from the sill up over the shoulder to the middle */
   const sec = (x, s) => { const t = T1(x), w = W1(x); if (s < .28) { const y = lerp(YB, YM, s / .28); return [zs(x, y), y]; } const a = (s - .28) / .72 * PI / 2, co = Math.cos(a), si = Math.sin(a), k = si ** (2 / nb), y = YM + (t - YM) * k; return [Math.max(0, w * co ** (2 / nb)) + (zs(x, y) - w * Math.max(0, 1 - k ** nb) ** (1 / nb)), y]; };
   for (const q of [1, -1]) { mesh2(paint, 84, 30, (u, v) => { const e = (1 - Math.cos(u * PI)) / 2, x = lerp(-X1, X1, lerp(u, e, .75)), [z, y] = sec(x, v); return [end(x, y, z), y, z * q]; }, P, q > 0); for (const X of [X1, -X1]) mesh2(paint, 26, 14, (u, v) => { const [z, y0] = sec(X, .28 + u * .72), y = lerp(y0, YB, v); return [end(X, y, z), y, z * q]; }, P, (q > 0) === (X > 0)); }
@@ -784,7 +784,15 @@ function carKit(o) {
   const pane2 = (x0, x1, w0, w1, bow, e, c, bag) => mesh2(bag, 22, 26, (u, v) => { const t = v * 2 - 1, x = lerp(x0, x1, u) + bow * t * t, z = t * lerp(w0, w1, u) * RW(x); return [x + e * (x > 0 ? .5 : -.5), cy(x, z) + e, z]; }, c, false);
   const front = (y0, y1, zl, zr, e, c, bag, n = 14, m = 14) => mesh2(bag, n, m, (u, v) => { const y = lerp(y0, y1, u), z = lerp(zl(y), zr(y), v); return [end(X1, y, z) + e, y, z]; }, c, true), rear = (y0, y1, zl, zr, e, c, bag, n = 8, m = 14) => mesh2(bag, n, m, (u, v) => { const y = lerp(y0, y1, u), z = lerp(zl(y), zr(y), v); return [end(-X1, y, z) - e, y, z]; }, c, false);
   const both = (f, y0, y1, a, b, e, c, bag) => { f(y0, y1, a, b, e, c, bag); f(y0, y1, (y) => -b(y), (y) => -a(y), e, c, bag); }, cst = (v) => () => v, ln = (y0, a, y1, b) => (y) => lerp(a, b, (y - y0) / (y1 - y0));
-  return { zs, mesh2, cz, cy, eps, pane2, front, rear, both, cst, ln };
+  /* door mirrors: a rounded housing, flat with glass behind, on a tapered foot that grows out of the door */
+  const mirror = (q, x, y, c, foot, blk, glass, ab, [dx, dy, dz] = [.017, .0165, .027]) => {
+    const z0 = zs(x, y) - .007, zc = z0 + .007 + .014 + dz, yc = y + dy + .008, po = (v, e) => Math.sign(v) * Math.abs(v) ** e;
+    mesh2(c === foot ? blk : paint, 28, 18, (u, v) => { const a = u * PI * 2, b = (v - .5) * PI, cb = po(Math.cos(b), .5), X = po(Math.cos(a), .7) * cb, Z = po(Math.sin(a), .62) * cb, Y = po(Math.sin(b), .62), tp = 1 - .16 * Z * .5; return [x + dx * (X > 0 ? X : X * .42) - dx * .5 * Math.max(0, Z) ** 2, yc + dy * Y * tp + .002 * Z, (zc + dz * Z) * q]; }, c, q < 0, [x, yc, zc * q]);
+    mesh2(blk, 10, 14, (u, v) => { const a = v * PI * 2, k = 1 - .45 * Math.sin(u * PI / 2), h = lerp(.0075, .0055, u); return [x + .001 + Math.cos(a) * .017 * k, lerp(y - .002, yc - dy * .55, u ** 1.3) + Math.sin(a) * h, (lerp(z0, zc - dz * .35, u)) * q]; }, foot, q < 0, [x, y, lerp(z0, zc - dz * .35, .5) * q]);
+    glass.box(.002, dy * 1.2, dz * 1.4, '#8296aa', x - dx * .42 - .0008 - dx * .08, yc - dy * .6, zc * q, 0, .0009);
+    ab.box(.003, .0035, dz * 1.1, '#fff', x + dx * .86, yc + dy * .05, (zc + dz * .22) * q, q * .34, .0012);
+  };
+  return { zs, mesh2, cz, cy, eps, pane2, front, rear, both, cst, ln, mirror };
 }
 /* ---------- his car: a black sport sedan with a smooth, curved body. kind: a (2013 to 2015), b (2016 and later), c (2007 to 2011) ---------- */
 function sedan(kind = 'a') {
@@ -797,7 +805,7 @@ function sedan(kind = 'a') {
   const end = (x, y, z) => { const a = Math.abs(z) / .2, f = ss(.3, X1, x), r = ss(-.32, -X1, x); return x - f * (C1 ? .085 : .062) * a ** 2.5 - f * .022 * Math.max(0, (y - .12) / .08) ** 2 - f * .012 * Math.max(0, (.115 - y) / .03) + r * (C1 ? .06 : .034) * a ** 3 + r * .012 * Math.max(0, (.2 - y) / .1); };
   /* the cabin */
   const YC = .232, nc = C1 ? 2.9 : 3.3, R = C1 ? sp([[-.5, .25], [-.44, .284], [-.37, .323], [-.28, .362], [-.18, .387], [-.09, .395], [0, .388], [.07, .364], [.15, .316], [.22, .272], [.275, .24]]) : sp([[-.478, .25], [-.42, .285], [-.355, .327], [-.29, .363], [-.21, .387], [-.12, .3965], [-.03, .3925], [.04, .3725], [.12, .324], [.2, .275], [.258, .24]]), RW = C1 ? sp([[-.5, .13], [-.42, .158], [-.3, .175], [-.12, .183], [.05, .181], [.17, .172], [.275, .145]]) : sp([[-.478, .14], [-.4, .164], [-.28, .179], [-.12, .185], [.05, .183], [.17, .174], [.258, .15]]), cx0 = C1 ? -.5 : -.478, cx1 = C1 ? .275 : .258;
-  const { zs, mesh2, cz, cy, eps, pane2, front, rear, both, cst, ln } = carKit({ X1, YM, YB, nb, T1, W1, end, YC, nc, R, RW, cx0, cx1, paint, P });
+  const { zs, mesh2, cz, cy, eps, pane2, front, rear, both, cst, ln, mirror } = carKit({ X1, YM, YB, nb, T1, W1, end, YC, nc, R, RW, cx0, cx1, paint, P });
   /* side glass follows the roof line and closes to a point at the back */
   const lo = (x) => .2835 + (C1 ? .02 : .0125) * ss(C1 ? -.12 : -.2, C1 ? -.4 : -.37, x), hi = (x) => Math.max(lo(x), R(x) - .0215), xs = (() => { let a = .25, b = -.45; while (R(a) - .0215 < lo(a)) a -= .001; while (R(b) - .0215 < lo(b)) b += .001; return [b, a]; })();
   for (const q of [1, -1]) { const band = (x0, x1, d0, d1, e, c, bag) => mesh2(bag, 46, 8, (u, v) => { const x = lerp(x0, x1, u), y = lerp(lo(x) - d0, hi(x) + d1, v); return eps(x, y, cz(x, y), e, q); }, c, q > 0);
@@ -807,7 +815,7 @@ function sedan(kind = 'a') {
     line(k(-.3), k(.3), k(.124), k(.129), '#3a3d42', .001, paint); line(k(-.34), k(.35), k(.083), k(.097), K, .0018, blk);
     for (const x of [-.012, -.218]) chr.box(.05, .0075, .008, S, x, .2285, q * (zs(x, .232) + .003), 0, .003);
     /* mirrors on a short arm */
-    { const m = new T.SphereGeometry(.02, 16, 12); m.scale(.95, .72, 1.18); paint.add(m, P, .135, .295, q * .214); blk.box(.02, .009, .04, K, .137, .281, q * .19, 0, .003); ab.box(.014, .005, .024, '#fff', .15, .295, q * .219, q * .2, .002); }
+    mirror(q, .125, .247, P, K, blk, glass, ab);
   }
   /* windshield, back glass and a sunroof, laid on the same surface */
   const F0 = C1 ? .252 : .236, F1 = C1 ? .052 : .034; pane2(F0, F1, .86, .8, -.028, .0014, K, blk); pane2(F0 - .008, F1 + .008, .84, .775, -.028, .003, GL, glass); const G0 = C1 ? -.262 : -.268, G1 = C1 ? -.452 : -.43; pane2(G0, G1, .76, .82, .02, .0014, K, blk); pane2(G0 - .008, G1 + .008, .735, .8, .02, .003, GL, glass); pane2(-.015, -.125, .5, .5, 0, .0015, '#101418', glass);
@@ -857,7 +865,7 @@ function bigSuv() {
   const X1 = .585, YM = .205, YB = .105, nb = 4.6, T1 = sp([[-.585, .306], [-.57, .325], [-.52, .333], [-.3, .333], [0, .33], [.2, .326], [.34, .317], [.46, .304], [.54, .29], [.568, .281], [.585, .262]]), W1 = sp([[-.585, .207], [-.56, .223], [-.47, .238], [-.34, .2425], [0, .2405], [.34, .2425], [.47, .2375], [.555, .222], [.585, .203]]);
   const end = (x, y, z) => { const a = Math.abs(z) / .22, f = ss(.34, X1, x), q = ss(-.38, -X1, x); return x - f * .058 * a ** 2.8 - f * .016 * Math.max(0, (y - .17) / .09) ** 2 - f * .016 * Math.max(0, (.15 - y) / .045) + q * .034 * a ** 3.4 + q * .01 * Math.max(0, (.2 - y) / .1); };
   const YC = .295, nc = 4.1, R = sp([[-.574, .302], [-.562, .352], [-.542, .402], [-.507, .444], [-.45, .466], [-.36, .476], [-.2, .484], [-.04, .484], [.05, .475], [.12, .452], [.19, .409], [.27, .357], [.335, .318], [.372, .3]]), RW = sp([[-.574, .186], [-.52, .202], [-.36, .21], [-.1, .212], [.1, .21], [.25, .201], [.372, .178]]), cx0 = -.574, cx1 = .372;
-  const { zs, mesh2, cz, cy, eps, pane2, front, rear, both, cst, ln } = carKit({ X1, YM, YB, nb, T1, W1, end, YC, nc, R, RW, cx0, cx1, paint, P, crease: .272 });
+  const { zs, mesh2, cz, cy, eps, pane2, front, rear, both, cst, ln, mirror } = carKit({ X1, YM, YB, nb, T1, W1, end, YC, nc, R, RW, cx0, cx1, paint, P, crease: .272 });
   /* side glass: a long, level window line, dark pillars, a slim dark frame */
   const lo = (x) => .3505 + .006 * ss(-.2, -.5, x), hi = (x) => Math.max(lo(x), R(x) - .0275), xs = (() => { let a = .37, b = -.57; while (R(a) - .0275 < lo(a)) a -= .001; while (R(b) - .0275 < lo(b)) b += .001; return [b, a]; })(), k = (v) => () => v;
   for (const q of [1, -1]) { const band = (x0, x1, d0, d1, e, c, bag) => mesh2(bag, 54, 8, (u, v) => { const x = lerp(x0, x1, u), y = lerp(lo(x) - d0, hi(x) + d1, v); return eps(x, y, cz(x, y), e, q); }, c, q > 0);
@@ -865,7 +873,7 @@ function bigSuv() {
     const line = (x0, x1, y0, y1, c, e, bag, n = 24) => mesh2(bag, n, 3, (u, v) => { const x = lerp(x0, x1, u), y = lerp(y0, y1, v), z = zs(x, y); return [end(x, y, z), y, (z + e) * q]; }, c, q > 0);
     for (const x of [.222, .026, -.222]) mesh2(blk, 2, 16, (u, v) => { const y = lerp(.135, .333, v), x2 = x + (u - .5) * .0036 + (x < -.2 ? .035 * ss(.24, .15, y) : 0); return [x2, y, (zs(x2, y) + .0012) * q]; }, '#3c4147', q > 0);
     line(-.3, .29, .158, .163, '#a2a9b0', .001, paint); line(-.35, .35, .104, .128, K, .002, blk); for (const x of [.072, -.176]) paint.box(.056, .0085, .008, '#9aa1a8', x, .291, q * (zs(x, .295) + .0025), 0, .003);
-    { const m = new T.SphereGeometry(.024, 18, 14); m.scale(.95, .78, 1.15); blk.add(m, K, .205, .368, q * .25); blk.box(.02, .009, .034, K, .208, .352, q * .222, 0, .003); ab.box(.014, .005, .026, '#fff', .2235, .366, q * .256, q * .2, .002); }
+    mirror(q, .2, .315, K, K, blk, glass, ab, [.02, .0205, .031]);
     /* a roof rail that follows the roof */
     { const v = []; for (let i = 0; i <= 16; i++) { const x = lerp(.075, -.47, i / 16), up = Math.min(1, i / 1.6, (16 - i) / 1.6); v.push(new T.Vector3(x, cy(x, .163) - .004 + up * .0165, q * .163)); } blk.add(new T.TubeGeometry(new T.CatmullRomCurve3(v), 40, .0062, 7), '#15171a', 0, 0, 0); for (const x of [-.13, -.3]) blk.box(.03, .014, .008, '#15171a', x, cy(x, .163) - .002, q * .163, 0, .002); } }
   /* windshield, big glass roof, rear glass with a spoiler over it */
