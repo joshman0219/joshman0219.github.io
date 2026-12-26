@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#101b3f">
 <link rel="apple-touch-icon" href="../icon.png">
 <link rel="icon" href="../icon.png">
-<link rel="modulepreload" href="world.js?v=16"><link rel="modulepreload" href="../vendor/three.module.min.js">
+<link rel="modulepreload" href="world.js?v=17"><link rel="modulepreload" href="../vendor/three.module.min.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#101b3f;--soft:#d5dcf2;--g:22px;--top:calc(env(safe-area-inset-top) + 10px)}
@@ -741,7 +741,7 @@ function scene(h, live) {
   if (!$('app').classList.contains('flat')) {
     const night = ph < 7 ? clamp((7.3 - ph) / 1.5) : clamp((ph - 16.3) / 1.5), ws = Math.max(bad > 1 ? 30 : 0, pv ? pv.wind : W ? (live ? W.current.wind_speed_10m : lerpH('wind_speed_10m', h)) : 6), fz = festive(h, ss), T = !W ? 99 : pv ? pvT(h) : live ? W.current.temperature_2m ?? 0 : lerpH('temperature_2m', h); hue = bad;
     $('app').dataset.sky = JSON.stringify([rgb(c.top), rgb(c.mid), rgb(c.low), rgb(c.ridgeA), rgb(c.ridgeB)]); paintSky(ph, Math.max(gloom, clamp(snow) * .9), night, cl);
-    world?.set({ sun: clamp((h - sr) / (ss - sr)), night, cloud: cl, gloom, rain, snow: clamp(snow), settled, fog: c0 === 45 || c0 === 48 ? 1 : 0, storm: bolt, wet: clamp(rain * 2.5), wind: clamp((ws ?? 6) / 24, .12, 1), season: sn.name, lights: sn.lights, candles: candles(h, ss), warm: T > 58 }); { const c = fz?.drop != null ? 40 : 0; if (c !== peachRoom) { peachRoom = c; fit(); } } world?.fest(fz ? { theme: fz.theme, text: fz.text, drop: fz.drop, fire: bad ? 0 : fz.fire } : { theme: '', text: '', drop: null, fire: 0 }); world?.storm(bad > 1 ? 1 : 0, bad === 3); { const o = tradition(h, ss); world?.rite(o.candles && !pv?.storm, o.yard); world?.wear(o.feast?.id === 'purim' ? 3 : fz?.kid ? 1 : 0); world?.grow(pv?.age ?? (W ? ageOn(dayMs()) : null)); } moonAt(h, night, cl, gloom);
+    world?.set({ sun: clamp((h - sr) / (ss - sr)), night, cloud: cl, gloom, rain, snow: clamp(snow), settled, fog: c0 === 45 || c0 === 48 ? 1 : 0, storm: bolt, wet: clamp(rain * 2.5), wind: clamp((ws ?? 6) / 24, .12, 1), season: sn.name, lights: sn.lights, candles: candles(h, ss), warm: T > 58 }); { const c = fz?.drop != null ? 40 : 0; if (c !== peachRoom) { peachRoom = c; fit(); } } world?.fest(fz ? { theme: fz.theme, text: fz.text, drop: fz.drop, fire: bad ? 0 : fz.fire } : { theme: '', text: '', drop: null, fire: 0 }); world?.storm(bad > 1 ? 1 : 0, bad === 3); { const o = tradition(h, ss); world?.rite(o.candles && !pv?.storm, o.yard, o.candles && !pv?.storm && new Date(dayMs()).getUTCDay() === 5); world?.wear(o.feast?.id === 'purim' ? 3 : fz?.kid ? 1 : 0); world?.grow(pv?.age ?? (W ? ageOn(dayMs()) : null)); } moonAt(h, night, cl, gloom);
     air2 = { rain, snow: clamp(snow), wind: clamp((ws ?? 6) / 30), storm: bolt, night, season: sn.name, warm: T > 58 }; snd?.set(air2);
     $('world').setAttribute('aria-label', `A small block of Atlanta: ${W ? word(c0, night < .5).toLowerCase() : 'loading'}, ${night > .5 ? 'night' : 'day'}`); return;
   }
@@ -885,7 +885,7 @@ document.addEventListener('keydown', (e) => { if (opening && ['Escape', 'Enter',
 if (due()) { waiting = true; $('app').classList.add('opening', 'hush'); setTimeout(() => { if (waiting) { reveal(); world?.intro(); alive(); } }, 9e3); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { leftAt = Date.now(); return; } if (world && !opening && view === 'today' && !vd && !pv && all('.sheet').every((x) => x.hidden) && due() && (how === 'day' || Date.now() - leftAt > 6e4)) openShow(); });
 const flat = () => { world = null; reveal(); $('app').classList.add('flat'); $('two').style.background = 'var(--ground)'; for (const v of ['--tf', '--bf', '--bi', '--tp', '--bp', '--rule']) $('app').style.removeProperty(v); if (W) drawToday(); else scene(12, 1); };
-import('./world.js?v=16').then((m) => { world = m.createWorld($('world')); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (!waiting) { world.intro(); alive(); return; } const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
+import('./world.js?v=17').then((m) => { world = m.createWorld($('world')); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (!waiting) { world.intro(); alive(); return; } const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
 /* touch: one finger turns the block; pinch or double tap zooms in, then one finger moves around and a twist turns it */
 let zoomed = false;
 function zoomUi(on) {
@@ -979,7 +979,7 @@ function newYearShow() {
   const go2 = () => countTo(Date.now() + 10400, (n) => { world?.fest({ theme: 'gold', text: '', drop: 1 - n / 10, fire: .12 }); }, () => { preview(0, 1, .02); cheer(y); }); if (quietMo.matches) go2(); else clear0 = setTimeout(go2, 1500);
 }
 const say = (t) => { $('msg').textContent = t; };
-import('./extras.js?v=16').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
+import('./extras.js?v=17').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
 /* phones only let sound start from a touch, so when it's on, the first touch wakes it */
 let armed = false; function armSound() { if (armed || !X) return; armed = true; const f = () => { if (!store.get('sound')) return; if (!snd) { try { snd = X.sound(); } catch { return; } snd.set(air2); snd.live(view === 'today' && !document.hidden); snd.on(true); } snd.wake(); }; for (const t of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(t, f, { passive: true }); }
 const drawExtras = () => { $('xsound').setAttribute('aria-checked', !!store.get('sound')); all('#xopen button').forEach((b) => { b.setAttribute('aria-checked', b.dataset.o === how); }); $('xtra').hidden = $('xspec').hidden = $('xgrow').hidden = $('xtrad').hidden = !places.length || $('app').classList.contains('flat'); drawDays(); };
@@ -991,14 +991,14 @@ function drawDays() {
   $('gsay').textContent = k ? nx + ' Pick an age to see her:' : 'Add your daughter’s birthday above, and she’ll grow up on the block along with her. Pick an age to see her:';
   $('ages').innerHTML = Object.keys(AGES).map((n) => `<button data-age="${n}" aria-label="See her at age ${n}">${n}</button>`).join('');
   const when = (ms) => { const d = new Date(ms - DAY); return `Starts the evening of ${MO[d.getUTCMonth()]} ${d.getUTCDate()}`; };
-  $('xfeasts').innerHTML = row('Shabbat', 'Candles in the front window every Friday, from 18 minutes before sunset', 'shabbat') + (W && heb ? FEASTS.map((f) => [f, nextFeast(f.id)]).filter(([, n]) => n).sort((p, q) => p[1] - q[1]).map(([f, n]) => row(f.name, `${f.sub}. ${feastOf(today0())?.id === f.id ? 'It’s on now' : when(n)}.`, f.id)).join('') : '');
+  $('xfeasts').innerHTML = row('Shabbat', 'Candles in the window and on the lawn every Friday, from 18 minutes before sunset', 'shabbat') + (W && heb ? FEASTS.map((f) => [f, nextFeast(f.id)]).filter(([, n]) => n).sort((p, q) => p[1] - q[1]).map(([f, n]) => row(f.name, `${f.sub}. ${feastOf(today0())?.id === f.id ? 'It’s on now' : when(n)}.`, f.id)).join('') : '');
 }
 const today0 = () => W ? parse(W.daily.time[W.D0]) : Math.floor(Date.now() / DAY) * DAY;
 /* the first day of the next one; the evening before is when it starts */
 const feastAt = {}; function nextFeast(id) { const t = today0(), k = id + t; if (k in feastAt) return feastAt[k]; let f = 0; for (let i = 1; i < 400 && !f; i++) if (feastOf(t + i * DAY)?.id === id && feastOf(t + (i - 1) * DAY)?.id !== id) f = t + i * DAY; return feastAt[k] = f; }
 $('ages').onclick = (e) => { const b = e.target.closest('button'); if (!b || !W) return; sheet('places', false); pv = null; seeAge(+b.dataset.age); };
 $('xfeasts').onclick = (e) => {
-  const b = e.target.closest('button'); if (!b || !W) return; const k = b.dataset.see, t = today0(); sheet('places', false); const see = (ms, h) => { const d = new Date(ms); preview(d.getUTCMonth(), d.getUTCDate(), h, { ms, spot: { shabbat: [2, 2.12, .6, 7.5], kippur: [2, 2.12, .6, 7.5], hanukkah: [-1.35, .75, 1.15, 5] }[k] || [-1.05, .38, .95, 6] }); }, dusk = (a) => (ss) => Math.min(Math.round((ss + a) * 4) / 4, 23.5);
+  const b = e.target.closest('button'); if (!b || !W) return; const k = b.dataset.see, t = today0(); sheet('places', false); const see = (ms, h) => { const d = new Date(ms); preview(d.getUTCMonth(), d.getUTCDate(), h, { ms, spot: { shabbat: [.62, 1.2, .9, 4.6], kippur: [2, 2.12, .6, 7.5], hanukkah: [-1.35, .75, 1.15, 5] }[k] || [-1.05, .38, .95, 6] }); }, dusk = (a) => (ss) => Math.min(Math.round((ss + a) * 4) / 4, 23.5);
   if (k === 'shabbat') return see(t + ((5 - new Date(t).getUTCDay() + 7) % 7) * DAY, dusk(.7)); const f = nextFeast(k); if (k === 'rosh') see(f, 15); else if (k === 'purim') see(f, 14); else if (k === 'hanukkah') see(f + 3 * DAY, dusk(1.2)); else see(f - DAY, dusk(.8));
 };
 $('xdays').onclick = (e) => {
