@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#101b3f">
 <link rel="apple-touch-icon" sizes="180x180" href="block-icon-180.png">
 <link rel="icon" href="block-icon.png">
-<link rel="modulepreload" href="world.js?v=22"><link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="world.js?v=23"><link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#101b3f;--soft:#d5dcf2;--g:22px;--top:calc(env(safe-area-inset-top) + 10px)}
@@ -82,7 +82,7 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 .axis{position:relative;height:18px;font-size:13px;opacity:.9}
 #walk{display:flex;align-items:center;gap:8px;max-width:100%;margin:1px 0 -6px;padding:6px 0;min-height:36px;font-size:17px;font-weight:500;line-height:1.2;text-align:left;white-space:nowrap}#walk[hidden]{display:none}@media(max-width:374px){#walk{font-size:15px}}#walk svg{flex:none;margin-left:-1px}
 #wk{position:absolute;inset:-4px -6px -22px;display:none;grid-auto-flow:column;grid-auto-columns:1fr}#wk button{pointer-events:auto;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;font-size:14px;font-weight:500;border-radius:14px}#wk button::before{content:'';position:absolute;inset:0;border-radius:14px;background:currentColor;opacity:0;transition:opacity .25s}#wk [aria-current]{font-weight:700}#wk [aria-current]::before{opacity:.13}
-.wkon #one .now,.wkon #dock,.wkon #nav,.wkon #nav button{transition:opacity .28s,visibility 0s}.week #wk{display:grid}.week .axis,.week #scrub{visibility:hidden}.week #dot{r:9px}
+.wkon #one .now,.wkon #dock,.wkon #nav,.wkon #nav button{transition:opacity .28s,visibility 0s}.week #wk{display:grid}.week .axis,.week #scrub{visibility:hidden}.week #wk{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}.week #dot{r:9px;transition:r .18s}.drag #dot{r:12px}.drag #wk{cursor:grabbing}
 .see+.see{background:#ffc163;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:5px}.two2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .axis span{position:absolute;white-space:nowrap;transform:translateX(-50%)}.axis span:first-child{transform:none}.axis span:last-child{transform:translateX(-100%)}
 #more{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:40px;margin-top:4px;font-size:15px;font-weight:500}
@@ -566,7 +566,7 @@ function drawWalk(d) {
 }
 let fontsIn = 0; document.fonts?.ready.then(() => { fontsIn = 1; if (W) drawToday(); });
 /* tapping it shows the block at that hour, close up on the three of you */
-$('walk').onclick = () => { const x = walkTo; if (!x || !W) return; if (x.d !== D0()) { showDay(x.d - W.D0); } else stopDay(true); if (x.h != null) { vh = scrub = Math.min(R(x.h * 4) / 4, 23.75); if (x.d === W.D0 && x.h <= W.h) scrub = null; } drawToday(); if (world && !$('app').classList.contains('flat')) walkWith(true); };
+$('walk').onclick = () => { const x = walkTo; if (!x || !W) return; if (x.d !== D0() || (wk && vd)) showDay(x.d - W.D0); else stopDay(true); if (x.h != null) { vh = scrub = Math.min(R(x.h * 4) / 4, 23.75); if (x.d === W.D0 && x.h <= W.h) scrub = null; } drawToday(); if (world && !$('app').classList.contains('flat')) walkWith(true); };
 const air = (v) => v == null ? '–' : v <= 50 ? 'Good' : v <= 100 ? 'Fair' : v <= 150 ? 'Poor' : v <= 200 ? 'Unhealthy' : 'Hazardous';
 function hourStory() {
   const n = W.N, raining = !!kind(nowCode()) || (!fresh() && wet(n));
@@ -923,7 +923,7 @@ document.addEventListener('keydown', (e) => { if (opening && ['Escape', 'Enter',
 if (due()) { waiting = true; $('app').classList.add('opening', 'hush'); setTimeout(() => { if (waiting) { reveal(); world?.intro(); alive(); } }, 9e3); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { leftAt = Date.now(); return; } if (world && !opening && view === 'today' && !vd && !pv && all('.sheet').every((x) => x.hidden) && due() && (how === 'day' || Date.now() - leftAt > 6e4)) openShow(); });
 const flat = () => { world = null; reveal(); $('app').classList.add('flat'); $('two').style.background = 'var(--ground)'; for (const v of ['--tf', '--bf', '--bi', '--tp', '--bp', '--rule']) $('app').style.removeProperty(v); if (W) drawToday(); else scene(12, 1); };
-import('./world.js?v=22').then((m) => { world = m.createWorld($('world')); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (!waiting) { world.intro(); alive(); return; } const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
+import('./world.js?v=23').then((m) => { world = m.createWorld($('world')); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (!waiting) { world.intro(); alive(); return; } const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
 /* touch: one finger turns the block; pinch or double tap zooms in, then one finger moves around and a twist turns it */
 let zoomed = false;
 function zoomUi(on) {
@@ -933,7 +933,7 @@ function zoomUi(on) {
 }
 const zoomOut = () => { zoomUi(false); zlabel(); world?.zoomTo(1); world?.face(); };
 $('zout').onclick = zoomOut; $('zplay').onclick = () => $('play').click();
-function zlabel() { const a = pv?.age, k = Object.keys(AGES).map(Number), n = a && k[(k.indexOf(a) + 1) % k.length]; $('ztime').textContent = a ? ageName(a) : pv?.spot || wk ? $('place').textContent : $('time').textContent; $('ztemp').textContent = a || pv?.spot ? '' : $('temp').textContent; $('ztemp').hidden = !!(a || pv?.spot); $('zplay').hidden = !!a; $('znext').hidden = !a; if (a) $('znext').textContent = `See age ${n}`; }
+function zlabel() { const a = pv?.age, k = Object.keys(AGES).map(Number), n = a && k[(k.indexOf(a) + 1) % k.length]; $('ztime').textContent = a ? ageName(a) : pv?.spot || wk ? $('place').textContent + (wk?.held ? ', ' + $('time').textContent : '') : $('time').textContent; $('ztemp').textContent = a || pv?.spot ? '' : $('temp').textContent; $('ztemp').hidden = !!(a || pv?.spot); $('zplay').hidden = !!a; $('znext').hidden = !a; if (a) $('znext').textContent = `See age ${n}`; }
 $('znext').onclick = () => { const k = Object.keys(AGES).map(Number); seeAge(k[(k.indexOf(pv.age) + 1) % k.length]); };
 new MutationObserver(zlabel).observe($('one').querySelector('.dock'), { childList: true, characterData: true, subtree: true });
 {
@@ -976,10 +976,10 @@ const slide = (el) => $('snap').scrollTo({ top: el.offsetTop, behavior: quietMo.
 $('more').onclick = () => slide($('two')); $('up').onclick = () => slide($('one'));
 
 /* ---------- play the whole day, 5 AM to midnight, then come back to now ---------- */
-const playLabel = () => { $('play').innerHTML = playing ? PAUSE + 'Stop' : PLAY + 'Day'; $('play').setAttribute('aria-label', playing ? 'Stop' : 'Play the whole day'); $('zplay').innerHTML = playing ? PAUSE + 'Stop' : PLAY + 'Play day'; $('pweek').innerHTML = PLAY + 'Week'; };
-function stopDay(stay) { if (!playing) return; cancelAnimationFrame(playing); playing = 0; playLabel(); world?.aim(null); if (wk) { wk = null; vd = 0; scrub = null; $('dock').classList.remove('week'); $('app').classList.remove('wkon'); $('bars').setAttribute('stroke-width', 7); $('line').style.minHeight = ''; fit(); } else if (!stay) scrub = vd || pv ? vh : null; if (W) drawToday(); }
+const playLabel = () => { $('play').innerHTML = playing ? PAUSE + 'Stop' : PLAY + (wk ? 'Play' : 'Day'); $('play').setAttribute('aria-label', playing ? 'Stop' : wk ? 'Carry on through the week' : 'Play the whole day'); $('zplay').innerHTML = playing ? PAUSE + 'Stop' : PLAY + (wk ? 'Play' : 'Play day'); $('pweek').innerHTML = PLAY + 'Week'; };
+function stopDay(stay) { if (!playing && !wk) return; cancelAnimationFrame(playing); playing = 0; world?.aim(null); if (wk) { cancelAnimationFrame(wk.raf); wk = null; $('dock').classList.remove('drag'); vd = 0; scrub = null; $('dock').classList.remove('week'); $('app').classList.remove('wkon'); $('bars').setAttribute('stroke-width', 7); $('line').style.minHeight = ''; playLabel(); fit(); } else if (!stay) scrub = vd || pv ? vh : null; if (W) drawToday(); }
 $('play').onclick = () => {
-  if (playing) return stopDay(); if (!W) return;
+  if (playing) return stopDay(); if (!W) return; if (wk) return wk.go();
   const LEN = 16e3; let t0 = 0, n = 0;
   const run = (t) => {
     t0 ||= t; const f = (t - t0) / LEN; if (f >= 1.06) return stopDay(); playing = requestAnimationFrame(run);
@@ -989,11 +989,17 @@ $('play').onclick = () => {
   playing = requestAnimationFrame(run); playLabel();
 };
 /* ---------- play the next seven days: nights go by quickly, and rain, dusk and special nights get a little longer ---------- */
+const markWk = () => [...$('wk').children].forEach((b, i) => { if (i + wk.s0 === vd) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
 function drawWk() {
-  const d = D0(), ms = dayMs(), n = new Date(ms), fz = festive(scrub, W.sun[d][1]), t = fz?.label || `${MO[n.getUTCMonth()]} ${n.getUTCDate()}`; if ($('stamp').textContent !== t) $('stamp').textContent = t; if (wk.on === vd) return;
+  const d = D0(), ms = dayMs(), n = new Date(ms), fz = festive(scrub, W.sun[d][1]), t = fz?.label || `${MO[n.getUTCMonth()]} ${n.getUTCDate()}`; if ($('stamp').textContent !== t) $('stamp').textContent = t; if (wk.on === vd && !wk.held) return;
+  if (wk.held) {
+    const i = H0() + Math.floor(Math.min(scrub, 23.99)), pr = R(lerpH('precipitation_probability', scrub) / 5) * 5, k = kind(H('weather_code', i) ?? 0) || (lerpH('temperature_2m', scrub) <= 32 ? 'snow' : 'rain'), put = (e, v) => { if ($(e).textContent !== v) $(e).textContent = v; };
+    put('place', vd ? wd(ms) : 'Today'); put('temp', R(lerpH('temperature_2m', scrub)) + '°'); feel('Feels like', R(lerpH('apparent_temperature', scrub)) + '°'); put('line', word(code(i), lightAt(i)) + '.'); put('time', clock(Math.floor(scrub * 2) / 2, 1)); put('chance', pr >= 5 ? `${KW[k]} ${pr}%` : 'Dry');
+    $('back').textContent = 'Now'; $('back').setAttribute('aria-label', 'Back to now'); $('back').hidden = false; $('pweek').hidden = true; if (wk.on !== vd) { wk.on = vd; drawWalk(d); markWk(); } zlabel(); return;
+  }
   const first = wk.on == null, x = dayInfo(d); wk.on = vd; $('place').textContent = vd ? wd(ms) : 'Today'; $('temp').textContent = x.hi + '°'; feel('High', `Low ${x.lo}°`); $('line').textContent = x.isWet ? `${KW[x.k]}, ${x.p}%.` : x.word + '.'; drawWalk(d);
   $('time').textContent = $('chance').textContent = ''; $('back').hidden = $('pweek').hidden = true;
-  [...$('wk').children].forEach((b, i) => { if (i + wk.s0 === vd) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  markWk();
   if (!first && !quietMo.matches) for (const e of ['place', 'temp', 'feel', 'line', 'walk']) $(e).animate([{ opacity: .1, transform: 'translateX(7px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.3,1)' }); zlabel();
 }
 function weekPace(t) {
@@ -1003,7 +1009,7 @@ function weekPace(t) {
 }
 function playWeek() {
   if (!W) return; stopDay(true); endCount(); pv = null; vd = 0; scrub = null; const s0 = W.h >= 20 ? 1 : 0, n = Math.min(7, Math.floor((W.n - W.H0) / 24) - s0); if (n < 2) return; go('today'); $('snap').scrollTop = 0; drawToday();
-  const from = s0 ? 29 : W.h, end = (s0 + n) * 24 - .02, day = (k) => parse(W.daily.time[W.D0 + k]);
+  const begin = s0 ? 29 : W.h, end = (s0 + n) * 24 - .02, day = (k) => parse(W.daily.time[W.D0 + k]);
   wk = { s0, n, on: null }; $('line').style.minHeight = $('line').offsetHeight + 'px'; $('dock').classList.add('week'); $('app').classList.add('wkon');
   $('wk').innerHTML = Array.from({ length: n }, (_, k) => `<button data-n="${k + s0}" aria-label="Stop on ${k + s0 ? wd(day(k + s0)) : 'today'}">${wd(day(k + s0)).slice(0, 3)}</button>`).join('');
   /* the curve under the block becomes the whole week, with the sun riding along it */
@@ -1011,16 +1017,31 @@ function playWeek() {
   $('curve').setAttribute('d', T.map((t, j) => `${j ? 'L' : 'M'}${X1(j)} ${y(t).toFixed(1)}`).join('')); $('bars').setAttribute('stroke-width', 3.2); { let b = ''; for (let j = 1; j < N; j += 2) { const c = Math.max(prob(W.H0 + s0 * 24 + j - 1), prob(W.H0 + s0 * 24 + j)); if (c >= 20) b += `M${X1(j)} 48V${(48 - c * .2).toFixed(1)}`; } $('bars').setAttribute('d', b); }
   dotAt = () => { const u = clamp(vd * 24 + scrub - s0 * 24, 0, N - .01), j = Math.floor(u); $('dot').setAttribute('cx', u / N * 100 + '%'); $('dot').setAttribute('cy', y(lerp(T[j], T[j + 1], u - j))); };
   const put = (t) => { vd = Math.floor(t / 24); scrub = t - vd * 24; };
-  if (quietMo.matches) { let k = -1, t0 = 0; const hop = (t) => { t0 ||= t; const q = Math.floor((t - t0) / 2600); if (q >= n) return stopDay(); playing = requestAnimationFrame(hop); if (q !== k) { k = q; put((s0 + q) * 24 + (q || s0 ? 13 : Math.max(W.h, 13))); drawWk(); dotAt(); scene(scrub, false); } }; playing = requestAnimationFrame(hop); playLabel(); return; }
-  const Q = .25, cum = [0]; for (let t = from; t < end; t += Q) cum.push(cum.at(-1) + weekPace(t) * Q); const all1 = cum.at(-1), [a, b] = W.sun[W.D0], per = 2700 / (b - a + 3.6 + (20.4 - b + a) * .22), LEN = clamp(all1 * per, 9e3, 24e3); let t0 = 0, j = 0, f0 = 0;
+  wk.at = () => vd * 24 + scrub; wk.put = (t) => { put(clamp(t, s0 * 24, end)); drawWk(); dotAt(); scene(scrub, false); };
+  /* a finger on the curve pauses the week and carries the sun with it; it stays wherever it is let go */
+  wk.hold = () => { if (wk.held) return; wk.held = true; cancelAnimationFrame(playing); playing = 0; world?.aim(null); wk.to = wk.at(); playLabel(); };
+  wk.slide = (t) => { wk.hold(); wk.to = clamp(t, s0 * 24, end); if (wk.raf) return; const go1 = () => { const c = wk.at(), g = wk.to - c; if (Math.abs(g) < .04) { wk.put(wk.to); wk.raf = 0; return; } wk.put(c + g * (quietMo.matches ? 1 : .38)); wk.raf = requestAnimationFrame(go1); }; wk.raf = requestAnimationFrame(go1); };
+  wk.go = () => { const t = wk.at(); cancelAnimationFrame(wk.raf); wk.raf = 0; wk.held = false; wk.on = null; run1(t > end - 3 ? begin : t, t <= end - 3); };
+  const run1 = (from, again) => {
+  if (quietMo.matches) { let k = -1, t0 = 0; const q0 = Math.floor(from / 24) - s0, hop = (t) => { t0 ||= t; const q = q0 + Math.floor((t - t0) / 2600); if (q >= n) return stopDay(); playing = requestAnimationFrame(hop); if (q !== k) { k = q; put((s0 + q) * 24 + (q || s0 ? 13 : Math.max(W.h, 13))); drawWk(); dotAt(); scene(scrub, false); } }; playing = requestAnimationFrame(hop); playLabel(); return; }
+  const Q = .25, cum = [0]; for (let t = from; t < end; t += Q) cum.push(cum.at(-1) + weekPace(t) * Q); const all1 = cum.at(-1), [a, b] = W.sun[W.D0], per = 2700 / (b - a + 3.6 + (20.4 - b + a) * .22), LEN = clamp(all1 * per, again ? 900 : 9e3, 24e3); let t0 = 0, j = 0, f0 = 0;
   const run = (t) => {
     t0 ||= t; const f = (t - t0) / LEN; if (f >= 1 + 900 / LEN) { stopDay(); world?.whirl(); return; } playing = requestAnimationFrame(run);
     const u = Math.min(f, 1) * all1; while (j < cum.length - 2 && cum[j + 1] <= u) j++; put(Math.min(end, from + (j + clamp((u - cum[j]) / (cum[j + 1] - cum[j]))) * Q)); if (!zoomed) world?.aim(Math.sin(Math.min(1, f) * Math.PI * 2) * .34);
     if (f0++ % 4 === 0 || wk.on !== vd) drawWk(); dotAt(); scene(scrub, false);
   };
-  playing = requestAnimationFrame(run); playLabel(); put(from); drawWk(); dotAt();
+  playing = requestAnimationFrame(run); playLabel(); put(from); drawWk(); dotAt(); };
+  run1(begin);
 }
-$('pweek').onclick = playWeek; $('wk').onclick = (e) => { const b = e.target.closest('button'); if (b) showDay(+b.dataset.n); };
+$('pweek').onclick = playWeek; {
+  const e = $('wk'); let d0 = null, slid = false;
+  const at1 = (x) => { const c = $('dot').ownerSVGElement.getBoundingClientRect(); return (wk.s0 + clamp((x - c.left) / c.width) * wk.n) * 24; };
+  e.onpointerdown = (v) => { if (!wk || !v.isPrimary || (v.pointerType === 'mouse' && v.button)) return; d0 = { x: v.clientX, id: v.pointerId }; slid = false; };
+  e.onpointermove = (v) => { if (!wk || !d0 || v.pointerId !== d0.id) return; if (!slid) { if (Math.abs(v.clientX - d0.x) < 6) return; slid = true; try { e.setPointerCapture(v.pointerId); } catch {} $('dock').classList.add('drag'); } wk.slide(Math.round(at1(v.clientX) * 4) / 4); };
+  e.onpointerup = e.onpointercancel = (v) => { if (!d0 || v.pointerId !== d0.id) return; d0 = null; $('dock').classList.remove('drag'); setTimeout(() => { slid = false; }, 60); };
+  e.onclick = (v) => { const b = v.target.closest('button'); if (b && !slid && wk) showDay(+b.dataset.n); };
+  e.onkeydown = (v) => { const k = { ArrowLeft: -3, ArrowRight: 3 }[v.key]; if (!k || !wk) return; v.preventDefault(); wk.slide((wk.held ? wk.to : wk.at()) + k); };
+}
 $('stamp').onclick = () => { if (err) { $('stamp').textContent = 'Trying again…'; load(true); } };
 $('line').onclick = () => { if (err && !W) { $('line').textContent = 'Trying again…'; load(true); } };
 $('hours').onclick = (e) => { const b = e.target.closest('.hr'); if (!b) return; openHour = openHour === +b.dataset.i ? -1 : +b.dataset.i; const y = $('hours').scrollTop; drawHourly(); $('hours').scrollTop = y; all('.hr').find((x) => x.dataset.i === b.dataset.i)?.focus({ preventScroll: true }); };
@@ -1050,7 +1071,7 @@ function newYearShow() {
   const go2 = () => countTo(Date.now() + 10400, (n) => { world?.fest({ theme: 'gold', text: '', drop: 1 - n / 10, fire: .12 }); }, () => { preview(0, 1, .02); cheer(y); }); if (quietMo.matches) go2(); else clear0 = setTimeout(go2, 1500);
 }
 const say = (t) => { $('msg').textContent = t; };
-import('./extras.js?v=22').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
+import('./extras.js?v=23').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
 /* phones only let sound start from a touch, so when it's on, the first touch wakes it */
 let armed = false; function armSound() { if (armed || !X) return; armed = true; const f = () => { if (!store.get('sound')) return; if (!snd) { try { snd = X.sound(); } catch { return; } snd.set(air2); snd.live(view === 'today' && !document.hidden); snd.on(true); } snd.wake(); }; for (const t of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(t, f, { passive: true }); }
 const drawExtras = () => { $('xsound').setAttribute('aria-checked', !!store.get('sound')); all('#xopen button').forEach((b) => { b.setAttribute('aria-checked', b.dataset.o === how); }); $('xtra').hidden = $('xspec').hidden = $('xgrow').hidden = $('xtrad').hidden = !places.length || $('app').classList.contains('flat'); drawDays(); };
