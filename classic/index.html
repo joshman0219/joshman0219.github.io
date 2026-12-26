@@ -544,11 +544,12 @@ const SEASON = {
 };
 const heb = (() => { try { const f = new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric', month: 'long', timeZone: 'UTC' }); f.format(0); return f; } catch { return null; } })(), hanCache = {};
 function sinceFirstEve(t) { const k = Math.floor(t / 864e5); if (!(k in hanCache)) { let o = -1; if (heb) for (let i = 0; i < 9; i++) if (/24 Kislev|Kislev 24/.test(heb.format((k - i) * 864e5 + 432e5))) { o = i; break; } hanCache[k] = o; } return hanCache[k]; }
-/* on the eight nights the menorah shows the right count, lit at sunset; the rest of December it glows in full */
+/* on the eight nights the menorah shows the right count, lit at sunset. The blue and white lights, the menorah and the dreidel are out only while it is Hanukkah: from sunset on the first night to sunset on the eighth day */
 function candles(h, ss) { const o = sinceFirstEve(W ? parse(W.daily.time[W.D0]) : Date.now()); if (o < 0) return 8; return Math.min(8, o + (h >= ss ? 1 : 0)); }
-function season() {
+function hanukkah(h, ss) { const o = sinceFirstEve(W ? parse(W.daily.time[W.D0]) : Date.now()); return (o > 0 && o < 8) || (o === 0 && h >= ss) || (o === 8 && h < ss); }
+function season(h, ss) {
   const d = new Date(W ? parse(W.daily.time[W.D0]) : Date.now()), m = d.getUTCMonth(), day = d.getUTCDate(), p = places[at], south = p && p.lat < 0, q = south ? (m + 6) % 12 : m;
-  return { name: q === 11 || q < 2 || (q === 2 && day < 10) ? 'winter' : q < 5 ? 'spring' : q < 8 || (q === 8 && day < 22) ? 'summer' : 'fall', lights: m === 11 || (m === 0 && day === 1) || sinceFirstEve(+d) >= 0, m: q };
+  return { name: q === 11 || q < 2 || (q === 2 && day < 10) ? 'winter' : q < 5 ? 'spring' : q < 8 || (q === 8 && day < 22) ? 'summer' : 'fall', lights: hanukkah(h, ss), m: q };
 }
 {
   const C = ['#3f7bff', '#ffffff'], a = [], b = [], g = [];
@@ -579,7 +580,7 @@ function scene(h, live) {
   const P = [[0, 0], [sr, 7.28], [(sr + ss) / 2, 12], [ss, 16.53], [24.01, 24]]; let k = 0; while (k < 3 && h >= P[k + 1][0]) k++;
   const ph = lerp(P[k][1], P[k + 1][1], (h - P[k][0]) / (P[k + 1][0] - P[k][0]));
   const A = pick(FAIR, ph), B = pick(GRAY, ph), c = {}; SK.forEach((n, i) => c[n] = mixA(A[i], B[i], gloom));
-  const lift = innerHeight < 740 ? 78 : 150, sn = season(), S = SEASON[sn.name];
+  const lift = innerHeight < 740 ? 78 : 150, sn = season(h, ss), S = SEASON[sn.name];
   if (S.hill) { const g = mixA(hex(S.hill), c.ridgeB, .35); c.ridgeB = mixA(c.ridgeB, g, S.amt * 1.3); c.ground = mixA(c.ground, mixA(hex(S.hill), [0, 0, 0], .55), S.amt); }
   const st = all('#sky stop'); [c.top, c.top, mixA(c.top, c.mid, .28), c.mid, c.low].forEach((v, i) => st[i].setAttribute('stop-color', rgb(v)));
   all('[data-f]').forEach((e) => e.setAttribute('fill', rgb(c[e.dataset.f])));
