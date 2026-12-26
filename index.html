@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#101b3f">
 <link rel="apple-touch-icon" sizes="180x180" href="block-icon-180.png">
 <link rel="icon" href="block-icon.png">
-<link rel="modulepreload" href="world.js?v=14"><link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="world.js?v=15"><link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#101b3f;--soft:#d5dcf2;--g:22px;--top:calc(env(safe-area-inset-top) + 10px)}
@@ -856,7 +856,7 @@ document.addEventListener('keydown', (e) => { if (opening && ['Escape', 'Enter',
 if (due()) { waiting = true; $('app').classList.add('opening', 'hush'); setTimeout(() => { if (waiting) { reveal(); world?.intro(); alive(); } }, 9e3); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { leftAt = Date.now(); return; } if (world && !opening && view === 'today' && !vd && !pv && all('.sheet').every((x) => x.hidden) && due() && (how === 'day' || Date.now() - leftAt > 6e4)) openShow(); });
 const flat = () => { world = null; reveal(); $('app').classList.add('flat'); $('two').style.background = 'var(--ground)'; for (const v of ['--tf', '--bf', '--bi', '--tp', '--bp', '--rule']) $('app').style.removeProperty(v); if (W) drawToday(); else scene(12, 1); };
-import('./world.js?v=14').then((m) => { world = m.createWorld($('world')); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (!waiting) { world.intro(); alive(); return; } const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
+import('./world.js?v=15').then((m) => { world = m.createWorld($('world')); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (!waiting) { world.intro(); alive(); return; } const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
 /* touch: one finger turns the block; pinch or double tap zooms in, then one finger moves around and a twist turns it */
 let zoomed = false;
 function zoomUi(on) {
@@ -948,7 +948,7 @@ function newYearShow() {
   const go2 = () => countTo(Date.now() + 10400, (n) => { world?.fest({ theme: 'gold', text: '', drop: 1 - n / 10, fire: .12 }); }, () => { preview(0, 1, .02); cheer(y); }); if (quietMo.matches) go2(); else clear0 = setTimeout(go2, 1500);
 }
 const say = (t) => { $('msg').textContent = t; };
-import('./extras.js?v=14').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
+import('./extras.js?v=15').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
 /* phones only let sound start from a touch, so when it's on, the first touch wakes it */
 let armed = false; function armSound() { if (armed || !X) return; armed = true; const f = () => { if (!store.get('sound')) return; if (!snd) { try { snd = X.sound(); } catch { return; } snd.set(air2); snd.live(view === 'today' && !document.hidden); snd.on(true); } snd.wake(); }; for (const t of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(t, f, { passive: true }); }
 const drawExtras = () => { $('xsound').setAttribute('aria-checked', !!store.get('sound')); all('#xopen button').forEach((b) => { b.setAttribute('aria-checked', b.dataset.o === how); }); $('xtra').hidden = $('xspec').hidden = !places.length || $('app').classList.contains('flat'); drawDays(); };
