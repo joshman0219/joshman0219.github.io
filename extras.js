@@ -50,6 +50,9 @@ export function sound(AC) {
       else if (n === 'car') for (const s of [0, .17]) { tone(2350, 2350, t + s, .07, .05, 'square', filt('lowpass', 4200, .5, gain(.7, fxb))); tone(1760, 1760, t + s, .07, .06); }
       else if (n === 'on' || n === 'off') { hush(t, .03, .5, 2600, 1.2); tone(n === 'on' ? 620 : 410, n === 'on' ? 760 : 330, t + .01, .09, .07, 'triangle'); }
       else if (n === 'dreidel') { let s = 0; for (let i = 0; i < 24; i++) { s += .035 + i * i * .00042; tone(900 + (i % 2) * 180 - i * 12, 700, t + s, .045, .05 * (1 - i / 40), 'triangle'); } }
+      else if (n === 'candles') [392, 493.9, 587.3, 784].forEach((f, i) => bell(f, t + i * .16, .05, 2.4));
+      else if (n === 'purim') for (let i = 0; i < 14; i++) hush(t + i * .055, .03, .5, 1500 + (i % 3) * 500, 3);
+      else if (['sukkah', 'seder', 'honey'].includes(n)) [440, 554.4, 659.3, 880].forEach((f, i) => bell(f, t + i * .09, .05, 1.6));
       else if (n === 'menorah') [523.3, 659.3, 784, 1046.5].forEach((f, i) => bell(f, t + i * .11, .055, 1.8));
       else if (n === 'flag') for (let i = 0; i < 5; i++) hush(t + i * .21, .24, .34 - i * .04, 520 + (i % 2) * 260, .7);
       else if (n === 'us') { bell(784, t, .06, 1.2); bell(1174.7, t + .16, .06, 1.7); }
