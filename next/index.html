@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#101b3f">
 <link rel="apple-touch-icon" href="../icon.png">
 <link rel="icon" href="../icon.png">
-<link rel="modulepreload" href="world.js?v=21"><link rel="modulepreload" href="../vendor/three.module.min.js">
+<link rel="modulepreload" href="world.js?v=22"><link rel="modulepreload" href="../vendor/three.module.min.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#101b3f;--soft:#d5dcf2;--g:22px;--top:calc(env(safe-area-inset-top) + 10px)}
@@ -58,9 +58,9 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 #world,#st{position:absolute;inset:0;width:100%;height:100%;display:block}#world{touch-action:pan-y;outline-offset:-8px;transition:opacity .5s}#st{opacity:0;-webkit-mask-image:linear-gradient(100deg,rgba(0,0,0,.12) 45%,#000 78%),linear-gradient(transparent 38%,#000 44%);mask-image:linear-gradient(100deg,rgba(0,0,0,.12) 45%,#000 78%),linear-gradient(transparent 38%,#000 44%)}
 .flat #world,.flat #st,#app:not(.flat) #scene,#app:not(.flat) #front,#app:not(.flat) .fall{display:none}
 #one{color:var(--tf,#fff)}.dock,#two{color:var(--bf,#fff)}#one .now,.dock,#nav button{transition:color .35s}
-.now,.dock{pointer-events:none}.now button,.dock button,.dock input,.now #line{pointer-events:auto}
+.now,.dock{pointer-events:none}.now button:not([hidden]),.dock button,.dock input,.now #line{pointer-events:auto}
 .flat .now,.flat .dock{text-shadow:0 1px 12px rgba(16,27,63,.38)}
-.now{position:relative;z-index:2;padding:var(--top) var(--g) 0}
+.tr{display:flex;align-items:flex-end;gap:13px}#feel{font-size:17px;font-weight:500;line-height:1.36;padding-bottom:13px;white-space:nowrap}.now{position:relative;z-index:2;padding:var(--top) var(--g) 0}
 .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .head b{display:block;font-size:20px;font-weight:500;line-height:1.2}
 #stamp{display:block;font-size:14px;line-height:1.3;opacity:.92}
@@ -71,7 +71,7 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 #line{font-size:21px;line-height:1.28;max-width:325px;text-wrap:pretty}
 #alert{text-shadow:none;margin-top:12px;min-height:44px;padding:8px 14px;border-radius:12px;background:#ffd24d;color:#101b3f;font-weight:600;max-width:100%}
 .dock{position:relative;z-index:2;margin-top:auto;padding:0 var(--g) calc(var(--navh,72px) - 2px)}
-.read{display:flex;align-items:center;gap:8px}.read>div{flex:1;white-space:nowrap}.read button{flex:none;height:44px;padding:0 16px;border-radius:22px;background:var(--bp,rgba(255,255,255,.2));font-weight:500;display:flex;align-items:center;gap:7px}.read #play{padding-left:12px}#chance{display:block;font-size:15px;line-height:1.2;white-space:nowrap}
+.read{display:flex;align-items:center;gap:8px}.read>div{flex:1;white-space:nowrap}.read button{flex:none;height:44px;padding:0 16px;border-radius:22px;background:var(--bp,rgba(255,255,255,.2));font-weight:500;display:flex;align-items:center;gap:7px}.read #play,.read #pweek{padding-left:11px}.read [hidden]{display:none!important}#chance{display:block;font-size:15px;line-height:1.2;white-space:nowrap}
 #time{display:block;line-height:1.2;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
 .curve{position:relative;height:56px}
 .curve svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -80,6 +80,10 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 #scrub::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:60px;background:none;border:0}
 #scrub::-moz-range-thumb{width:44px;height:60px;background:none;border:0}
 .axis{position:relative;height:18px;font-size:13px;opacity:.9}
+#walk{display:flex;align-items:center;gap:8px;max-width:100%;margin:1px 0 -6px;padding:6px 0;min-height:36px;font-size:17px;font-weight:500;line-height:1.2;text-align:left;white-space:nowrap}#walk[hidden]{display:none}@media(max-width:374px){#walk{font-size:15px}}#walk svg{flex:none;margin-left:-1px}
+#wk{position:absolute;inset:-4px -6px -22px;display:none;grid-auto-flow:column;grid-auto-columns:1fr}#wk button{pointer-events:auto;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;font-size:14px;font-weight:500;border-radius:14px}#wk button::before{content:'';position:absolute;inset:0;border-radius:14px;background:currentColor;opacity:0;transition:opacity .25s}#wk [aria-current]{font-weight:700}#wk [aria-current]::before{opacity:.13}
+.wkon #one .now,.wkon #dock,.wkon #nav,.wkon #nav button{transition:opacity .28s,visibility 0s}.week #wk{display:grid}.week .axis,.week #scrub{visibility:hidden}.week #dot{r:9px}
+.see+.see{background:#ffc163;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:5px}.two2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .axis span{position:absolute;white-space:nowrap;transform:translateX(-50%)}.axis span:first-child{transform:none}.axis span:last-child{transform:translateX(-100%)}
 #more{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:40px;margin-top:4px;font-size:15px;font-weight:500}
 .wide #app:not(.flat) #more{height:32px;margin-top:0;font-size:0}.wide #app:not(.flat) #more svg{width:26px;height:26px}.wide #app:not(.flat) .curve{margin-top:-4px}
@@ -146,14 +150,15 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 <div class="now">
 <div class="head"><div><b id="place">Weather</b><button id="stamp" role="status"></button></div>
 <div class="tools"><button id="radar" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 12L18.500 5.500M20.500 9A9 9 0 1 1 15 3.500M16 12a4 4 0 1 1-4-4"/></svg>Radar</button><button class="pin" id="pin" aria-label="Places"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.500"/></svg></button></div></div>
-<div id="temp"></div><p id="line">Getting your forecast…</p>
+<div class="tr"><div id="temp"></div><span id="feel"></span></div><p id="line">Getting your forecast…</p>
+<button id="walk" hidden></button>
 <button id="alert" hidden></button>
 </div>
 <div class="dock" id="dock" hidden>
-<div class="read"><div><b id="time"></b><span id="chance"></span></div><button id="back" hidden aria-label="Back to now">Now</button><button id="play"></button></div>
+<div class="read"><div><b id="time"></b><span id="chance"></span></div><button id="back" hidden aria-label="Back to now">Now</button><button id="play"></button><button id="pweek" hidden aria-label="Play the next seven days"></button></div>
 <div class="curve"><svg aria-hidden="true" viewBox="0 0 342 60" preserveAspectRatio="none"><path id="bars" stroke="currentColor" stroke-opacity=".3" stroke-width="7" stroke-linecap="round"/><path id="curve" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/></svg>
 <svg aria-hidden="true"><circle id="dot" r="10" fill="#ffc163" stroke-width="4"/></svg>
-<input id="scrub" type="range" min="0" max="24" step=".25" aria-label="Time of day"></div>
+<input id="scrub" type="range" min="0" max="24" step=".25" aria-label="Time of day"><div id="wk"></div></div>
 <div class="axis"><span>12 AM</span><span style="left:25%">6 AM</span><span style="left:50%">Noon</span><span style="left:75%">6 PM</span><span style="left:100%">12 AM</span></div>
 <button id="more">Wind, humidity and more<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
 </div>
@@ -517,21 +522,51 @@ function rainStory() {
   const i = W.N + Math.floor((W.h % 1) + a[j].in / 60), k = a[j].snow ? 'snow' : kind(H('weather_code', i) ?? 0) === 'storm' ? 'storm' : 'rain';
   return { on: false, k, s: i, e: i + 1, soon: a[j].in, text: `${KW[k]} ${prob(i) < 50 ? 'could start' : k === 'storm' ? 'start' : 'starts'} in about ${mins(a[j].in)}.` };
 }
-/* the best three hours of daylight to be outside */
-function bestOut() {
-  const find = (d, from) => {
-    const [sr, ss] = W.sun[d] || [7, 18], a = Math.max(Math.ceil(sr), from), b = Math.floor(ss); let best = null;
-    for (let h = a; h + 3 <= b; h++) {
-      let sc = 0, pr = 0; for (let j = 0; j < 3; j++) { const i = d * 24 + h + j, T = H('apparent_temperature', i) ?? H('temperature_2m', i); if (i >= W.n || T == null) return best; const p = prob(i); pr = Math.max(pr, p); sc += (T > 72 ? (T - 72) * 1.3 : (72 - T) * .8) + p * .9 + Math.max(0, (H('wind_speed_10m', i) ?? 0) - 10) + Math.max(0, (H('uv_index', i) ?? 0) - 7) * 3; }
-      if (!best || sc < best.sc) best = { sc, h, pr };
-    }
-    return best;
-  };
-  let day = 'today', b = find(W.D0, Math.ceil(W.h)); if (!b) { day = 'tomorrow'; b = find(W.D0 + 1, 0); }
-  if (!b) return null;
-  const A = clock(b.h), B = clock(b.h + 3), same = A.slice(-2) === B.slice(-2);
-  return [day === 'today' ? 'Best outside' : 'Best tomorrow', b.pr >= 60 ? 'Mostly wet' : `${same ? A.replace(/\s[AP]M/, '') : A.replace(/\s/, '\u00a0')} to ${B}`];
+/* when to take the baby for a walk: the best stretch of daylight, and the one thing to bring.
+   The limits follow US child care weather charts and the American Academy of Pediatrics: not above a heat index of 90, short above 80 or below freezing,
+   shade from the stroller's own canopy, nothing sealed over it in the heat, and care when the air is poor. */
+const walks = {}; function walk(d) {
+  const now = d === W.D0, k = [d, now ? W.N : '', now && W.h % 1 > .5, W.got, now ? aqi : '', alerts.length, bigKid()].join(); if (walks.k !== W.got + key(places[at])) { for (const x in walks) delete walks[x]; walks.k = W.got + key(places[at]); } return walks[k] ||= calcWalk(d, now);
 }
+const bigKid = () => (days.some(isKid) ? ageOn(parse(W.daily.time[W.D0])) : 0) >= 3;
+const NOGO = /(extreme heat|excessive heat|extreme cold|wind chill|winter storm|ice storm|blizzard|snow squall|high wind|dust storm|tornado|thunderstorm|flash flood|hurricane|tropical storm) (warning|emergency)/i;
+function calcWalk(d, now) {
+  const [sr, ss] = W.sun[d] || [7, 18], from = Math.max(7, Math.ceil(sr), now ? Math.floor(W.h) + (W.h % 1 > .5 ? 1 : 0) : 0), to = Math.min(20, Math.floor(ss + .1)), A = [];
+  for (let h = from; h < to; h++) {
+    const i = d * 24 + h, T = H('apparent_temperature', i) ?? H('temperature_2m', i); if (i >= W.n || T == null) break;
+    const c = H('weather_code', i) ?? 3, k = kind(c), p = prob(i), w = H('wind_speed_10m', i) ?? 0, uv = H('uv_index', i) ?? 0;
+    const no = k === 'storm' && p >= 25 ? 'storm' : k === 'ice' && p >= 25 ? 'ice' : T >= 90 ? 'hot' : T < 20 ? 'cold' : w >= 28 ? 'wind' : '';
+    A.push({ h, T, p, w, uv, k, no, sc: (T > 70 ? (T - 70) * 1.7 : (70 - T) * .7) + p * .8 + Math.max(0, w - 12) * 1.3 + Math.max(0, uv - 5) * 4 + (no ? 1e3 : 0) });
+  }
+  if (A.length < 2) return null; if (now) { const a = alerts.find((x) => inForce(x) && NOGO.test(x.event || '')); if (a) return { no: 'alert', a }; if (aqi > 150) return { no: 'air' }; if (aqi > 100) return { no: 'haze' }; }
+  /* forecasts of when a storm arrives can be off, so the hour before one doesn't count as a good hour */
+  for (let i = 0; i + 1 < A.length; i++) if (A[i + 1].no === 'storm' && !A[i].no) A[i].sc += 40;
+  let b = null; for (let i = 0; i + 1 < A.length; i++) { const sc = (A[i].sc + A[i + 1].sc) / 2; if (!b || sc < b.sc - .01) b = { sc, i, j: i + 1 }; }
+  const L = (x) => A[x] && !A[x].no && A[x].sc <= b.sc + 6 ? A[x].sc : 1e9;
+  if (b.sc >= 500) { const n = {}; for (const x of A) if (x.no) n[x.no] = (n[x.no] || 0) + 1; return { no: Object.keys(n).sort((x, y) => n[y] - n[x])[0] }; }
+  while (b.j - b.i < 3 && Math.min(L(b.i - 1), L(b.j + 1)) < 1e9) L(b.i - 1) < L(b.j + 1) ? b.i-- : b.j++;
+  const all1 = A.length >= 5 && A.every((x) => !x.no && x.sc < 24 && x.p < 20), S = all1 ? A : A.slice(b.i, b.j + 1), m = (f) => Math.max(...S.map(f)), T1 = m((x) => x.T), T0 = -m((x) => -x.T), p = m((x) => x.p), big = bigKid(), white = S.some((x) => x.k === 'snow'), later = A.some((x) => x.no === 'storm' && x.h > S.at(-1).h), dayP = Math.max(...A.map((x) => x.p));
+  const bring = later ? ['Storms later.'] : p >= 35 ? (white ? ['Keep it short, bundle up.', 'Short and bundled up.'] : T1 >= 75 ? ['Bring an umbrella.', 'Umbrella.'] : big ? ['Bring raincoats.', 'Raincoats.'] : ['Bring the rain cover.', 'Rain cover.']) : T1 >= 80 ? ['Keep it short and shady.', 'Short and shady.'] : T0 < 32 ? ['Keep it short, bundle up.', 'Short and bundled up.', 'Bundle her up.'] : T0 < 48 ? ['Bundle her up.'] : m((x) => x.w) >= 18 ? ['It’ll be breezy.', 'Breezy.'] : T0 < 60 ? ['Bring her a jacket.', 'Jacket.'] : m((x) => x.uv) >= 3 ? (big ? ['Wear sunscreen.', 'Sunscreen.'] : ['Canopy up.']) : [''];
+  return { any: all1, a: A[b.i].h, b: A[b.j].h + 1, wet: p >= 60 ? (white ? 'Snowy' : 'Rainy') : '', flat: dayP - p < 15, bring };
+}
+const span2 = (a, b) => { const A = clock(a), B = clock(b); return `${A.slice(-2) === B.slice(-2) ? A.replace(/\s[AP]M/, '') : A.replace(/\s/, '\u00a0')} to ${B.replace(/\s/, '\u00a0')}`; };
+const NOWALK = { storm: ['Stormy. Skip the walk'], ice: ['Icy out. Skip the walk'], hot: ['Too hot for a walk'], cold: ['Too cold for a walk'], wind: ['Too windy for a walk'], air: ['Unhealthy air. Skip the walk'], haze: ['Poor air today. Keep walks short'], alert: ['Warning in effect. Stay in for now'] };
+/* the sentence for a day, longest wording first; it rolls over to tomorrow once today's daylight is used up */
+function walkSay(d) {
+  let x = walk(d), tm = false; if (!x && d === W.D0) { d++; tm = true; x = walk(d); } if (!x) return null;
+  if (x.no) return { d, h: null, t: [`${NOWALK[x.no]}${x.no === 'alert' || x.no === 'haze' ? '' : tm ? ' tomorrow' : d === W.D0 ? ' today' : ''}.`], fact: [tm ? 'Walk tomorrow' : 'Best walk', x.no === 'haze' ? 'Keep it short' : x.no === 'alert' ? 'Not now' : tm ? 'Not ideal' : 'Not today'] };
+  const live = d === W.D0 && x.a <= W.h, w = span2(x.a, x.b), leads = [x.any ? (tm ? 'Tomorrow, walk any time.' : d === W.D0 && W.h > 12 ? 'Good for a walk any time.' : 'Good for a walk all day.') : x.wet ? `${x.wet}${tm ? ' tomorrow' : x.flat ? ' all day' : ''}.${x.flat ? '' : ` ${x.wet === 'Snowy' ? 'Lightest' : 'Driest'} ${w}.`}` : tm ? `Tomorrow’s walk: ${w}.` : live ? `Good for a walk until ${clock(x.b).replace(/\s/, '\u00a0')}.` : `Best walk ${w}.`]; if (!x.any && !x.wet && (tm || live)) leads.push(tm ? `Walk tomorrow ${w}.` : `Best walk: now to ${clock(x.b).replace(/\s/, '\u00a0')}.`);
+  return { d, h: x.any ? (d === W.D0 ? W.h : 11) : live ? W.h : x.a + .5, t: [...leads.flatMap((l) => x.bring.map((b) => (l + ' ' + b).trim())), leads[0]], fact: [tm ? 'Walk tomorrow' : 'Best walk', x.any ? 'Any time' : x.wet && x.flat ? `${x.wet} all day` : w] };
+}
+const STROLL = '<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 6.500H5L7 11.500H20.500A7 6 0 0 1 13.500 17H12.500A6 6 0 0 1 7 11.500M13 11.500V3.500A7.500 8 0 0 1 20.500 11.500M10 19.300a1.400 1.400 0 1 0 .01 0M17 19.300a1.400 1.400 0 1 0 .01 0"/></svg>';
+let walkTo = null;
+function drawWalk(d) {
+  const e = $('walk'), x = d == null || !W ? null : walkSay(d); walkTo = x; e.hidden = !x; if (!x) return; const k = x.t.join('|') + innerWidth + fontsIn; if (e.dataset.k === k) return; e.dataset.k = k;
+  e.innerHTML = (bigKid() ? '' : STROLL) + '<span></span>'; for (const t of x.t) { e.lastChild.textContent = t; if (e.scrollWidth <= e.parentNode.clientWidth - parseFloat(getComputedStyle(e.parentNode).paddingLeft) * 2 + 1) break; }
+}
+let fontsIn = 0; document.fonts?.ready.then(() => { fontsIn = 1; if (W) drawToday(); });
+/* tapping it shows the block at that hour, close up on the three of you */
+$('walk').onclick = () => { const x = walkTo; if (!x || !W) return; if (x.d !== D0()) { showDay(x.d - W.D0); } else stopDay(true); if (x.h != null) { vh = scrub = Math.min(R(x.h * 4) / 4, 23.75); if (x.d === W.D0 && x.h <= W.h) scrub = null; } drawToday(); if (world && !$('app').classList.contains('flat')) walkWith(true); };
 const air = (v) => v == null ? '–' : v <= 50 ? 'Good' : v <= 100 ? 'Fair' : v <= 150 ? 'Poor' : v <= 200 ? 'Unhealthy' : 'Hazardous';
 function hourStory() {
   const n = W.N, raining = !!kind(nowCode()) || (!fresh() && wet(n));
@@ -553,30 +588,30 @@ function hourStory() {
 /* ---------- drawing ---------- */
 function render() { drawToday(); if (!W) return; armNewYear(); drawHourly(); drawWeek(); drawMonth(); }
 /* which day the block is showing: 0 is today */
-let vd = 0, vh = 13, pv = null;
+let vd = 0, vh = 13, pv = null, wk = null;
 const D0 = () => W.D0 + vd, H0 = () => W.H0 + vd * 24, dayMs = () => pv ? pv.ms : parse(W.daily.time[D0()]);
 const lerpH = (n, h) => { const i = H0() + Math.floor(h), a = H(n, i) ?? 0, b = H(n, i + 1) ?? a; return lerp(a, b, h % 1); };
 const GLOOM = (c) => c <= 1 ? 0 : c === 2 ? .12 : c === 3 ? .6 : c < 50 ? .85 : kind(c) === 'snow' ? .45 : 1;
 const CLOUD = (c) => c === 0 ? 0 : c === 1 ? .3 : c === 2 ? .75 : .95;
 
-let dotAt = () => {};
+let dotAt = () => {}; const feel = (a = '', b = '') => { const t = a + (a && '\n') + b; if ($('feel').innerText !== t) $('feel').innerHTML = a && `${a}<br>${b}`; };
 function drawToday() {
   const p = places[at];
   $('place').textContent = vd && W ? wd(dayMs()) : p ? p.name : 'Weather';
-  if (W && pv && scrub != null) return drawPv();
-  if (!W) { $('dock').hidden = true; $('two').hidden = true; $('radar').hidden = true; $('line').textContent = p ? err || 'Getting your forecast…' : 'Add a place to see its weather.'; $('temp').textContent = ''; scene(12, 1); return; }
+  if (W && pv && scrub != null) return drawPv(); if (W && wk) return drawWk();
+  if (!W) { $('dock').hidden = true; $('two').hidden = true; $('radar').hidden = true; drawWalk(); feel(); $('line').textContent = p ? err || 'Getting your forecast…' : 'Add a place to see its weather.'; $('temp').textContent = ''; scene(12, 1); return; }
   const live = scrub == null, h = live ? W.h : scrub, i = H0() + Math.floor(Math.min(h, 23.99));
   const g = new Date(W.got + W.utc_offset_seconds * 1000), stamp = clock(g.getUTCHours() + g.getUTCMinutes() / 60, 1);
-  $('stamp').textContent = vd ? `${MO[new Date(dayMs()).getUTCMonth()]} ${new Date(dayMs()).getUTCDate()} forecast` : SAMPLE ? 'Preview, saved ' + stamp : err ? err : (p.area ? p.area + ', ' : '') + 'updated ' + stamp;
+  $('stamp').textContent = vd ? `${MO[new Date(dayMs()).getUTCMonth()]} ${new Date(dayMs()).getUTCDate()} forecast` : SAMPLE ? 'Preview, saved ' + stamp : err ? err : (p.area ? p.area.replace(/, [A-Z]{2}$/, '') + ', ' : '') + 'updated ' + stamp;
   const story = rainStory(), day = lightAt(i), fz = festive(h, W.sun[D0()][1]); if (fz) { $('place').textContent = fz.label; if (vd) $('stamp').textContent = `${wd(dayMs())}, ${MO[new Date(dayMs()).getUTCMonth()]} ${new Date(dayMs()).getUTCDate()}`; } if (alerts.length) $('alert').hidden = false;
   if (live) {
     $('temp').textContent = (fresh() ? curT() : R(lerpH('temperature_2m', h))) + '°';
-    $('line').textContent = `Feels like ${R(fresh() ? W.current.apparent_temperature : lerpH('apparent_temperature', h))}°. ${story.text}`;
+    $('line').textContent = story.text; feel('Feels like', R(fresh() ? W.current.apparent_temperature : lerpH('apparent_temperature', h)) + '°');
   } else {
     $('temp').textContent = R(lerpH('temperature_2m', h)) + '°';
-    $('line').textContent = vd ? dayInfo(D0()).say : `${word(code(i), day)}. Feels like ${R(lerpH('apparent_temperature', h))}°.`;
+    $('line').textContent = vd ? dayInfo(D0()).say : word(code(i), day) + '.'; feel('Feels like', R(lerpH('apparent_temperature', h)) + '°');
   }
-  $('time').textContent = live ? 'Now' : (playing ? clock(Math.floor(h * 2) / 2, 1) : clock(h)); $('back').textContent = vd ? 'Today' : 'Now'; $('back').setAttribute('aria-label', vd ? 'Back to today' : 'Back to now'); $('back').hidden = live || !!playing;
+  $('time').textContent = live ? 'Now' : (playing ? clock(Math.floor(h * 2) / 2, 1) : clock(h)); $('back').textContent = vd ? 'Today' : 'Now'; $('back').setAttribute('aria-label', vd ? 'Back to today' : 'Back to now'); $('back').hidden = live || !!playing; $('pweek').hidden = !live || !!playing;
   const pr = R(lerpH('precipitation_probability', h) / 5) * 5, k = kind(H('weather_code', i) ?? 0) || (lerpH('temperature_2m', h) <= 32 ? 'snow' : 'rain');
   $('chance').textContent = live ? word(nowCode(), day) : pr >= 5 ? `${KW[k]} ${pr}%` : 'Dry';
   $('dock').hidden = false; $('two').hidden = false;
@@ -593,13 +628,13 @@ function drawToday() {
   else if (nx != null) { const d = Math.floor(nx / 24) - W.D0; nt = d === 0 || (d === 1 && nx % 24 < 5) ? (nx % 24 ? clock(nx % 24) : 'Midnight') : d === 1 ? 'Tomorrow' : d < 7 ? wd(parse(W.daily.time[W.D0 + d])) : MO[new Date(parse(W.daily.time[W.D0 + d])).getUTCMonth()].slice(0, 3) + ' ' + new Date(parse(W.daily.time[W.D0 + d])).getUTCDate(); }
   const sunNext = W.h < sr ? ['Sunrise', sr] : W.h < ss ? ['Sunset', ss] : ['Sunrise', (W.sun[W.D0 + 1] || W.sun[W.D0])[0]];
   const kw = story.k ? KW[story.k] : 'Rain';
-  const bo = bestOut();
+  const ws = walkSay(D0()), bo = ws && ws.fact; drawWalk(D0());
   if (!playing) {
     const D = W.daily, d = D0(), gust = R(D.wind_gusts_10m_max[d] ?? 0), uv = R(Math.max(...Array.from({ length: 24 }, (_, j) => H('uv_index', H0() + j) ?? 0))), sunT = (x) => clock(x, 1);
     const wind = R(live ? W.current.wind_speed_10m : lerpH('wind_speed_10m', h)), tip = (v) => v < 3 ? 'low' : v < 6 ? 'moderate' : v < 8 ? 'high' : 'very high';
     $('story').textContent = vd ? `${wd(dayMs())}: ${dayInfo(d).say}` : story.text; $('strip').innerHTML = vd ? '' : soonStrip(); const lf = lightFact(dayMs(), W.sun[d][1], live ? h : 0), mf = [...lf, ...moonFacts(d).slice(0, lf.length ? 1 : 2)];
     const x = vd && dayInfo(d), deg = (v) => R(v) + '°';
-    const F = vd ? [[`${KW[x.k]} chance`, x.p + '%'], ['High and low', `${x.hi}° / ${x.lo}°`], [`Feels like, ${clock(h)}`, deg(lerpH('apparent_temperature', h))], [`Humidity, ${clock(h)}`, R(lerpH('relative_humidity_2m', h)) + '%'], [`Wind, ${clock(h)}`, `${wind} mph`], ['Strongest gust', `${gust} mph`], ['Peak sun (UV)', `${uv}, ${tip(uv)}`], ['Sunset', sunT(W.sun[d][1])]] : [[story.on ? `${kw} ends` : `Next ${(story.k ? kw : 'rain').toLowerCase()}`, nt], bo || ['Best outside', '–'], ['High and low', `${R(D.temperature_2m_max[d])}° / ${R(D.temperature_2m_min[d])}°`], ['Feels like', R(live && fresh() ? W.current.apparent_temperature : lerpH('apparent_temperature', h)) + '°'], ['Wind', `${wind} mph`], ['Strongest gust', `${gust} mph`], ['Humidity', R(live ? W.current.relative_humidity_2m : lerpH('relative_humidity_2m', h)) + '%'], ['Air quality', air(aqi)], ['Peak sun (UV)', `${uv}, ${tip(uv)}`], [sunNext[0], sunT(sunNext[1])]];
+    const F = vd ? [[`${KW[x.k]} chance`, x.p + '%'], ['High and low', `${x.hi}° / ${x.lo}°`], [`Feels like, ${clock(h)}`, deg(lerpH('apparent_temperature', h))], [`Humidity, ${clock(h)}`, R(lerpH('relative_humidity_2m', h)) + '%'], [`Wind, ${clock(h)}`, `${wind} mph`], ['Strongest gust', `${gust} mph`], ['Peak sun (UV)', `${uv}, ${tip(uv)}`], ['Sunset', sunT(W.sun[d][1])], ...(bo ? [bo] : [])] : [[story.on ? `${kw} ends` : `Next ${(story.k ? kw : 'rain').toLowerCase()}`, nt], bo || ['Best walk', '–'], ['High and low', `${R(D.temperature_2m_max[d])}° / ${R(D.temperature_2m_min[d])}°`], ['Feels like', R(live && fresh() ? W.current.apparent_temperature : lerpH('apparent_temperature', h)) + '°'], ['Wind', `${wind} mph`], ['Strongest gust', `${gust} mph`], ['Humidity', R(live ? W.current.relative_humidity_2m : lerpH('relative_humidity_2m', h)) + '%'], ['Air quality', air(aqi)], ['Peak sun (UV)', `${uv}, ${tip(uv)}`], [sunNext[0], sunT(sunNext[1])]];
     $('facts').innerHTML = [...F, ...mf].map(([a, b]) => `<div><span>${a}</span><b>${esc(b)}</b></div>`).join('');
   }
   $('radar').hidden = !hasRadar();
@@ -695,7 +730,7 @@ const AGES = { 1: 'First steps, holding both your hands.', 2: 'One, two, three, 
 function walkWith(fresh) { zoomUi(true); world?.follow(9.5, fresh); zlabel(); }
 function seeAge(n) { if (pv?.age) { pv.age = n; drawToday(); world?.joy(); zlabel(); } else preview(4, 15, 11, { age: n }); }
 function drawPv() {
-  const h = scrub, d = new Date(pv.ms), [sr, ss] = pv.sun, f = festive(h, ss), date = `${MO[d.getUTCMonth()]} ${d.getUTCDate()}`, F = (t) => R(t) + '°', x = X && moonFacts(null);
+  drawWalk(); feel(); $('pweek').hidden = true; const h = scrub, d = new Date(pv.ms), [sr, ss] = pv.sun, f = festive(h, ss), date = `${MO[d.getUTCMonth()]} ${d.getUTCDate()}`, F = (t) => R(t) + '°', x = X && moonFacts(null);
   $('place').textContent = pv.storm ? 'Severe weather' : pv.age ? ageName(pv.age) : f?.label || date; $('stamp').textContent = pv.storm ? 'Preview, not a real warning' : pv.age ? 'A look ahead' : `Preview of ${date}`; $('temp').textContent = pv.known ? F(pvT(h)) : ''; $('line').textContent = pv.storm ? 'This is how the sky looks during a storm or tornado warning.' : pv.age ? AGES[pv.age] : pv.known ? 'Usual weather for the date.' : 'A look ahead.';
   $('time').textContent = playing ? clock(Math.floor(h * 2) / 2, 1) : clock(h, h % 1 ? 1 : 0); $('back').hidden = !!playing; $('back').textContent = 'Today'; $('back').setAttribute('aria-label', 'Back to today'); $('chance').textContent = pv.storm ? 'Storms' : 'Preview'; $('dock').hidden = false; $('two').hidden = false; $('radar').hidden = true; $('alert').hidden = true;
   const y = (t) => 11 + (pv.hi - t) / Math.max(pv.hi - pv.lo, 10) * 33; $('curve').setAttribute('d', !pv.known ? 'M0 28H342' : Array.from({ length: 25 }, (_, j) => `${j ? 'L' : 'M'}${(j / 24 * 342).toFixed(1)} ${y(pvT(j)).toFixed(1)}`).join('')); $('bars').setAttribute('d', '');
@@ -722,6 +757,8 @@ function moonFacts(d) {
   const p = places[at]; if (!X || !p) return []; const t0 = d == null ? msAt(0) : parse(W.daily.time[d]) - W.utc_offset_seconds * 1000, m = X.moon(t0 + 21 * 36e5, p.lat, p.lon), r = X.moonRise(t0, p.lat, p.lon), n = X.moonName(m);
   return [[/Full|New/.test(n) ? 'Moon' : `Moon, ${n.toLowerCase()}`, /Full|New/.test(n) ? n.replace(' moon', '') : `${R(m.lit * 100)}% lit`], r.rise != null ? ['Moonrise', clock(r.rise, 1)] : ['Moonset', r.set != null ? clock(r.set, 1) : '–']];
 }
+/* the peach needs headroom on New Year’s Eve, so a week that holds it keeps that room throughout and the block never jumps */
+const wkDrop = () => wk.drop ??= Array.from({ length: wk.n }, (_, k) => new Date(parse(W.daily.time[W.D0 + wk.s0 + k]))).some((g) => g.getUTCMonth() === 11 && g.getUTCDate() === 31);
 function scene(h, live) {
   let sr = 6.5, ss = 18.5, c0 = 1, c1 = 1, rain = 0, snow = 0, settled = 0;
   if (pv) { [sr, ss] = pv.sun; c0 = c1 = pv.code; rain = pv.storm ? .9 : 0; }
@@ -741,7 +778,7 @@ function scene(h, live) {
   if (!$('app').classList.contains('flat')) {
     const night = ph < 7 ? clamp((7.3 - ph) / 1.5) : clamp((ph - 16.3) / 1.5), ws = Math.max(bad > 1 ? 30 : 0, pv ? pv.wind : W ? (live ? W.current.wind_speed_10m : lerpH('wind_speed_10m', h)) : 6), fz = festive(h, ss), T = !W ? 99 : pv ? pvT(h) : live ? W.current.temperature_2m ?? 0 : lerpH('temperature_2m', h); hue = bad;
     $('app').dataset.sky = JSON.stringify([rgb(c.top), rgb(c.mid), rgb(c.low), rgb(c.ridgeA), rgb(c.ridgeB)]); paintSky(ph, Math.max(gloom, clamp(snow) * .9), night, cl);
-    world?.set({ sun: clamp((h - sr) / (ss - sr)), night, cloud: cl, gloom, rain, snow: clamp(snow), settled, fog: c0 === 45 || c0 === 48 ? 1 : 0, storm: bolt, wet: clamp(rain * 2.5), wind: clamp((ws ?? 6) / 24, .12, 1), season: sn.name, lights: sn.lights, candles: candles(h, ss), warm: T > 58 }); { const c = fz?.drop != null ? 40 : 0; if (c !== peachRoom) { peachRoom = c; fit(); } } world?.fest(fz ? { theme: fz.theme, text: fz.text, drop: fz.drop, fire: bad ? 0 : fz.fire } : { theme: '', text: '', drop: null, fire: 0 }); world?.storm(bad > 1 ? 1 : 0, bad === 3); { const o = tradition(h, ss); world?.rite(o.candles && !pv?.storm, o.yard, o.candles && !pv?.storm && new Date(dayMs()).getUTCDay() === 5); world?.wear(o.feast?.id === 'purim' ? 3 : fz?.kid ? 1 : 0); world?.grow(pv?.age ?? (W ? ageOn(dayMs()) : null)); } moonAt(h, night, cl, gloom);
+    world?.set({ sun: clamp((h - sr) / (ss - sr)), night, cloud: cl, gloom, rain, snow: clamp(snow), settled, fog: c0 === 45 || c0 === 48 ? 1 : 0, storm: bolt, wet: clamp(rain * 2.5), wind: clamp((ws ?? 6) / 24, .12, 1), season: sn.name, lights: sn.lights, candles: candles(h, ss), warm: T > 58 }); { const c = fz?.drop != null || (wk && wkDrop()) ? 40 : 0; if (c !== peachRoom) { peachRoom = c; fit(); } } world?.fest(fz ? { theme: fz.theme, text: fz.text, drop: fz.drop, fire: bad ? 0 : fz.fire } : { theme: '', text: '', drop: null, fire: 0 }); world?.storm(bad > 1 ? 1 : 0, bad === 3); { const o = tradition(h, ss); world?.rite(o.candles && !pv?.storm, o.yard, o.candles && !pv?.storm && new Date(dayMs()).getUTCDay() === 5); world?.wear(o.feast?.id === 'purim' ? 3 : fz?.kid ? 1 : 0); world?.grow(pv?.age ?? (W ? ageOn(dayMs()) : null)); } moonAt(h, night, cl, gloom);
     air2 = { rain, snow: clamp(snow), wind: clamp((ws ?? 6) / 30), storm: bolt, night, season: sn.name, warm: T > 58 }; snd?.set(air2);
     $('world').setAttribute('aria-label', `A small block of Atlanta: ${W ? word(c0, night < .5).toLowerCase() : 'loading'}, ${night > .5 ? 'night' : 'day'}`); return;
   }
@@ -820,7 +857,7 @@ function dayInfo(d) {
 function drawWeek() {
   $('days').innerHTML = W.daily.time.slice(W.D0, W.D0 + 7).map((t, n) => {
     const d = W.D0 + n, x = dayInfo(d), T = [8, 13, 18, 22].map((h) => H('temperature_2m', d * 24 + h));
-    return `<div class="band${n === openDay ? ' open' : ''}" style="${paint(x.hi)}"><button data-d="${n}" aria-expanded="${n === openDay}"><b>${n ? wd(parse(t)) : 'Today'}</b><span>${x.isWet ? `${x.word} ${x.p}%` : x.word}</span><strong>${x.hi}°</strong></button><div${n === openDay ? '' : ' inert'}>${RIDGE}<div class="big"><b>${x.hi}°</b><span>High<br>Low ${x.lo}°<br>${x.p >= 10 ? `${KW[x.k]} ${x.p}%` : 'Dry'}</span></div><p class="say">${x.say}</p><div class="parts">${['Morning', 'Midday', 'Evening', 'Night'].map((l, i) => `<span>${l}<b>${R(T[i])}°</b></span>`).join('')}</div><button class="see" data-see="${n}">See it on the block</button></div></div>`;
+    return `<div class="band${n === openDay ? ' open' : ''}" style="${paint(x.hi)}"><button data-d="${n}" aria-expanded="${n === openDay}"><b>${n ? wd(parse(t)) : 'Today'}</b><span>${x.isWet ? `${x.word} ${x.p}%` : x.word}</span><strong>${x.hi}°</strong></button><div${n === openDay ? '' : ' inert'}>${RIDGE}<div class="big"><b>${x.hi}°</b><span>High<br>Low ${x.lo}°<br>${x.p >= 10 ? `${KW[x.k]} ${x.p}%` : 'Dry'}</span></div><p class="say">${x.say}</p><div class="parts">${['Morning', 'Midday', 'Evening', 'Night'].map((l, i) => `<span>${l}<b>${R(T[i])}°</b></span>`).join('')}</div>${n ? `<button class="see" data-see="${n}">See it on the block</button>` : `<div class="two2"><button class="see" data-see="0">See the block</button><button class="see" data-week="1">${PLAY}Play the week</button></div>`}</div></div>`;
   }).join('');
 }
 
@@ -867,13 +904,14 @@ const alive = () => { snd?.live(view === 'today' && !document.hidden); if (!worl
 /* how big the block is: 1.22 runs past the sides of the screen, 1 fits inside it. Add ?size=small or ?size=big to the address to compare. */
 const SIZE = { small: 1, big: 1.22 }[new URLSearchParams(location.search).get('size')] || 1.22;
 document.documentElement.classList.toggle('wide', SIZE > 1);
+const lastLine = () => $($('walk').hidden ? 'line' : 'walk');
 function fit() {
-  const a = $('one').getBoundingClientRect(); if (!a.height) return; { const l = $('line').getBoundingClientRect(), t = $('temp').getBoundingClientRect(), g = l.bottom - a.top, v = $('dock').hidden ? a.height * .72 : $('dock').getBoundingClientRect().top - a.top; sky3 = { w: a.width, e: t.top - a.top + 28, d: Math.max(t.top - a.top + 34, l.top - a.top - 34), c: g + (v - g) * .1, b: g + (v - g) * .48 }; } $('app').style.setProperty('--navh', $('nav').offsetHeight + 'px');
-  const top = ($('alert').hidden ? $('line').getBoundingClientRect().top + 62 : $('alert').getBoundingClientRect().bottom) - a.top, bot = $('dock').hidden ? 250 : a.bottom - $('dock').getBoundingClientRect().top;
-  if (SIZE > 1) { const lh = $('line').getBoundingClientRect(); world?.resize(a.width, a.height, ($('alert').hidden ? (lh.height ? lh.bottom : lh.top + 27) : $('alert').getBoundingClientRect().bottom) - a.top + 8 + peachRoom, bot - 44, SIZE); }
+  const a = $('one').getBoundingClientRect(); if (!a.height) return; { const l = lastLine().getBoundingClientRect(), t = $('temp').getBoundingClientRect(), g = l.bottom - a.top, v = $('dock').hidden ? a.height * .72 : $('dock').getBoundingClientRect().top - a.top; sky3 = { w: a.width, e: t.top - a.top + 28, d: Math.max(t.top - a.top + 34, l.top - a.top - 34), c: g + (v - g) * .1, b: g + (v - g) * .48 }; } $('app').style.setProperty('--navh', $('nav').offsetHeight + 'px');
+  const top = ($('alert').hidden ? lastLine().getBoundingClientRect().top + 62 : $('alert').getBoundingClientRect().bottom) - a.top, bot = $('dock').hidden ? 250 : a.bottom - $('dock').getBoundingClientRect().top;
+  if (SIZE > 1) { const lh = lastLine().getBoundingClientRect(), up = $('walk').hidden ? 0 : 9; world?.resize(a.width, a.height, ($('alert').hidden ? (lh.height ? lh.bottom - up : lh.top + 27) : $('alert').getBoundingClientRect().bottom) - a.top + 8 + peachRoom, bot - 44, SIZE); }
   else world?.resize(a.width, a.height, top + 6, bot);
 }
-{ const o = new ResizeObserver(fit); o.observe($('one')); if (SIZE > 1) o.observe($('line')); } document.fonts?.ready.then(fit);
+{ const o = new ResizeObserver(fit); o.observe($('one')); if (SIZE > 1) { o.observe($('line')); o.observe($('walk')); } } document.fonts?.ready.then(fit);
 new IntersectionObserver((e) => { seen = e[0].isIntersecting; alive(); }, { root: $('snap'), threshold: .02 }).observe($('world'));
 let opening = false, waiting = false, counting = false, how = store.get('open') || 'day', leftAt = 0; const dayKey = () => new Date().toDateString();
 const due = () => !quietMo.matches && danger() < 2 && !counting && how !== 'never' && (places.length > 0 || /^#\d{5}$/.test(location.hash)) && (how === 'always' || store.get('opened') !== dayKey());
@@ -885,7 +923,7 @@ document.addEventListener('keydown', (e) => { if (opening && ['Escape', 'Enter',
 if (due()) { waiting = true; $('app').classList.add('opening', 'hush'); setTimeout(() => { if (waiting) { reveal(); world?.intro(); alive(); } }, 9e3); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { leftAt = Date.now(); return; } if (world && !opening && view === 'today' && !vd && !pv && all('.sheet').every((x) => x.hidden) && due() && (how === 'day' || Date.now() - leftAt > 6e4)) openShow(); });
 const flat = () => { world = null; reveal(); $('app').classList.add('flat'); $('two').style.background = 'var(--ground)'; for (const v of ['--tf', '--bf', '--bi', '--tp', '--bp', '--rule']) $('app').style.removeProperty(v); if (W) drawToday(); else scene(12, 1); };
-import('./world.js?v=21').then((m) => { world = m.createWorld($('world')); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (!waiting) { world.intro(); alive(); return; } const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
+import('./world.js?v=22').then((m) => { world = m.createWorld($('world')); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (!waiting) { world.intro(); alive(); return; } const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
 /* touch: one finger turns the block; pinch or double tap zooms in, then one finger moves around and a twist turns it */
 let zoomed = false;
 function zoomUi(on) {
@@ -895,7 +933,7 @@ function zoomUi(on) {
 }
 const zoomOut = () => { zoomUi(false); zlabel(); world?.zoomTo(1); world?.face(); };
 $('zout').onclick = zoomOut; $('zplay').onclick = () => $('play').click();
-function zlabel() { const a = pv?.age, k = Object.keys(AGES).map(Number), n = a && k[(k.indexOf(a) + 1) % k.length]; $('ztime').textContent = a ? ageName(a) : pv?.spot ? $('place').textContent : $('time').textContent; $('ztemp').textContent = a || pv?.spot ? '' : $('temp').textContent; $('ztemp').hidden = !!(a || pv?.spot); $('zplay').hidden = !!a; $('znext').hidden = !a; if (a) $('znext').textContent = `See age ${n}`; }
+function zlabel() { const a = pv?.age, k = Object.keys(AGES).map(Number), n = a && k[(k.indexOf(a) + 1) % k.length]; $('ztime').textContent = a ? ageName(a) : pv?.spot || wk ? $('place').textContent : $('time').textContent; $('ztemp').textContent = a || pv?.spot ? '' : $('temp').textContent; $('ztemp').hidden = !!(a || pv?.spot); $('zplay').hidden = !!a; $('znext').hidden = !a; if (a) $('znext').textContent = `See age ${n}`; }
 $('znext').onclick = () => { const k = Object.keys(AGES).map(Number); seeAge(k[(k.indexOf(pv.age) + 1) % k.length]); };
 new MutationObserver(zlabel).observe($('one').querySelector('.dock'), { childList: true, characterData: true, subtree: true });
 {
@@ -938,8 +976,8 @@ const slide = (el) => $('snap').scrollTo({ top: el.offsetTop, behavior: quietMo.
 $('more').onclick = () => slide($('two')); $('up').onclick = () => slide($('one'));
 
 /* ---------- play the whole day, 5 AM to midnight, then come back to now ---------- */
-const playLabel = () => { $('play').innerHTML = $('zplay').innerHTML = (playing ? PAUSE + 'Stop' : PLAY + 'Play day'); };
-function stopDay(stay) { if (!playing) return; cancelAnimationFrame(playing); playing = 0; playLabel(); world?.aim(null); if (!stay) scrub = vd || pv ? vh : null; if (W) drawToday(); }
+const playLabel = () => { $('play').innerHTML = playing ? PAUSE + 'Stop' : PLAY + 'Day'; $('play').setAttribute('aria-label', playing ? 'Stop' : 'Play the whole day'); $('zplay').innerHTML = playing ? PAUSE + 'Stop' : PLAY + 'Play day'; $('pweek').innerHTML = PLAY + 'Week'; };
+function stopDay(stay) { if (!playing) return; cancelAnimationFrame(playing); playing = 0; playLabel(); world?.aim(null); if (wk) { wk = null; vd = 0; scrub = null; $('dock').classList.remove('week'); $('app').classList.remove('wkon'); $('bars').setAttribute('stroke-width', 7); $('line').style.minHeight = ''; fit(); } else if (!stay) scrub = vd || pv ? vh : null; if (W) drawToday(); }
 $('play').onclick = () => {
   if (playing) return stopDay(); if (!W) return;
   const LEN = 16e3; let t0 = 0, n = 0;
@@ -950,10 +988,43 @@ $('play').onclick = () => {
   };
   playing = requestAnimationFrame(run); playLabel();
 };
+/* ---------- play the next seven days: nights go by quickly, and rain, dusk and special nights get a little longer ---------- */
+function drawWk() {
+  const d = D0(), ms = dayMs(), n = new Date(ms), fz = festive(scrub, W.sun[d][1]), t = fz?.label || `${MO[n.getUTCMonth()]} ${n.getUTCDate()}`; if ($('stamp').textContent !== t) $('stamp').textContent = t; if (wk.on === vd) return;
+  const first = wk.on == null, x = dayInfo(d); wk.on = vd; $('place').textContent = vd ? wd(ms) : 'Today'; $('temp').textContent = x.hi + '°'; feel('High', `Low ${x.lo}°`); $('line').textContent = x.isWet ? `${KW[x.k]}, ${x.p}%.` : x.word + '.'; drawWalk(d);
+  $('time').textContent = $('chance').textContent = ''; $('back').hidden = $('pweek').hidden = true;
+  [...$('wk').children].forEach((b, i) => { if (i + wk.s0 === vd) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  if (!first && !quietMo.matches) for (const e of ['place', 'temp', 'feel', 'line', 'walk']) $(e).animate([{ opacity: .1, transform: 'translateX(7px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.3,1)' }); zlabel();
+}
+function weekPace(t) {
+  const n = Math.floor(t / 24), d = W.D0 + n, h = t % 24, [sr, ss] = W.sun[d] || [7, 18], i = d * 24 + Math.floor(h), g = new Date(parse(W.daily.time[d])), m = g.getUTCMonth(), q = g.getUTCDate();
+  if (m === 11 && q === 31 && h >= 23) return 6; if (m === 0 && q === 1 && h < 1) return 7; if (m === 6 && q === 4 && h > ss + .7 && h < 23) return 2.6; if (h > ss + .6 && h < ss + 2.6 && days.some((x) => x.m === m && x.d === q)) return 2.4;
+  if (h < sr - 1 || h > ss + 2.6) return .22; const k = wet(i) ? wetKind(i) : ''; return (k === 'storm' ? 1.6 : k ? 1.3 : 1) * (h > ss - .8 && h < ss + 1 ? 1.35 : 1);
+}
+function playWeek() {
+  if (!W) return; stopDay(true); endCount(); pv = null; vd = 0; scrub = null; const s0 = W.h >= 20 ? 1 : 0, n = Math.min(7, Math.floor((W.n - W.H0) / 24) - s0); if (n < 2) return; go('today'); $('snap').scrollTop = 0; drawToday();
+  const from = s0 ? 29 : W.h, end = (s0 + n) * 24 - .02, day = (k) => parse(W.daily.time[W.D0 + k]);
+  wk = { s0, n, on: null }; $('line').style.minHeight = $('line').offsetHeight + 'px'; $('dock').classList.add('week'); $('app').classList.add('wkon');
+  $('wk').innerHTML = Array.from({ length: n }, (_, k) => `<button data-n="${k + s0}" aria-label="Stop on ${k + s0 ? wd(day(k + s0)) : 'today'}">${wd(day(k + s0)).slice(0, 3)}</button>`).join('');
+  /* the curve under the block becomes the whole week, with the sun riding along it */
+  const N = n * 24, T = Array.from({ length: N + 1 }, (_, j) => H('temperature_2m', W.H0 + s0 * 24 + j) ?? 0), hi = Math.max(...T), lo = Math.min(...T), y = (t) => 9 + (hi - t) / Math.max(hi - lo, 10) * 27, X1 = (j) => (j / N * 342).toFixed(1);
+  $('curve').setAttribute('d', T.map((t, j) => `${j ? 'L' : 'M'}${X1(j)} ${y(t).toFixed(1)}`).join('')); $('bars').setAttribute('stroke-width', 3.2); { let b = ''; for (let j = 1; j < N; j += 2) { const c = Math.max(prob(W.H0 + s0 * 24 + j - 1), prob(W.H0 + s0 * 24 + j)); if (c >= 20) b += `M${X1(j)} 48V${(48 - c * .2).toFixed(1)}`; } $('bars').setAttribute('d', b); }
+  dotAt = () => { const u = clamp(vd * 24 + scrub - s0 * 24, 0, N - .01), j = Math.floor(u); $('dot').setAttribute('cx', u / N * 100 + '%'); $('dot').setAttribute('cy', y(lerp(T[j], T[j + 1], u - j))); };
+  const put = (t) => { vd = Math.floor(t / 24); scrub = t - vd * 24; };
+  if (quietMo.matches) { let k = -1, t0 = 0; const hop = (t) => { t0 ||= t; const q = Math.floor((t - t0) / 2600); if (q >= n) return stopDay(); playing = requestAnimationFrame(hop); if (q !== k) { k = q; put((s0 + q) * 24 + (q || s0 ? 13 : Math.max(W.h, 13))); drawWk(); dotAt(); scene(scrub, false); } }; playing = requestAnimationFrame(hop); playLabel(); return; }
+  const Q = .25, cum = [0]; for (let t = from; t < end; t += Q) cum.push(cum.at(-1) + weekPace(t) * Q); const all1 = cum.at(-1), [a, b] = W.sun[W.D0], per = 2700 / (b - a + 3.6 + (20.4 - b + a) * .22), LEN = clamp(all1 * per, 9e3, 24e3); let t0 = 0, j = 0, f0 = 0;
+  const run = (t) => {
+    t0 ||= t; const f = (t - t0) / LEN; if (f >= 1 + 900 / LEN) { stopDay(); world?.whirl(); return; } playing = requestAnimationFrame(run);
+    const u = Math.min(f, 1) * all1; while (j < cum.length - 2 && cum[j + 1] <= u) j++; put(Math.min(end, from + (j + clamp((u - cum[j]) / (cum[j + 1] - cum[j]))) * Q)); if (!zoomed) world?.aim(Math.sin(Math.min(1, f) * Math.PI * 2) * .34);
+    if (f0++ % 4 === 0 || wk.on !== vd) drawWk(); dotAt(); scene(scrub, false);
+  };
+  playing = requestAnimationFrame(run); playLabel(); put(from); drawWk(); dotAt();
+}
+$('pweek').onclick = playWeek; $('wk').onclick = (e) => { const b = e.target.closest('button'); if (b) showDay(+b.dataset.n); };
 $('stamp').onclick = () => { if (err) { $('stamp').textContent = 'Trying again…'; load(true); } };
 $('line').onclick = () => { if (err && !W) { $('line').textContent = 'Trying again…'; load(true); } };
 $('hours').onclick = (e) => { const b = e.target.closest('.hr'); if (!b) return; openHour = openHour === +b.dataset.i ? -1 : +b.dataset.i; const y = $('hours').scrollTop; drawHourly(); $('hours').scrollTop = y; all('.hr').find((x) => x.dataset.i === b.dataset.i)?.focus({ preventScroll: true }); };
-$('days').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.see) return showDay(+b.dataset.see); openDay = +b.dataset.d; all('.band').forEach((x, i) => { x.classList.toggle('open', i === openDay); x.firstChild.setAttribute('aria-expanded', i === openDay); x.lastChild.toggleAttribute('inert', i !== openDay); }); };
+$('days').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.week) return playWeek(); if (b.dataset.see) return showDay(+b.dataset.see); openDay = +b.dataset.d; all('.band').forEach((x, i) => { x.classList.toggle('open', i === openDay); x.firstChild.setAttribute('aria-expanded', i === openDay); x.lastChild.toggleAttribute('inert', i !== openDay); }); };
 $('grid').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; selDay = +b.dataset.n; drawMonth(); all('#grid button')[selDay].focus({ preventScroll: true }); };
 
 const sheet = (id, on) => { $(id).hidden = !on; if (on) stopDay(); alive(); };
@@ -979,7 +1050,7 @@ function newYearShow() {
   const go2 = () => countTo(Date.now() + 10400, (n) => { world?.fest({ theme: 'gold', text: '', drop: 1 - n / 10, fire: .12 }); }, () => { preview(0, 1, .02); cheer(y); }); if (quietMo.matches) go2(); else clear0 = setTimeout(go2, 1500);
 }
 const say = (t) => { $('msg').textContent = t; };
-import('./extras.js?v=21').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
+import('./extras.js?v=22').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
 /* phones only let sound start from a touch, so when it's on, the first touch wakes it */
 let armed = false; function armSound() { if (armed || !X) return; armed = true; const f = () => { if (!store.get('sound')) return; if (!snd) { try { snd = X.sound(); } catch { return; } snd.set(air2); snd.live(view === 'today' && !document.hidden); snd.on(true); } snd.wake(); }; for (const t of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(t, f, { passive: true }); }
 const drawExtras = () => { $('xsound').setAttribute('aria-checked', !!store.get('sound')); all('#xopen button').forEach((b) => { b.setAttribute('aria-checked', b.dataset.o === how); }); $('xtra').hidden = $('xspec').hidden = $('xgrow').hidden = $('xtrad').hidden = !places.length || $('app').classList.contains('flat'); drawDays(); };
