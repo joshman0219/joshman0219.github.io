@@ -54,6 +54,9 @@ export function sound(AC) {
       else if (n === 'purim') for (let i = 0; i < 14; i++) hush(t + i * .055, .03, .5, 1500 + (i % 3) * 500, 3);
       else if (['sukkah', 'seder', 'honey'].includes(n)) [440, 554.4, 659.3, 880].forEach((f, i) => bell(f, t + i * .09, .05, 1.6));
       else if (n === 'menorah') [523.3, 659.3, 784, 1046.5].forEach((f, i) => bell(f, t + i * .11, .055, 1.8));
+      else if (n === 'hit') { hush(t, .022, .3, 2100, 1.4); tone(1060, 880, t, .045, .075, 'triangle'); }
+      else if (n === 'table') { hush(t, .016, .2, 3300, 2); tone(1480, 1330, t, .032, .05, 'triangle'); }
+      else if (n === 'grass') hush(t, .06, .16, 420, .8);
       else if (n === 'flag') for (let i = 0; i < 5; i++) hush(t + i * .21, .24, .34 - i * .04, 520 + (i % 2) * 260, .7);
       else if (n === 'us') { bell(784, t, .06, 1.2); bell(1174.7, t + .16, .06, 1.7); }
       else if (n === 'bell') for (const s of [0, .2]) { bell(2210, t + s, .045, .6); bell(2275, t + s, .03, .6); }

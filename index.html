@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#101b3f">
 <link rel="apple-touch-icon" sizes="180x180" href="airport-icon-180.png">
 <link rel="icon" href="airport-icon.png">
-<link rel="modulepreload" href="world.js?v=32"><link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="world.js?v=35"><link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#101b3f;--soft:#d5dcf2;--g:22px;--top:calc(env(safe-area-inset-top) + 10px)}
@@ -83,6 +83,7 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 #scrub::-moz-range-thumb{width:44px;height:60px;background:none;border:0}
 .axis{position:relative;height:18px;font-size:13px;opacity:.9}
 #walk{display:flex;align-items:center;gap:8px;max-width:100%;margin:1px 0 -6px;padding:6px 0;min-height:36px;font-size:17px;font-weight:500;line-height:1.2;text-align:left;white-space:nowrap}#walk[hidden]{display:none}@media(max-width:374px){#walk{font-size:15px}}#walk svg{flex:none;margin-left:-1px}
+#yard{position:absolute;right:0;top:calc(100% + 8px);height:40px;padding:0 16px 0 12px;border-radius:20px;background:var(--tp,rgba(255,255,255,.18));text-shadow:none;display:flex;align-items:center;gap:7px;font-size:16px;font-weight:500;white-space:nowrap}#yard[hidden]{display:none}@media(max-width:374px){#yard{height:36px;top:calc(100% + 6px);font-size:15px;padding:0 13px 0 10px}}.tools{position:relative}
 #wk{position:absolute;inset:-4px -6px -22px;display:none;grid-auto-flow:column;grid-auto-columns:1fr}#wk button{pointer-events:auto;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;font-size:14px;font-weight:500;border-radius:14px}#wk button::before{content:'';position:absolute;inset:0;border-radius:14px;background:currentColor;opacity:0;transition:opacity .25s}#wk [aria-current]{font-weight:700}#wk [aria-current]::before{opacity:.13}
 .wkon #one .now,.wkon #dock,.wkon #nav,.wkon #nav button{transition:opacity .28s,visibility 0s}.week #wk{display:grid}.week .axis,.week #scrub{visibility:hidden}.week #wk{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}.week #dot{r:9px;transition:r .18s}.drag #dot{r:12px}.drag #wk{cursor:grabbing}
 .see+.see{background:#ffc163;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:5px}.two2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -151,7 +152,7 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 <canvas id="world" tabindex="0" role="img" aria-label="A small block of Atlanta showing the weather"></canvas>
 <div class="now">
 <div class="head"><div><b id="place">Weather</b><button id="stamp" role="status"></button></div>
-<div class="tools"><button id="radar" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 12L18.500 5.500M20.500 9A9 9 0 1 1 15 3.500M16 12a4 4 0 1 1-4-4"/></svg>Radar</button><button class="pin" id="pin" aria-label="Places"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.500"/></svg></button></div></div>
+<div class="tools"><button id="radar" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 12L18.500 5.500M20.500 9A9 9 0 1 1 15 3.500M16 12a4 4 0 1 1-4-4"/></svg>Radar</button><button class="pin" id="pin" aria-label="Places"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.500"/></svg></button><button id="yard" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.800 16.200A7 7 0 1 0 6.900 12.300L10.900 16.300Q12.400 17.100 13.800 16.200Z"/><path d="M8.300 14.300L4 18.600"/><circle cx="19" cy="18.500" r="2" fill="currentColor" stroke="none"/></svg>Backyard</button></div></div>
 <div class="tr"><div id="temp"></div><span id="feel"></span></div><p id="line">Getting your forecast…</p>
 <button id="walk" hidden></button>
 <button id="alert" hidden></button>
@@ -836,7 +837,7 @@ function hourStory() {
 function render() { drawToday(); if (!W) return; armNewYear(); drawHourly(); drawWeek(); drawMonth(); }
 /* which day the block is showing: 0 is today */
 let vd = 0, vh = 13, pv = null, wk = null;
-const FUN = { snow: { name: 'Snow day', row: 'Snowman', sub: 'When there’s snow on the ground', line: 'When it snows, you all build a snowman.', d: [0, 15, 11], o: { settled: 1, hi: 34, lo: 21 }, at: [-.93, .34, 1.9, 7.6] }, puddle: { name: 'After the rain', row: 'Puddles', sub: 'Right after the rain stops', line: 'Once the rain stops, it’s time to jump in puddles.', d: [4, 12, 15], o: { puddle: 1, hi: 68, lo: 54, code: 2 }, at: [-.95, .34, 2.4, 8.2] }, hot: { name: 'Hot day', row: 'Sprinkler', sub: 'When it feels like 86° or hotter', line: 'When it feels like 86° or hotter, the sprinkler comes out.', d: [6, 12, 14.5], o: { hi: 95, lo: 75 }, at: [-.92, .36, 1.74, 7] } };
+const FUN = { snow: { name: 'Snow day', row: 'Snowman', sub: 'When there’s snow on the ground', line: 'When it snows, you all build a snowman.', d: [0, 15, 11], o: { settled: 1, hi: 34, lo: 21 }, at: [-.93, .34, 1.9, 7.6] }, puddle: { name: 'After the rain', row: 'Puddles', sub: 'Right after the rain stops', line: 'Once the rain stops, it’s time to jump in puddles.', d: [4, 12, 15], o: { puddle: 1, hi: 68, lo: 54, code: 2 }, at: [-.95, .34, 2.4, 8.2] }, pong: { name: 'Backyard', row: 'Ping pong', sub: 'When it’s dry, mild and not too windy', line: 'You two play ping pong while your daughter follows every shot.', d: [4, 20, 16], o: { lawn: true, hi: 74, lo: 57 }, at: [1.9, .56, -4.3, 5.9, 3.6 - Math.PI * 2] }, hot: { name: 'Hot day', row: 'Sprinkler', sub: 'When it feels like 86° or hotter', line: 'When it feels like 86° or hotter, the sprinkler comes out.', d: [6, 12, 14.5], o: { hi: 95, lo: 75 }, at: [-.92, .36, 1.74, 7] } };
 const D0 = () => W.D0 + vd, H0 = () => W.H0 + vd * 24, dayMs = () => pv ? pv.ms : parse(W.daily.time[D0()]);
 const lerpH = (n, h) => { const i = H0() + Math.floor(h), a = H(n, i) ?? 0, b = H(n, i + 1) ?? a; return lerp(a, b, h % 1); };
 const GLOOM = (c) => c <= 1 ? 0 : c === 2 ? .12 : c === 3 ? .6 : c < 50 ? .85 : kind(c) === 'snow' ? .45 : 1;
@@ -995,9 +996,11 @@ const pvT = (h) => lerp(pv.lo, pv.hi, .5 - .5 * Math.cos((h - 4) / 24 * 2 * Math
 /* show the block as it will look on another date: usual weather, real moon and sun */
 function preview(m, d, h, o = {}) {
   if (!W) return; const p = places[at], t = parse(W.daily.time[W.D0]), y = new Date(t).getUTCFullYear(); let ms = o.ms ?? Date.UTC(y, m, d); if (ms < t - DAY) ms = Date.UTC(y + 1, m, d); const off = offsetOn(ms), uu = usual && usual[doy(ms)], near = o.storm || Math.abs(ms - t) < 20 * DAY, known = near || (uu && isFinite(uu[0])), u = uu && isFinite(uu[0]) ? uu : [R(W.daily.temperature_2m_max[W.D0]), R(W.daily.temperature_2m_min[W.D0])];
-  stopDay(true); vd = 0; pv = { ms, off, known, hi: u[0], lo: u[1], sun: o.storm ? W.sun[W.D0] : sunOn(ms, p.lat, p.lon, off), code: o.storm ? 95 : 1, wind: o.storm ? 34 : 7, ...o, ms }; if (typeof h === 'function') h = h(pv.sun[1]); vh = scrub = h; $('snap').scrollTop = 0; go('today'); drawToday(); if (pv.age) walkWith(true); else if (pv.spot) { zoomUi(true); world?.follow(pv.spot[3], false, pv.spot); zlabel(); } else { zoomUi(false); world?.zoomTo(1); world?.whirl(); } $('back').focus({ preventScroll: true });
+  stopDay(true); vd = 0; pv = { ms, off, known, hi: u[0], lo: u[1], sun: o.storm ? W.sun[W.D0] : sunOn(ms, p.lat, p.lon, off), code: o.storm ? 95 : 1, wind: o.storm ? 34 : 7, ...o, ms }; if (typeof h === 'function') h = h(pv.sun[1]); vh = scrub = h; $('snap').scrollTop = 0; go('today'); drawToday(); if (pv.age) walkWith(true); else if (pv.spot) { zoomUi(true); world?.follow(pv.spot[3], false, pv.spot, pv.spot[4]); zlabel(); } else { zoomUi(false); world?.zoomTo(1); world?.whirl(); } $('back').focus({ preventScroll: true });
 }
 const AGES = { 1: 'First steps, holding both your hands.', 2: 'One, two, three, wheee!', 4: 'Running ahead, then waiting for you.', 7: 'Off on her own bike.', 10: 'On her scooter, a step ahead of you.' }, ageName = (n) => `${days.find(isKid)?.n || 'Age'} ${days.find(isKid)?.n ? 'at ' : ''}${n}`;
+/* round to the back of the house, where the towers make way for the yard */
+const toYard = () => { zoomUi(true); world?.toYard(); zlabel(); };
 function walkWith(fresh) { zoomUi(true); world?.follow(9.5, fresh); zlabel(); }
 function seeAge(n) { if (pv?.age) { pv.age = n; drawToday(); world?.joy(); zlabel(); } else preview(4, 15, 11, { age: n }); }
 function drawPv() {
@@ -1017,11 +1020,12 @@ const danger = () => SAMPLE ? 0 : alerts.reduce((n, a) => inForce(a) ? Math.max(
 /* the moon as it will really be: its shape, its lean, and when it's up. X holds the helpers once they load. */
 let X = null, snd = null, air2 = {}, moonSpot = null, sky3 = null;
 const msAt = (h) => dayMs() + h * 36e5 - (pv ? pv.off : W.utc_offset_seconds) * 1000;
+let yardShown = false;
 function moonAt(h, night, cl, gloom) {
   const p = places[at]; moonSpot = null; if (!X || !W || !p || !sky3) return $('mo').style.opacity = 0;
   const m = X.moon(msAt(h), p.lat, p.lon), up = clamp((m.alt + 1) / 5) * clamp(night * 1.3 - .2) * (1 - clamp((cl - .55) / .4) * .93) * (1 - clamp(gloom * 1.15)) * clamp(m.lit * 30); $('mo').style.opacity = up.toFixed(3); if (up < .02) return;
   /* it climbs from behind the skyline, passes the words quickly, then rides high beside the temperature */
-  const a = clamp(m.alt, 0, 80), y = a < 30 ? lerp(sky3.b, sky3.c, a / 30) : a < 37 ? lerp(sky3.c, sky3.d, (a - 30) / 7) : lerp(sky3.d, sky3.e, (a - 37) / 43), x = sky3.w * .845 + Math.sin(m.az * Math.PI / 180) * sky3.w * .05;
+  const a = clamp(m.alt, 0, 80), y = a < 30 ? lerp(sky3.b, sky3.c, a / 30) : a < 37 ? lerp(sky3.c, sky3.d, (a - 30) / 7) : lerp(sky3.d, sky3.e + (yardShown ? 34 : 0), (a - 37) / 43), x = sky3.w * .845 + Math.sin(m.az * Math.PI / 180) * sky3.w * .05;
   $('mo').style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; $('mlit').setAttribute('d', X.moonPath(21, m.lit)); $('mturn').setAttribute('transform', `rotate(${(-90 - m.tilt).toFixed(1)})`); $('mface').setAttribute('transform', `rotate(${(90 + m.tilt + m.north).toFixed(1)})`); $('mglow').setAttribute('opacity', (.25 + m.lit * .75).toFixed(2)); if (up > .3) moonSpot = { x, y, m };
 }
 function moonFacts(d) {
@@ -1042,9 +1046,10 @@ function scene(h, live) {
     let sum = 0; for (let j = Math.max(0, i - 14); j <= i; j++) sum += H('snowfall', j) ?? 0; settled = clamp(sum / 1.2) * clamp((38 - (H('temperature_2m', i) ?? 50)) / 3);
   }
   /* rain in the last three hours leaves puddles; snow on the ground, a dry spell after rain, or real heat gets them outside, but not late at night or in bad weather */
-  let puddle = pv?.puddle ?? 0, fun = pv?.fun ?? ''; if (pv?.settled) settled = pv.settled;
+  let puddle = pv?.puddle ?? 0, fun = pv?.fun ?? '', lawn = !!pv?.lawn; if (fun === 'pong') fun = ''; if (pv?.settled) settled = pv.settled;
   if (!pv && W) { const i = H0() + Math.floor(Math.min(h, 23.99)), T = live ? W.current.temperature_2m ?? 50 : lerpH('temperature_2m', h); let sum = 0; for (let j = Math.max(0, i - 2); j <= i; j++) if (kind(H('weather_code', j) ?? 0) !== 'snow') sum += H('precipitation', j) ?? 0; puddle = T > 34 ? clamp((sum - .02) / .06) : 0;
-    const FL = live && fresh() ? W.current.apparent_temperature : lerpH('apparent_temperature', h), dry = rain < .03 && snow < .03; fun = h < 7 || h > 21.5 || c0 >= 95 || (live && danger()) ? '' : settled >= .4 ? 'snow' : dry && puddle > .5 && T >= 44 ? 'puddle' : dry && FL >= 86 && h > sr + 2 && h < ss - .5 && !tradition(h, ss).yard ? 'hot' : ''; }
+    const FL = live && fresh() ? W.current.apparent_temperature : lerpH('apparent_temperature', h), dry = rain < .03 && snow < .03; lawn = h >= 8 && h <= 21.5 && c0 < 95 && !(live && danger()) && dry && settled < .1 && puddle < .5 && FL >= 50 && FL <= 92 && ((live ? W.current.wind_speed_10m : lerpH('wind_speed_10m', h)) ?? 0) <= 14; fun = h < 7 || h > 21.5 || c0 >= 95 || (live && danger()) ? '' : settled >= .4 ? 'snow' : dry && puddle > .5 && T >= 44 ? 'puddle' : dry && FL >= 86 && h > sr + 2 && h < ss - .5 && !tradition(h, ss).yard ? 'hot' : ''; }
+  yardShown = lawn && !pv && !wk; $('yard').hidden = !yardShown || !world;
   const f = h % 1, bad = pv?.storm ? 3 : live ? danger() : 0; let gloom = lerp(GLOOM(c0), GLOOM(c1), f), cl = lerp(CLOUD(c0), CLOUD(c1), f), bolt = c0 >= 95 ? 1 : 0; if (bad) { gloom = 1; cl = .98; rain = Math.max(rain, bad > 1 ? .9 : .75); if (bad > 1) bolt = 1; }
   const P = [[0, 0], [sr, 7.28], [(sr + ss) / 2, 12], [ss, 16.53], [24.01, 24]]; let k = 0; while (k < 3 && h >= P[k + 1][0]) k++;
   const ph = lerp(P[k][1], P[k + 1][1], (h - P[k][0]) / (P[k + 1][0] - P[k][0]));
@@ -1053,7 +1058,7 @@ function scene(h, live) {
   if (!$('app').classList.contains('flat')) {
     const night = ph < 7 ? clamp((7.3 - ph) / 1.5) : clamp((ph - 16.3) / 1.5), ws = Math.max(bad > 1 ? 30 : 0, pv ? pv.wind : W ? (live ? W.current.wind_speed_10m : lerpH('wind_speed_10m', h)) : 6), fz = festive(h, ss), T = !W ? 99 : pv ? pvT(h) : live ? W.current.temperature_2m ?? 0 : lerpH('temperature_2m', h); hue = bad;
     $('app').dataset.sky = JSON.stringify([rgb(c.top), rgb(c.mid), rgb(c.low), rgb(c.ridgeA), rgb(c.ridgeB)]); paintSky(ph, Math.max(gloom, clamp(snow) * .9), night, cl);
-    world?.brisk?.(!live && !pv); world?.set({ sun: clamp((h - sr) / (ss - sr)), night, cloud: cl, gloom, rain, snow: clamp(snow), settled, fog: c0 === 45 || c0 === 48 ? 1 : 0, storm: bolt, wet: Math.max(clamp(rain * 2.5), puddle * .5), puddle, fun, wind: clamp((ws ?? 6) / 24, .12, 1), season: sn.name, lights: sn.lights, candles: candles(h, ss), warm: T > 58 }); { const c = fz?.drop != null || (wk && wkDrop()) ? 40 : 0; if (c !== peachRoom) { peachRoom = c; fit(); } } world?.fest(fz ? { theme: fz.theme, text: fz.text, drop: fz.drop, fire: bad ? 0 : fz.fire } : { theme: '', text: '', drop: null, fire: 0 }); world?.storm(bad > 1 ? 1 : 0, bad === 3); { const o = tradition(h, ss); world?.rite(o.candles && !pv?.storm, o.yard, o.candles && !pv?.storm && new Date(dayMs()).getUTCDay() === 5); world?.wear(o.feast?.id === 'purim' ? 3 : fz?.kid ? 1 : 0); world?.grow(pv?.age ?? (W ? ageOn(dayMs()) : null)); } moonAt(h, night, cl, gloom);
+    world?.brisk?.(!live && !pv); world?.set({ sun: clamp((h - sr) / (ss - sr)), night, cloud: cl, gloom, rain, snow: clamp(snow), settled, fog: c0 === 45 || c0 === 48 ? 1 : 0, storm: bolt, wet: Math.max(clamp(rain * 2.5), puddle * .5), puddle, fun, lawn, wind: clamp((ws ?? 6) / 24, .12, 1), season: sn.name, lights: sn.lights, candles: candles(h, ss), warm: T > 58 }); { const c = fz?.drop != null || (wk && wkDrop()) ? 40 : 0; if (c !== peachRoom) { peachRoom = c; fit(); } } world?.fest(fz ? { theme: fz.theme, text: fz.text, drop: fz.drop, fire: bad ? 0 : fz.fire } : { theme: '', text: '', drop: null, fire: 0 }); world?.storm(bad > 1 ? 1 : 0, bad === 3); { const o = tradition(h, ss); world?.rite(o.candles && !pv?.storm, o.yard, o.candles && !pv?.storm && new Date(dayMs()).getUTCDay() === 5); world?.wear(o.feast?.id === 'purim' ? 3 : fz?.kid ? 1 : 0); world?.grow(pv?.age ?? (W ? ageOn(dayMs()) : null)); } moonAt(h, night, cl, gloom);
     air2 = { rain, snow: clamp(snow), wind: clamp((ws ?? 6) / 30), storm: bolt, night, season: sn.name, warm: T > 58 }; snd?.set(air2);
     $('world').setAttribute('aria-label', `A small block of Atlanta: ${W ? word(c0, night < .5).toLowerCase() : 'loading'}, ${night > .5 ? 'night' : 'day'}`); return;
   }
@@ -1203,7 +1208,7 @@ document.addEventListener('keydown', (e) => { if (opening && ['Escape', 'Enter',
 if (due()) { waiting = true; $('app').classList.add('opening', 'hush'); setTimeout(() => { if (waiting) { reveal(); world?.intro(); alive(); } }, 9e3); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { leftAt = Date.now(); return; } if (world && !opening && view === 'today' && !vd && !pv && all('.sheet').every((x) => x.hidden) && due() && (how === 'day' || Date.now() - leftAt > 6e4)) openShow(); });
 const flat = () => { world = null; reveal(); $('app').classList.add('flat'); $('two').style.background = 'var(--ground)'; for (const v of ['--tf', '--bf', '--bi', '--tp', '--bp', '--rule']) $('app').style.removeProperty(v); if (W) drawToday(); else scene(12, 1); };
-import('./world.js?v=32').then((m) => { world = m.createWorld($('world')); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (!waiting) { world.intro(); alive(); return; } const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
+import('./world.js?v=35').then((m) => { world = m.createWorld($('world')); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); world.onpong((n) => { if (!document.hidden) snd?.hit(n); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (!waiting) { world.intro(); alive(); return; } const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
 /* touch: one finger turns the block; pinch or double tap zooms in, then one finger moves around and a twist turns it */
 let zoomed = false;
 function zoomUi(on) {
@@ -1212,7 +1217,7 @@ function zoomUi(on) {
   for (const el of [all('.now')[0], $('dock'), $('nav')]) el.inert = on; $('zbar').inert = $('ztop').inert = !on; if (on) $('snap').scrollTop = 0;
 }
 const zoomOut = () => { zoomUi(false); zlabel(); world?.zoomTo(1); world?.face(); };
-$('zout').onclick = zoomOut; $('zplay').onclick = () => $('play').click();
+$('zout').onclick = zoomOut; $('yard').onclick = () => { stopDay(true); toYard(); }; $('zplay').onclick = () => $('play').click();
 function zlabel() { const a = pv?.age, k = Object.keys(AGES).map(Number), n = a && k[(k.indexOf(a) + 1) % k.length]; $('ztime').textContent = a ? ageName(a) : pv?.spot || wk ? $('place').textContent + (wk?.held ? ', ' + $('time').textContent : '') : $('time').textContent; $('ztemp').textContent = a || pv?.spot ? '' : $('temp').textContent; $('ztemp').hidden = !!(a || pv?.spot); $('zplay').hidden = !!a; $('znext').hidden = !a; if (a) $('znext').textContent = `See age ${n}`; }
 $('znext').onclick = () => { const k = Object.keys(AGES).map(Number); seeAge(k[(k.indexOf(pv.age) + 1) % k.length]); };
 new MutationObserver(zlabel).observe($('one').querySelector('.dock'), { childList: true, characterData: true, subtree: true });
@@ -1242,7 +1247,7 @@ new MutationObserver(zlabel).observe($('one').querySelector('.dock'), { childLis
     if (!p) return; const q = p; p = null; world?.hold(false); const still = e.timeStamp - q.t < 90;
     if (q.on) { if (zoomed) world?.slide(still ? q.vx : 0, still ? q.vy : 0); else world?.fling(still ? q.vx : 0); return; }
     if (e.type !== 'pointerup') return;
-    if (e.timeStamp - tap < 350 && Math.hypot(q.x - tx, q.y - ty) < 40) { tap = 0; clearTimeout(tt); if (zoomed) zoomOut(); else if (world) { if (world.over(q.x, q.y) === 'us') walkWith(); else { zoomUi(true); world.zoomTo(2.8, q.x, q.y); } } } else { tap = e.timeStamp; tx = q.x; ty = q.y; world?.wake(); clearTimeout(tt); tt = setTimeout(() => touched(q.x, q.y), 270); }
+    if (e.timeStamp - tap < 350 && Math.hypot(q.x - tx, q.y - ty) < 40) { tap = 0; clearTimeout(tt); if (zoomed) zoomOut(); else if (world) { if (world.over(q.x, q.y) === 'us') (world.behind() ? toYard : walkWith)(); else { zoomUi(true); world.zoomTo(2.8, q.x, q.y); } } } else { tap = e.timeStamp; tx = q.x; ty = q.y; world?.wake(); clearTimeout(tt); tt = setTimeout(() => touched(q.x, q.y), 270); }
   };
   c.onpointerup = end; c.onpointercancel = end;
   /* keep the phone from scrolling or zooming the page while the block is being zoomed */
@@ -1358,7 +1363,7 @@ function newYearShow() {
   const go2 = () => countTo(Date.now() + 10400, (n) => { world?.fest({ theme: 'gold', text: '', drop: 1 - n / 10, fire: .12 }); }, () => { preview(0, 1, .02); cheer(y); }); if (quietMo.matches) go2(); else clear0 = setTimeout(go2, 1500);
 }
 const say = (t) => { $('msg').textContent = t; };
-import('./extras.js?v=32').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
+import('./extras.js?v=35').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
 /* phones only let sound start from a touch, so when it's on, the first touch wakes it */
 let armed = false; function armSound() { if (armed || !X) return; armed = true; const f = () => { if (!store.get('sound')) return; if (!snd) { try { snd = X.sound(); } catch { return; } snd.set(air2); snd.live(view === 'today' && !document.hidden); snd.on(true); } snd.wake(); }; for (const t of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(t, f, { passive: true }); }
 const drawExtras = () => { $('xsound').setAttribute('aria-checked', !!store.get('sound')); all('#xopen button').forEach((b) => { b.setAttribute('aria-checked', b.dataset.o === how); }); $('xtra').hidden = $('xspec').hidden = $('xgrow').hidden = $('xfun').hidden = $('xtrad').hidden = !places.length || $('app').classList.contains('flat'); drawDays(); };
@@ -1542,7 +1547,7 @@ $('rplay').onclick = () => play(!$('rplay').dataset.on);
 $('rs').oninput = (e) => { play(false); frame(+e.target.value); };
 
 /* open instantly from the saved copy, then move to a newer version as soon as it's here: right away if nothing has been touched yet, or with one tap */
-const VER = 32;
+const VER = 35;
 if (!SAMPLE && 'serviceWorker' in navigator && location.protocol === 'https:') {
   const born = Date.now(); let ready = 0, asking = false, touched = false;
   const busy = () => counting || opening || playing || wk || pv || zoomed || scrub != null || all('.sheet').some((x) => !x.hidden);
