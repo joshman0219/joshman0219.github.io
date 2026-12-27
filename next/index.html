@@ -500,7 +500,8 @@ const curT = () => R(W.current.temperature_2m);
 const fresh = () => (SAMPLE ? SAMPLE.got : Date.now()) - W.got < 5400e3;
 /* the radar straight above, now and projected over the next hour; when it and the forecast disagree, the radar wins */
 let over = null;
-const sky1 = () => over && over.k === key(places[at]) && Date.now() - over.t < 9e5 && over.a.length ? over.a.map((x) => ({ ...x, in: (x.time * 1000 - Date.now()) / 6e4 })) : null;
+const dryAir = () => { const c = W?.current; return !!c && fresh() && !kind(c.weather_code ?? 0) && c.relative_humidity_2m < (c.temperature_2m < 65 ? 58 : 32); };
+const sky1 = () => over && !dryAir() && over.k === key(places[at]) && Date.now() - over.t < 9e5 && over.a.length ? over.a.map((x) => ({ ...x, in: (x.time * 1000 - Date.now()) / 6e4 })) : null;
 const radarNow = () => { const a = sky1(); if (!a) return null; let b = a[0]; for (const x of a) if (x.in <= 3) b = x; return b; };
 const calcCode = () => fresh() ? W.current.weather_code : code(W.N);
 const byRadar = () => !!radarNow()?.wet && !kind(calcCode());
