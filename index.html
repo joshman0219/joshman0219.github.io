@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#101b3f">
 <link rel="apple-touch-icon" sizes="180x180" href="airport-icon-180.png">
 <link rel="icon" href="airport-icon.png">
-<link rel="modulepreload" href="world.js?v=29"><link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="world.js?v=30"><link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#101b3f;--soft:#d5dcf2;--g:22px;--top:calc(env(safe-area-inset-top) + 10px)}
@@ -24,6 +24,7 @@ button{background:none;border:0;margin:0;padding:0;text-align:left;cursor:pointe
 h1,h2,p{margin:0}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid currentColor;outline-offset:-4px;border-radius:6px}
+@media (display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}}
 #app{position:fixed;inset:0;max-width:480px;margin-inline:auto;overflow:hidden;display:flex;flex-direction:column;background:var(--ink)}
 .view{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
 .scroll{overflow-y:auto;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
@@ -75,7 +76,8 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 #time{display:block;line-height:1.2;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
 .curve{position:relative;height:56px}
 .curve svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#scrub{appearance:none;-webkit-appearance:none;position:absolute;left:-22px;top:0;width:calc(100% + 44px);height:60px;margin:0;background:none;touch-action:none;cursor:grab}
+#scrub{appearance:none;-webkit-appearance:none;position:absolute;left:-22px;top:0;width:calc(100% + 44px);height:60px;margin:0;background:none;opacity:0;touch-action:none;cursor:grab}
+.curve:has(#scrub:focus-visible){outline:2px solid currentColor;outline-offset:6px;border-radius:10px}
 #scrub::-webkit-slider-runnable-track{height:60px}
 #scrub::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:60px;background:none;border:0}
 #scrub::-moz-range-thumb{width:44px;height:60px;background:none;border:0}
@@ -1007,7 +1009,7 @@ document.addEventListener('keydown', (e) => { if (opening && ['Escape', 'Enter',
 if (due()) { waiting = true; $('app').classList.add('opening', 'hush'); setTimeout(() => { if (waiting) { reveal(); world?.intro(); alive(); } }, 9e3); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { leftAt = Date.now(); return; } if (world && !opening && view === 'today' && !vd && !pv && all('.sheet').every((x) => x.hidden) && due() && (how === 'day' || Date.now() - leftAt > 6e4)) openShow(); });
 const flat = () => { world = null; reveal(); $('app').classList.add('flat'); $('two').style.background = 'var(--ground)'; for (const v of ['--tf', '--bf', '--bi', '--tp', '--bp', '--rule']) $('app').style.removeProperty(v); if (W) drawToday(); else scene(12, 1); };
-import('./world.js?v=29').then((m) => { world = m.createWorld($('world')); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (!waiting) { world.intro(); alive(); return; } const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
+import('./world.js?v=30').then((m) => { world = m.createWorld($('world')); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (!waiting) { world.intro(); alive(); return; } const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
 /* touch: one finger turns the block; pinch or double tap zooms in, then one finger moves around and a twist turns it */
 let zoomed = false;
 function zoomUi(on) {
@@ -1061,7 +1063,7 @@ $('more').onclick = () => slide($('two')); $('up').onclick = () => slide($('one'
 
 /* ---------- play the whole day, 5 AM to midnight, then come back to now ---------- */
 const playLabel = () => { $('play').innerHTML = playing ? PAUSE + 'Stop' : PLAY + (wk ? 'Play' : 'Day'); $('play').setAttribute('aria-label', playing ? 'Stop' : wk ? 'Carry on through the week' : 'Play the whole day'); $('zplay').innerHTML = playing ? PAUSE + 'Stop' : PLAY + (wk ? 'Play' : 'Play day'); $('pweek').innerHTML = PLAY + 'Week'; };
-function stopDay(stay) { if (!playing && !wk) return; cancelAnimationFrame(playing); playing = 0; world?.aim(null); if (wk) { cancelAnimationFrame(wk.raf); wk = null; $('dock').classList.remove('drag'); vd = 0; scrub = null; $('dock').classList.remove('week'); $('app').classList.remove('wkon'); $('bars').setAttribute('stroke-width', 7); $('line').style.minHeight = ''; playLabel(); fit(); } else if (!stay) scrub = vd || pv ? vh : null; if (W) drawToday(); }
+function stopDay(stay) { if (!playing && !wk) return; cancelAnimationFrame(playing); playing = 0; world?.aim(null); if (wk) { cancelAnimationFrame(wk.raf); wk = null; $('dock').classList.remove('drag'); vd = 0; scrub = null; $('dock').classList.remove('week'); $('app').classList.remove('wkon'); $('bars').setAttribute('stroke-width', 7); $('line').style.minHeight = ''; playLabel(); fit(); } else { playLabel(); if (!stay) scrub = vd || pv ? vh : null; } if (W) drawToday(); }
 $('play').onclick = () => {
   if (playing) return stopDay(); if (!W) return; if (wk) return wk.go();
   const LEN = 16e3; let t0 = 0, n = 0;
@@ -1155,7 +1157,7 @@ function newYearShow() {
   const go2 = () => countTo(Date.now() + 10400, (n) => { world?.fest({ theme: 'gold', text: '', drop: 1 - n / 10, fire: .12 }); }, () => { preview(0, 1, .02); cheer(y); }); if (quietMo.matches) go2(); else clear0 = setTimeout(go2, 1500);
 }
 const say = (t) => { $('msg').textContent = t; };
-import('./extras.js?v=29').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
+import('./extras.js?v=30').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
 /* phones only let sound start from a touch, so when it's on, the first touch wakes it */
 let armed = false; function armSound() { if (armed || !X) return; armed = true; const f = () => { if (!store.get('sound')) return; if (!snd) { try { snd = X.sound(); } catch { return; } snd.set(air2); snd.live(view === 'today' && !document.hidden); snd.on(true); } snd.wake(); }; for (const t of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(t, f, { passive: true }); }
 const drawExtras = () => { $('xsound').setAttribute('aria-checked', !!store.get('sound')); all('#xopen button').forEach((b) => { b.setAttribute('aria-checked', b.dataset.o === how); }); $('xtra').hidden = $('xspec').hidden = $('xgrow').hidden = $('xfun').hidden = $('xtrad').hidden = !places.length || $('app').classList.contains('flat'); drawDays(); };
