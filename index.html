@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#101b3f">
 <link rel="apple-touch-icon" sizes="180x180" href="airport-icon-180.png">
 <link rel="icon" href="airport-icon.png">
-<link rel="modulepreload" href="world.js?v=30"><link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="world.js?v=31"><link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#101b3f;--soft:#d5dcf2;--g:22px;--top:calc(env(safe-area-inset-top) + 10px)}
@@ -250,7 +250,7 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 .xtra .acts{display:flex;gap:4px;flex:none}.xtra .acts button{height:44px;padding:0 14px;border-radius:14px;background:#2a3870;color:#fff;font-size:16px;font-weight:500}.xtra .acts .rm{background:none;color:var(--soft);padding:0 4px 0 10px}
 .ages{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}.ages button{height:52px;border-radius:14px;background:#2a3870;color:#fff;font-size:20px;font-weight:600;text-align:center}.ages+p{min-height:0}
 #carry{margin-top:24px}#carry h3{font-size:18px;font-weight:600}#carry p{margin-top:4px}#carry .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}#carry .two .btn{padding:0 8px}#lcopy[hidden]+#lpaste{grid-column:1/-1}#lbox{font:inherit;width:100%;height:50px;border:0;border-radius:14px;padding:0 16px;margin-top:8px;background:#fff;color:var(--ink);font-size:17px}#lbox[hidden]{display:none}#carry #lmsg{color:#fff;font-size:16px;margin-top:10px}#lmsg:empty{display:none}
-#note{position:absolute;z-index:9;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);padding:13px 20px;border-radius:24px;background:#fff;color:var(--ink);font-weight:600;font-size:16px;white-space:nowrap;box-shadow:0 6px 24px rgba(16,27,63,.3)}#note[hidden]{display:none}
+#note{position:absolute;z-index:9;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);padding:13px 20px;border-radius:24px;background:#fff;color:var(--ink);font-weight:600;font-size:16px;white-space:nowrap;box-shadow:0 6px 24px rgba(16,27,63,.3)}#note{cursor:pointer}#note[hidden]{display:none}
 #dform p{margin:2px 0 0;color:#ffb4a8}#dform p:empty{display:none}#dform [hidden]{display:none}
 #znext[hidden]{display:none}
 #dform{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}#dform .w{grid-column:1/-1}#dform select,#dform input{font:inherit;appearance:none;-webkit-appearance:none;width:100%;height:50px;border:0;border-radius:14px;padding:0 16px;background:#fff;color:var(--ink);font-size:17px}
@@ -1009,7 +1009,7 @@ document.addEventListener('keydown', (e) => { if (opening && ['Escape', 'Enter',
 if (due()) { waiting = true; $('app').classList.add('opening', 'hush'); setTimeout(() => { if (waiting) { reveal(); world?.intro(); alive(); } }, 9e3); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { leftAt = Date.now(); return; } if (world && !opening && view === 'today' && !vd && !pv && all('.sheet').every((x) => x.hidden) && due() && (how === 'day' || Date.now() - leftAt > 6e4)) openShow(); });
 const flat = () => { world = null; reveal(); $('app').classList.add('flat'); $('two').style.background = 'var(--ground)'; for (const v of ['--tf', '--bf', '--bi', '--tp', '--bp', '--rule']) $('app').style.removeProperty(v); if (W) drawToday(); else scene(12, 1); };
-import('./world.js?v=30').then((m) => { world = m.createWorld($('world')); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (!waiting) { world.intro(); alive(); return; } const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
+import('./world.js?v=31').then((m) => { world = m.createWorld($('world')); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (!waiting) { world.intro(); alive(); return; } const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
 /* touch: one finger turns the block; pinch or double tap zooms in, then one finger moves around and a twist turns it */
 let zoomed = false;
 function zoomUi(on) {
@@ -1157,7 +1157,7 @@ function newYearShow() {
   const go2 = () => countTo(Date.now() + 10400, (n) => { world?.fest({ theme: 'gold', text: '', drop: 1 - n / 10, fire: .12 }); }, () => { preview(0, 1, .02); cheer(y); }); if (quietMo.matches) go2(); else clear0 = setTimeout(go2, 1500);
 }
 const say = (t) => { $('msg').textContent = t; };
-import('./extras.js?v=30').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
+import('./extras.js?v=31').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
 /* phones only let sound start from a touch, so when it's on, the first touch wakes it */
 let armed = false; function armSound() { if (armed || !X) return; armed = true; const f = () => { if (!store.get('sound')) return; if (!snd) { try { snd = X.sound(); } catch { return; } snd.set(air2); snd.live(view === 'today' && !document.hidden); snd.on(true); } snd.wake(); }; for (const t of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(t, f, { passive: true }); }
 const drawExtras = () => { $('xsound').setAttribute('aria-checked', !!store.get('sound')); all('#xopen button').forEach((b) => { b.setAttribute('aria-checked', b.dataset.o === how); }); $('xtra').hidden = $('xspec').hidden = $('xgrow').hidden = $('xfun').hidden = $('xtrad').hidden = !places.length || $('app').classList.contains('flat'); drawDays(); };
@@ -1333,12 +1333,29 @@ $('rdone').onclick = () => { play(false); sheet('rsheet', false); $('radar').foc
 $('rplay').onclick = () => play(!$('rplay').dataset.on);
 $('rs').oninput = (e) => { play(false); frame(+e.target.value); };
 
-/* open instantly from the saved copy, and pick up new versions quietly */
-let newer = false;
+/* open instantly from the saved copy, then move to a newer version as soon as it's here: right away if nothing has been touched yet, or with one tap */
+const VER = 31;
 if (!SAMPLE && 'serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
-  navigator.serviceWorker.addEventListener('message', (e) => { if (e.data === 'new-version') newer = true; });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && newer && !counting && $('places').hidden) location.reload(); });
+  const born = Date.now(); let ready = 0, asking = false, touched = false;
+  const busy = () => counting || opening || playing || wk || pv || zoomed || scrub != null || all('.sheet').some((x) => !x.hidden);
+  const swap = () => { try { sessionStorage.setItem('wx.moved', ready); } catch {} location.reload(); };
+  const tried = () => { try { return +sessionStorage.getItem('wx.moved') === ready; } catch { return true; } };
+  const offer = () => { clearTimeout(noteT); $('note').textContent = 'New version ready. Tap to update.'; $('note').hidden = false; };
+  $('note').addEventListener('click', () => { if (ready) swap(); });
+  for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => { touched = true; }, { capture: true, passive: true });
+  const look = async (back) => {
+    if (asking || document.hidden) return; asking = true;
+    try {
+      const n = ready || +((await (await fetch('sw.js?t=' + Date.now(), { cache: 'no-store' })).text()).match(/weather-v(\d+)/) || [])[1];
+      if (n > VER) {
+        const reg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); if (!ready) await reg.update();
+        for (let i = 0; i < 60; i++) { if (await caches.has('weather-v' + n) && reg.active && !reg.installing && !reg.waiting && reg.active.state === 'activated') { ready = n; break; } await new Promise((f) => setTimeout(f, 500)); }
+        if (ready && !document.hidden) { if (!tried() && !busy() && (back || (!touched && Date.now() - born < 15e3))) swap(); else offer(); }
+      }
+    } catch {} asking = false;
+  };
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {}); look();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) look(true); });
 }
 
 /* keep it current: when it comes back on screen, and every few minutes while open */

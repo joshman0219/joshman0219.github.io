@@ -1,10 +1,10 @@
 /* Opens the app from its saved copy at once, then checks for a newer one in the background. */
-const C = 'weather-v30';
-const SHELL = ['./', 'airport-icon.png', 'airport-icon-180.png', 'world.js?v=30', 'extras.js?v=30', 'vendor/three.module.min.js', 'vendor/RoundedBoxGeometry.js', 'vendor/BufferGeometryUtils.js', 'vendor/leaflet.js', 'vendor/leaflet.css'];
-self.addEventListener('install', (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
+const C = 'weather-v31';
+const SHELL = ['./', 'airport-icon.png', 'airport-icon-180.png', 'world.js?v=31', 'extras.js?v=31', 'vendor/three.module.min.js', 'vendor/RoundedBoxGeometry.js', 'vendor/BufferGeometryUtils.js', 'vendor/leaflet.js', 'vendor/leaflet.css'];
+self.addEventListener('install', (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
-  const u = new URL(e.request.url); if (e.request.method !== 'GET') return;
+  const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.pathname.endsWith('/sw.js')) return;
   if (u.origin === location.origin) {
     const page = e.request.mode === 'navigate'; if (page && !['/', '/index.html'].includes(u.pathname)) return;
     const key = page ? './' : e.request;
