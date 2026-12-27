@@ -578,7 +578,7 @@ function drift(a, b, dt) {
   return { x: (x - m + fx) / dt, y: (y - m + fy) / dt, sure: best };
 }
 async function project(host, past, tail) {
-  const got = (await Promise.all(past.slice(-4).map((f) => field(host + f.path + tail + '0_0.png').then((v) => ({ t: f.time, v }), () => null)))).filter(Boolean); if (!got.length || got.at(-1).t !== past.at(-1).time) return null;
+  const got = (await Promise.all(past.slice(-4).map((f) => fieldOf(host + f.path + tail + '0_0.png').then((v) => v && { t: f.time, v })))).filter(Boolean); if (!got.length || got.at(-1).t !== past.at(-1).time) return null;
   const F = got.at(-1), G = got.find((g) => F.t - g.t >= 900) || got[0], any = F.v.some((v) => v > 0), go = !any || G === F ? null : drift(G.v, F.v, (F.t - G.t) / 60), far = !any || (go && go.sure > .45) ? 75 : 15, out = [], now = Date.now() / 1000;
   for (let t = F.t; t <= now + 3900; t += 600) {
     const m = (t - F.t) / 60; if (m > far + (now - F.t) / 60) break; const cx = 63.5 - (go?.x || 0) * m, cy = 63.5 - (go?.y || 0) * m, r = 1.3 + m * .035; let s = 0, n = 0, w = 0, nn = 0, nw = 0;
@@ -587,6 +587,34 @@ async function project(host, past, tail) {
   }
   return out;
 }
+/* the town and the weather stations nearest a place, from the National Weather Service */
+async function near(p) {
+  const k = 'near.' + key(p); let P = store.get(k); if (P) return P;
+  const q = (await getJSON(`https://api.weather.gov/points/${p.lat.toFixed(4)},${p.lon.toFixed(4)}`)).properties, l = q.relativeLocation?.properties || {};
+  const st = (await getJSON(q.observationStations + '?limit=4')).features.map((f) => ({ id: f.id, lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] }));
+  P = { city: l.city || '', state: l.state || '', st }; store.set(k, P); return P;
+}
+/* how much of the radar's rain really lands: the last full hour the nearest stations measured, against the same hour of radar over them */
+const kept = new Map(), fieldOf = (u) => { if (!kept.has(u)) { kept.set(u, field(u).catch(() => { kept.delete(u); return null; })); if (kept.size > 16) kept.delete(kept.keys().next().value); } return kept.get(u); };
+const merc = (lat, lon) => [(lon + 180) / 360 * 32768, (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * 32768];
+async function gauge(p, host, past, tail) {
+  const { st } = await near(p), [cx, cy] = merc(p.lat, p.lon); let G = 0, Q = 0, n = 0;
+  await Promise.all(st.slice(0, 3).map(async (s) => {
+    let o = null; try { o = (await getJSON(s.id + '/observations?limit=16')).features.map((f) => f.properties); } catch { return; }
+    for (const x of o) {
+      const t = Date.parse(x.timestamp) / 1000, m = new Date(t * 1000).getUTCMinutes(), raw = x.rawMessage || ''; if (m < 50 || Date.now() / 1000 - t > 5700 || /PNO/.test(raw)) continue;
+      const g = x.precipitationLastHour?.value ?? (/ AO2/.test(raw) && !/ P\d{4}/.test(raw) ? 0 : null); if (g == null) continue;
+      const fr = past.filter((f) => f.time > t - 3600 && f.time <= t + 60); if (fr.length < 4) return;
+      const F = (await Promise.all(fr.map((f) => fieldOf(host + f.path + tail + '0_0.png')))).filter(Boolean); if (F.length < 4) return;
+      const [x0, y0] = merc(s.lat, s.lon), ix = Math.round(64 + (x0 - cx) / 2 - .5), iy = Math.round(64 + (y0 - cy) / 2 - .5); if (ix < 2 || iy < 2 || ix > S - 3 || iy > S - 3) return;
+      let v = 0; for (const f of F) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) v += f[(iy + a) * S + ix + b]; G += g; Q += v / 9 / F.length; n++; return;
+    }
+  }));
+  return n && Q >= .5 ? clamp((G + .3) / (Q + .3), .1, 1.6) : null;
+}
+/* on a cold day snow melting overhead shines on radar like heavy rain, so without a measurement the reading is turned down by the temperature */
+const coldCut = () => { const t = W.current.temperature_2m; return t >= 58 ? 1 : t <= 42 ? .35 : lerp(.35, 1, (t - 42) / 16); };
+const landed = (x) => { if (!(x.r > 0)) return 0; const c = coldCut(), f = over?.f ? over.f ** .75 * c ** .25 : c; let r = x.r * f; if (W.current.temperature_2m < 50 && r > 7.62) r = 7.62 + (r - 7.62) * .35; return Math.max(r, .12); };
 async function lookUp(p, my) {
   if (over && over.k === key(p) && Date.now() - over.t < 24e4) return;
   const soft = async (u) => { try { return await getJSON(u); } catch { return null; } };
@@ -596,7 +624,8 @@ async function lookUp(p, my) {
   for (const f of lw?.radar?.nowcast || []) if (f.time > (last?.time || now - 900) && f.time < now + 4500) list.push([f.time, lw.host + f.path + tail + '0_0.png']);
   const mine = list.filter((x) => x[1].startsWith(lw?.host || '-')).length < 3 && last && now - last.time < 1500 ? await project(rv.host, rv.radar.past, tail).catch(() => null) : null;
   const a = mine?.length ? mine : (await Promise.all(list.map(([time, u]) => pixel(u).then((x) => ({ time, ...x }), () => null)))).filter(Boolean);
-  if (my !== seq || !a.length) return; over = { k: key(p), t: Date.now(), a }; if (W) render();
+  if (my !== seq || !a.length) return; const g = store.get('gauge'); over = { k: key(p), t: Date.now(), a, f: g && g.k === key(p) && Date.now() - g.t < 36e5 ? g.f : null }; if (W) render();
+  if (last && a.some((x) => x.r > 0)) gauge(p, rv.host, rv.radar.past, tail).then((f) => { if (f == null || my !== seq || over.k !== key(p)) return; store.set('gauge', { k: key(p), t: Date.now(), f }); over.f = f; if (W) render(); }, () => {});
 }
 const when = (i) => { const h = i % 24, d = Math.floor(i / 24) - W.D0; return (h === 0 ? 'midnight' : h === 12 ? 'noon' : clock(h)) + (d === 1 && h >= 5 ? ' tomorrow' : d > 1 ? ' ' + wd(parse(W.daily.time[W.D0 + d])) : ''); };
 
@@ -604,8 +633,8 @@ const when = (i) => { const h = i % 24, d = Math.floor(i / 24) - W.D0; return (h
    easing into the 15 minute forecast after that. Under .1 counts as dry */
 const FOUR = 240, DRY = .1; let lineK = '', lineV = null;
 function rainLine() {
-  if (!W || SAMPLE) return null; const now = Date.now(), k = [key(places[at]), W.got, over?.t, Math.floor(now / 6e4)].join(); if (k === lineK) return lineV; lineK = k; lineV = null;
-  const sky = sky1(), rn = radarNow(), said = kind(calcCode()), A = sky && rn && now - W.got < 54e5 && (rn.wet || !said) ? sky.filter((x) => x.r != null).map((x) => [x.in, x.r]) : [];
+  if (!W || SAMPLE) return null; const now = Date.now(), k = [key(places[at]), W.got, over?.t, over?.f, Math.floor(now / 6e4)].join(); if (k === lineK) return lineV; lineK = k; lineV = null;
+  const sky = sky1(), rn = radarNow(), said = kind(calcCode()), A = sky && rn && now - W.got < 54e5 && (rn.wet || !said) ? sky.filter((x) => x.r != null).map((x) => [x.in, landed(x)]) : [];
   const m = W.minutely_15, local = now + W.utc_offset_seconds * 1000; let M = [], snowy = false;
   if (m?.time && now - W.got < 27e5) m.time.forEach((t, i) => { if (m.precipitation[i] != null) { const c = (parse(t) - local) / 6e4 - 7.5; const h = W.N + Math.floor(W.h % 1 + Math.max(0, c) / 60), odds = h < W.n ? prob(h) : 100, sure = c > 0 && h < W.n && wet(h) && odds >= 60 && (H('precipitation', h) ?? 0) >= .01; M.push([c, odds < 25 ? 0 : Math.max(m.precipitation[i] * 101.6, sure ? .25 : 0)]); if (c > -8 && c < 120 && (m.snowfall?.[i] ?? 0) > 0) snowy = true; } });
   if (!M.length || M.at(-1)[0] < 200) for (let i = W.N; i < W.N + 6 && i < W.n; i++) { const c = (i - W.N + .5 - W.h % 1) * 60; if (!M.length || c > M.at(-1)[0] + 20) M.push([c, wet(i) ? Math.max(.3, (H('precipitation', i) ?? 0) * 25.4) : 0]); }
@@ -662,15 +691,15 @@ function drawRain(now) {
   $('rsky').style.background = `linear-gradient(${sky[0]},${sky[1]} 70%)`; $('rtitle').textContent = story.text;
   if (now) rAt = 0; $('rhow').textContent = 'Dry'; $('rwhen').textContent = 'Now';
   const till = Math.round(L.end / 5) * 5, unit = L.snow ? 'snow' : 'rain';
-  $('rnote').textContent = L.radar && till >= 10 ? `Live radar and where it’s heading until about ${rClock(L.end)}, then the forecast.${L.wet ? ' Slide to look ahead.' : ''}` : `From the 15-minute forecast.${L.wet ? ' Slide to look ahead.' : ''}`;
+  $('rnote').textContent = !L.wet ? 'From the radar and the 15-minute forecast.' : L.radar && till >= 10 ? 'Radar shows where the rain is and where it’s heading. The softer bars are less certain. Slide to look ahead.' : 'From the 15-minute forecast. Slide to look ahead.';
   const g = L.gaps.find((x) => x[0] > 0 || L.wet), sp = (a, b) => b >= FOUR ? (a ? `After ${rClock(a)}` : 'Dry for 4 hours') : a ? `${rClock(a)} to ${rClock(b)}`.replace(/\u00a0(AM|PM)( to .*\u00a0\1)$/, '$2') : `Until ${rClock(b)}`, bo = walkSay(W.D0);
   const F = [!L.wet ? ['Dry for', '4 hours or more'] : !L.v[0] ? ['Starts', `About ${rTop(L.first)}`] : ['Dry spell', g ? sp(...g) : 'None in 4 hours'], ['Heaviest', !L.wet ? 'No ' + unit : L.top < 5 ? 'Right now' : `About ${rTop(L.top)}`], ['Next 4 hours', L.snow && L.inch >= .005 ? (L.inch < .05 ? 'Under half an inch' : `About ${L.inch < .95 ? (L.inch * 10).toFixed(0) : R(L.inch * 10)} in`) : L.inch < .005 ? 'None' : L.inch < .05 ? 'Under 0.05 in' : `${L.inch.toFixed(L.inch < .1 ? 2 : 1)} in`], ...(bo && bo.fact ? [bo.fact] : [])];
   $('rfacts').innerHTML = F.map(([a, b]) => `<div><span>${a}</span><b>${esc(b)}</b></div>`).join(''); $('rmap').hidden = !hasRadar();
-  const n = 48, Wd = Math.max(200, $('rchart').clientWidth), Ht = Math.max(200, $('rchart').clientHeight), base = Ht - 30, top = 8, bw = Wd / n, y = (r) => base - (base - top) * lev(r); let s = '';
-  for (let i = 0; i < n; i++) { const seg = L.v.slice(i * 5, i * 5 + 5), g = seg.reduce((a, x) => a + x, 0) / 5, h = g > 0 ? Math.max(5, base - y(g)) : 3; s += `<rect style="--n:${i}" data-i="${i}" x="${(i * bw + 1.1).toFixed(2)}" y="${(base - h).toFixed(1)}" width="${(bw - 2.2).toFixed(2)}" height="${h.toFixed(1)}" rx="${Math.min(3, h / 2)}" fill="${g > 0 ? 'url(#rg)' : '#fff'}" fill-opacity="${g > 0 ? 1 : .26}"/>`; }
+  const n = 48, Wd = Math.max(200, $('rchart').clientWidth), Ht = Math.max(200, $('rchart').clientHeight), base = Ht - 30, top = 30, cut = L.radar && L.end >= 15 && L.end < 225 ? L.end : 0, bw = Wd / n, y = (r) => base - (base - top) * lev(r); let s = '';
+  for (let i = 0; i < n; i++) { const seg = L.v.slice(i * 5, i * 5 + 5), g = seg.reduce((a, x) => a + x, 0) / 5, h = g > 0 ? Math.max(5, base - y(g)) : 3; s += `<rect style="--n:${i}" data-i="${i}" x="${(i * bw + 1.1).toFixed(2)}" y="${(base - h).toFixed(1)}" width="${(bw - 2.2).toFixed(2)}" height="${h.toFixed(1)}" rx="${Math.min(3, h / 2)}" fill="${g > 0 ? 'url(#rg)' : '#fff'}" fill-opacity="${g > 0 ? (cut && i * 5 >= cut ? .62 : 1) : .26}"/>`; }
   const hrs = []; for (let k = Math.ceil(W.h + .001); k <= W.h + 4; k++) { const x = (k - W.h) / 4 * Wd; if (x > 46 && x < Wd - 14) hrs.push(`<text x="${x.toFixed(1)}" y="${Ht - 6}" text-anchor="middle">${clock(k)}</text>`); }
   const line = (r, t) => `<path class="ln" d="M0 ${y(r).toFixed(1)}H${Wd}"/><text class="lv" x="${Wd}" y="${(y(r) - 6).toFixed(1)}" text-anchor="end">${t}</text>`;
-  $('rchart').innerHTML = `<svg viewBox="0 0 ${Wd} ${Ht}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rg" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${base}" y2="${top}">${STOPS(L.snow).map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient></defs>${line(2.54, 'Moderate')}${line(7.62, 'Heavy')}<path d="M0 ${base + .5}H${Wd}" stroke="#fff" stroke-opacity=".45"/><g id="rbars">${s}</g><path id="rcur" stroke="#fff" stroke-width="2" stroke-linecap="round"/><text x="0" y="${Ht - 6}" style="font-weight:600">Now</text>${hrs.join('')}</svg>`;
+  $('rchart').innerHTML = `<svg viewBox="0 0 ${Wd} ${Ht}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rg" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${base}" y2="${top}">${STOPS(L.snow).map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient></defs>${cut ? `<path d="M${(cut / 240 * Wd).toFixed(1)} 4V${base}" stroke="#fff" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="2 5" stroke-linecap="round"/><text x="${(cut / 240 * Wd - 9).toFixed(1)}" y="14" text-anchor="end" style="font-weight:600">Live radar</text><text x="${(cut / 240 * Wd + 9).toFixed(1)}" y="14">Forecast</text>` : ''}${line(2.54, 'Moderate')}${line(7.62, 'Heavy')}<path d="M0 ${base + .5}H${Wd}" stroke="#fff" stroke-opacity=".45"/><g id="rbars">${s}</g><path id="rcur" stroke="#fff" stroke-width="2" stroke-linecap="round"/><text x="0" y="${Ht - 6}" style="font-weight:600">Now</text>${hrs.join('')}</svg>`;
   $('rchart').setAttribute('aria-valuemax', n - 1); if (now) rAt = 0; rPick(rAt);
 }
 function rPick(i) {
@@ -698,9 +727,18 @@ const mins = (m) => { const r = Math.max(5, R(m / 5) * 5); return r >= 85 && r <
 /* what the rain is doing: the one answer every screen shares */
 /* when rain is a few hours off, the 15 minute forecast knows the time better than the hourly one */
 function rainStory() {
-  const st = rainStory0(), L = rainLine(); if (st.on || st.soon != null || st.near || !L?.wet || L.v[0]) return st;
+  const st = rainStory0(), L = rainLine(); if (st.on && L?.v[0] && ['rain', 'snow'].includes(st.k)) return sayNow(st, L); if (st.on || st.soon != null || st.near || !L?.wet || L.v[0]) return st;
   const f = W.h + L.first / 60, s0 = st.s != null ? st.s - W.N + Math.floor(W.h) : 1e3; if (Math.abs(f - s0) < .5) return st;
   const k = L.snow ? 'snow' : 'rain', i = W.N + Math.floor(f) - Math.floor(W.h); return { on: false, k, s: i, e: i + 1, text: `${KW[k]} ${prob(i) < 50 ? 'could start' : 'starts'} around ${clock(Math.round(f * 2) / 2)}.` };
+}
+/* it's falling now: how hard, and the next thing that changes */
+function sayNow(st, L) {
+  const seg = Array.from({ length: 48 }, (_, i) => L.v.slice(i * 5, i * 5 + 5).reduce((a, x) => a + x, 0) / 5), c = (r) => !r ? 0 : r < 2.54 ? 1 : r < 7.62 ? 2 : 3, r0 = seg[0], w = hard(r0, st.k === 'snow'), stop = L.gaps[0]?.[0];
+  const up = seg.findIndex((x, i) => i > 1 && i < 47 && c(x) > c(r0) && x >= r0 * 1.6 && seg[i + 1] >= r0 * 1.6), down = c(r0) < 2 ? -1 : seg.findIndex((x, i) => i > 1 && i < 46 && c(x) < c(r0) && [x, seg[i + 1], seg[i + 2]].every((y) => y <= r0 * .65)), h = hourStory(), far = h.on && h.e != null && h.e - W.N > 4;
+  const end = stop != null ? { e: W.N + Math.max(1, Math.ceil(W.h % 1 + stop / 60)), ...(stop < 115 ? { soon: Math.max(5, stop) } : {}) } : far ? { e: h.e } : { radar: true, long: true, over2: true };
+  const text = up > 0 && up < 30 && (stop == null || up * 5 < stop) ? `${w} now, heavier around ${rTop(up * 5)}.` : stop != null && stop < 115 ? `${w} now, stopping in about ${mins(stop)}.` : down > 0 && down < 24 ? `${w} now, lighter around ${rTop(down * 5)}.`
+    : stop != null ? `${w} until about ${rTop(stop)}.` : far ? (h.e - W.N >= 30 ? `${w} now, on and off for the next day or so.` : `${w} until about ${when(h.e)}.`) : `${w} for at least the next 4 hours.`;
+  return { on: true, k: st.k, ...end, text };
 }
 function rainStory0() {
   const st = hourStory(), a = soon(), sky = sky1(), rn = radarNow();
@@ -812,7 +850,7 @@ function drawToday() {
   if (!W) { $('dock').hidden = true; $('two').hidden = true; $('radar').hidden = true; drawWalk(); feel(); $('line').textContent = p ? err || 'Getting your forecast…' : 'Add a place to see its weather.'; $('temp').textContent = ''; scene(12, 1); return; }
   const live = scrub == null, h = live ? W.h : scrub, i = H0() + Math.floor(Math.min(h, 23.99));
   const g = new Date(W.got + W.utc_offset_seconds * 1000), stamp = clock(g.getUTCHours() + g.getUTCMinutes() / 60, 1);
-  $('stamp').textContent = vd ? `${MO[new Date(dayMs()).getUTCMonth()]} ${new Date(dayMs()).getUTCDate()} forecast` : SAMPLE ? 'Preview, saved ' + stamp : err ? err : (p.area ? p.area.replace(/, [A-Z]{2}$/, '') + ', ' : '') + 'updated ' + stamp;
+  $('stamp').textContent = vd ? `${MO[new Date(dayMs()).getUTCMonth()]} ${new Date(dayMs()).getUTCDate()} forecast` : SAMPLE ? 'Preview, saved ' + stamp : err ? err : (p.area ? p.area.replace(/, [A-Z]{2}$/, '') + (p.z && !p.area.includes(p.z) ? ' ' + p.z : '') + ', ' : '') + (p.z ? '' : 'updated ') + stamp;
   const story = rainStory(), day = lightAt(i), fz = festive(h, W.sun[D0()][1]); if (fz) { $('place').textContent = fz.label; if (vd) $('stamp').textContent = `${wd(dayMs())}, ${MO[new Date(dayMs()).getUTCMonth()]} ${new Date(dayMs()).getUTCDate()}`; } if (alerts.length) $('alert').hidden = false;
   if (live) {
     $('temp').textContent = (fresh() ? curT() : R(lerpH('temperature_2m', h))) + '°';
@@ -896,13 +934,13 @@ function paintSky(ph, gloom, night, cl) {
 let days = store.get('days') || [];
 /* the personal link: the place, to about half a mile, and the days, after the # so they are never sent to a server */
 const HAS = /#my=([\w-]+)/, pack = (o) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const myLink = () => { const p = places[0]; return `${location.origin}/#my=${pack({ p: p && [p.name, p.area || '', +p.lat.toFixed(2), +p.lon.toFixed(2)], d: days.map((x) => [x.k, x.n || '', x.m, x.d, x.y || 0]) })}`; };
+const myLink = () => { const p = places[0]; return `${location.origin}/#my=${pack({ p: p && [p.name, p.area || '', +p.lat.toFixed(p.z ? 4 : 2), +p.lon.toFixed(p.z ? 4 : 2), p.z || ''], d: days.map((x) => [x.k, x.n || '', x.m, x.d, x.y || 0]) })}`; };
 function unpack(text) {
   const c = (String(text).match(HAS) || [])[1]; if (!c) return null;
   try {
     const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g, '+').replace(/_/g, '/')), (x) => x.charCodeAt(0)))), int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b, now = new Date().getFullYear();
     const d = (Array.isArray(o.d) ? o.d : []).slice(0, 60).filter((x) => Array.isArray(x) && ['love', 'party', 'kid'].includes(x[0]) && int(x[2], 0, 11) && int(x[3], 1, new Date(Date.UTC(2024, x[2] + 1, 0)).getUTCDate()) && (x[0] !== 'kid' || int(x[4], now - 60, now))).map(([k, n, m, day, y]) => ({ k, n: k === 'love' ? '' : String(n || '').slice(0, 18), m, d: day, ...(k === 'kid' ? { y } : {}) }));
-    const q = Array.isArray(o.p) && Math.abs(o.p[2]) <= 90 && Math.abs(o.p[3]) <= 180 && Number.isFinite(o.p[2]) && Number.isFinite(o.p[3]) ? { name: String(o.p[0] || 'Home').slice(0, 40), area: String(o.p[1] || '').slice(0, 60), lat: o.p[2], lon: o.p[3] } : null;
+    const q = Array.isArray(o.p) && Math.abs(o.p[2]) <= 90 && Math.abs(o.p[3]) <= 180 && Number.isFinite(o.p[2]) && Number.isFinite(o.p[3]) ? { name: String(o.p[0] || 'Home').slice(0, 40), area: String(o.p[1] || '').slice(0, 60), lat: o.p[2], lon: o.p[3], ...(/^\d{5}$/.test(o.p[4]) ? { z: o.p[4] } : {}) } : null;
     return { c, d, p: q };
   } catch { return null; }
 }
@@ -1366,11 +1404,18 @@ $('xplay').onclick = () => { sheet('places', false); vd = 0; pv = null; scrub = 
 function drawPlaces() {
   drawExtras();
   $('ptitle').textContent = places.length ? 'Places' : 'Where should the weather be for?'; $('pdone').hidden = !places.length;
-  $('saved').innerHTML = places.map((p, i) => `<div class="row"><button data-go="${i}">${esc(p.name)}${p.area ? `<small>${esc(p.area)}</small>` : ''}</button>${places.length > 1 ? `<button class="x" data-x="${i}" aria-label="Remove ${esc(p.name)}">Remove</button>` : ''}</div>`).join('');
+  $('saved').innerHTML = places.map((p, i) => `<div class="row"><button data-go="${i}">${esc(p.name)}${p.area ? `<small>${esc(p.area)}${p.z && !p.area.includes(p.z) ? ' ' + esc(p.z) : ''}</small>` : ''}</button>${places.length > 1 ? `<button class="x" data-x="${i}" aria-label="Remove ${esc(p.name)}">Remove</button>` : ''}</div>`).join('');
 }
 function choose(i) { at = i; store.set('at', at); W = null; usual = null; aqi = null; alerts = []; err = ''; scrub = null; vd = 0; pv = null; openDay = selDay = 0; openHour = -1; drawAlert(); sheet('places', false); go('today'); drawToday(); load(); }
-function add(p) { if (!places.length) p = { ...p, area: p.name === 'Here' ? '' : p.name, name: 'Home' }; const j = places.findIndex((q) => key(q) === key(p)); if (j >= 0) return choose(j); places.push(p); store.set('places', places); $('found').innerHTML = ''; $('q').value = ''; say(''); choose(places.length - 1); }
-async function zip(z) { const r = await getJSON('https://api.zippopotam.us/us/' + z), q = r.places[0]; return { name: q['place name'], area: q['state abbreviation'] + ' ' + z, lat: +q.latitude, lon: +q.longitude }; }
+function add(p) { if (!places.length) p = { ...p, area: p.name === 'Here' ? '' : p.name, name: 'Home' }; const j = places.findIndex((q) => key(q) === key(p)); if (j >= 0) { if (p.z && !places[j].z) { places[j].z = p.z; if (places[j].name === 'Home') places[j].area = p.name; store.set('places', places); } return choose(j); } places.push(p); store.set('places', places); $('found').innerHTML = ''; $('q').value = ''; say(''); choose(places.length - 1); }
+async function zip(z) { const r = await getJSON('https://api.zippopotam.us/us/' + z), q = r.places[0], p = { lat: +q.latitude, lon: +q.longitude }, P = await near(p).catch(() => null); return { name: P?.city || q['place name'], area: q['state abbreviation'] + ' ' + z, ...p, z }; }
+/* Home sits in the middle of its ZIP code: the one in the link, or the one it was first set up with */
+async function settle() {
+  const p = places[0]; if (!p || p.name !== 'Home' || SAMPLE) return; const want = (location.hash.match(/^#(\d{5})$/) || [])[1]; if (p.z ? !want || p.z === want : p.sure && !want) return;
+  let q = null; if (want) { q = await zip(want).catch(() => null); if (!q || Math.hypot((q.lat - p.lat) * 69, (q.lon - p.lon) * 69 * Math.cos(q.lat * Math.PI / 180)) > 25) return; }
+  else { const P = await near(p).catch(() => null); if (!P?.city) return; let z = ''; try { z = (await getJSON(`https://api.zippopotam.us/us/${P.state}/${encodeURIComponent(p.area || P.city)}`)).places.find((x) => Math.abs(x.latitude - p.lat) < 6e-3 && Math.abs(x.longitude - p.lon) < 6e-3)?.['post code'] || ''; } catch {} q = { name: P.city, lat: p.lat, lon: p.lon, ...(z ? { z } : {}) }; }
+  if (places[0] !== p) return; const moved = key(q) !== key(p); places[0] = { name: 'Home', area: q.name, lat: q.lat, lon: q.lon, sure: 1, ...(q.z ? { z: q.z } : {}) }; store.set('places', places); drawPlaces(); if (moved && at === 0) choose(0); else if (W) drawToday();
+}
 let found = [];
 $('find').onsubmit = async (e) => {
   e.preventDefault(); const q = $('q').value.trim(); if (!q) return;
@@ -1505,7 +1550,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) stopD
   playLabel(); go('today'); scene(12, 1); fit();
   const z = (location.hash.match(/^#(\d{5})$/) || [])[1];
   if (!places.length && z) { try { add({ ...(await zip(z)) }); return; } catch {} }
-  if (!places.length) { drawToday(); drawPlaces(); sheet('places', true); } else load();
+  if (!places.length) { drawToday(); drawPlaces(); sheet('places', true); } else { load(); settle(); }
 })();
 }
 </script>
