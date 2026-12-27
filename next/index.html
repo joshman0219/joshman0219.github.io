@@ -735,9 +735,9 @@ function rainStory() {
 function sayNow(st, L) {
   const seg = Array.from({ length: 48 }, (_, i) => L.v.slice(i * 5, i * 5 + 5).reduce((a, x) => a + x, 0) / 5), c = (r) => !r ? 0 : r < 2.54 ? 1 : r < 7.62 ? 2 : 3, r0 = seg[0], w = hard(r0, st.k === 'snow'), stop = L.gaps[0]?.[0];
   const up = seg.findIndex((x, i) => i > 1 && i < 47 && c(x) > c(r0) && x >= r0 * 1.6 && seg[i + 1] >= r0 * 1.6), down = c(r0) < 2 ? -1 : seg.findIndex((x, i) => i > 1 && i < 46 && c(x) < c(r0) && [x, seg[i + 1], seg[i + 2]].every((y) => y <= r0 * .65)), h = hourStory(), far = h.on && h.e != null && h.e - W.N > 4;
-  const end = stop != null ? { e: W.N + Math.max(1, Math.ceil(W.h % 1 + stop / 60)), ...(stop < 115 ? { soon: Math.max(5, stop) } : {}) } : far ? { e: h.e } : { radar: true, long: true, over2: true };
+  const end = stop != null ? { e: W.N + Math.max(1, Math.ceil(W.h % 1 + stop / 60)), ...(stop < 115 ? { soon: Math.max(5, stop) } : { at: rTop(stop) }) } : far ? { e: h.e } : { radar: true, long: true, over2: true };
   const text = up > 0 && up < 30 && (stop == null || up * 5 < stop) ? `${w} now, heavier around ${rTop(up * 5)}.` : stop != null && stop < 115 ? `${w} now, stopping in about ${mins(stop)}.` : down > 0 && down < 24 ? `${w} now, lighter around ${rTop(down * 5)}.`
-    : stop != null ? `${w} until about ${rTop(stop)}.` : far ? (h.e - W.N >= 30 ? `${w} now, on and off for the next day or so.` : `${w} until about ${when(h.e)}.`) : `${w} for at least the next 4 hours.`;
+    : stop != null ? `${w} until about ${rTop(stop).replace(/^12\u00a0?\s?AM$/, 'midnight')}.` : far ? (h.e - W.N >= 30 ? `${w} now, on and off for the next day or so.` : `${w} until about ${when(h.e)}.`) : `${w} for at least the next 4 hours.`;
   return { on: true, k: st.k, ...end, text };
 }
 function rainStory0() {
@@ -871,7 +871,7 @@ function drawToday() {
   $('scrub').setAttribute('aria-valuetext', clock(h) + ', ' + $('temp').textContent);
   const [sr, ss] = W.sun[W.D0], nx = story.on ? story.e : story.s;
   let nt = 'Not soon';
-  if (story.radar) nt = story.over2 ? 'Over 2 hours' : story.long ? 'Over an hour' : 'See radar'; else if (story.near) nt = 'Nearby';
+  if (story.at) nt = story.at; else if (story.radar) nt = story.over2 ? 'Over 2 hours' : story.long ? 'Over an hour' : 'See radar'; else if (story.near) nt = 'Nearby';
   else if (story.soon != null) nt = story.soon < 5 ? 'Any minute' : `In ${Math.max(5, R(story.soon / 5) * 5)} min`;
   else if (nx != null) { const d = Math.floor(nx / 24) - W.D0; nt = d === 0 || (d === 1 && nx % 24 < 5) ? (nx % 24 ? clock(nx % 24) : 'Midnight') : d === 1 ? 'Tomorrow' : d < 7 ? wd(parse(W.daily.time[W.D0 + d])) : MO[new Date(parse(W.daily.time[W.D0 + d])).getUTCMonth()].slice(0, 3) + ' ' + new Date(parse(W.daily.time[W.D0 + d])).getUTCDate(); }
   const sunNext = W.h < sr ? ['Sunrise', sr] : W.h < ss ? ['Sunset', ss] : ['Sunrise', (W.sun[W.D0 + 1] || W.sun[W.D0])[0]];
@@ -882,7 +882,7 @@ function drawToday() {
     const wind = R(live ? W.current.wind_speed_10m : lerpH('wind_speed_10m', h));
     $('story').textContent = vd ? `${wd(dayMs())}: ${dayInfo(d).say}` : story.text; $('strip').innerHTML = vd ? '' : soonStrip(); const lf = lightFact(dayMs(), W.sun[d][1], live ? h : 0), mf = [...lf, ...moonFacts(d).slice(0, lf.length ? 1 : 2)];
     const x = vd && dayInfo(d), deg = (v) => R(v) + '°';
-    const F = vd ? [[`${KW[x.k]} chance`, x.p + '%'], ['High and low', `${x.hi}° / ${x.lo}°`], [`Feels like, ${clock(h)}`, deg(lerpH('apparent_temperature', h))], [`Humidity, ${clock(h)}`, R(lerpH('relative_humidity_2m', h)) + '%'], [`Wind, ${clock(h)}`, `${wind} mph`], ['Strongest gust', `${gust} mph`], ['Peak sun (UV)', uvSay], ['Sunset', sunT(W.sun[d][1])], ...(bo ? [bo] : [])] : [[story.on ? `${kw} ends` : `Next ${(story.k ? kw : 'rain').toLowerCase()}`, nt], bo || ['Best walk', '–'], ['High and low', `${R(D.temperature_2m_max[d])}° / ${R(D.temperature_2m_min[d])}°`], ['Feels like', R(live && fresh() ? W.current.apparent_temperature : lerpH('apparent_temperature', h)) + '°'], ['Wind', `${wind} mph`], ['Strongest gust', `${gust} mph`], ['Humidity', R(live ? W.current.relative_humidity_2m : lerpH('relative_humidity_2m', h)) + '%'], ['Air quality', air(aqi)], ['Peak sun (UV)', uvSay], [sunNext[0], sunT(sunNext[1])]];
+    const F = vd ? [[`${KW[x.k]} chance`, x.p + '%'], ['High and low', `${x.hi}° / ${x.lo}°`], [`Feels like, ${clock(h)}`, deg(lerpH('apparent_temperature', h))], [`Humidity, ${clock(h)}`, R(lerpH('relative_humidity_2m', h)) + '%'], [`Wind, ${clock(h)}`, `${wind} mph`], ['Strongest gust', `${gust} mph`], ['Peak sun (UV)', uvSay], ['Sunset', sunT(W.sun[d][1])], ...(bo ? [bo] : [])] : [[story.on ? `${kw} end${kw.endsWith('s') ? '' : 's'}` : `Next ${(story.k ? kw : 'rain').toLowerCase()}`, nt], bo || ['Best walk', '–'], ['High and low', `${R(D.temperature_2m_max[d])}° / ${R(D.temperature_2m_min[d])}°`], ['Feels like', R(live && fresh() ? W.current.apparent_temperature : lerpH('apparent_temperature', h)) + '°'], ['Wind', `${wind} mph`], ['Strongest gust', `${gust} mph`], ['Humidity', R(live ? W.current.relative_humidity_2m : lerpH('relative_humidity_2m', h)) + '%'], ['Air quality', air(aqi)], ['Peak sun (UV)', uvSay], [sunNext[0], sunT(sunNext[1])]];
     $('facts').innerHTML = [...F, ...mf].map(([a, b]) => `<div><span>${a}</span><b>${esc(b)}</b></div>`).join('');
   }
   $('radar').hidden = !hasRadar();
