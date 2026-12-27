@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#101b3f">
 <link rel="apple-touch-icon" href="../icon.png">
 <link rel="icon" href="../icon.png">
-<link rel="modulepreload" href="world.js?v=28"><link rel="modulepreload" href="../vendor/three.module.min.js">
+<link rel="modulepreload" href="world.js?v=29"><link rel="modulepreload" href="../vendor/three.module.min.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#101b3f;--soft:#d5dcf2;--g:22px;--top:calc(env(safe-area-inset-top) + 10px)}
@@ -163,6 +163,7 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 <button id="more">Wind, humidity and more<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
 </div>
 <div id="tip" role="status"></div><div id="count" role="status" aria-live="polite"></div><button id="skip">Tap to skip</button>
+<div id="note" role="status" hidden></div>
 <div id="ztop" inert><b id="ztime"></b><span id="ztemp"></span></div>
 <div id="zbar" inert><button id="zplay"></button><button id="znext" hidden></button><button id="zout">Zoom out</button></div></div>
 <div class="pane" id="two"><header><h2 id="story"></h2><button id="up" aria-label="Back up"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></header><div id="strip"></div><div class="facts" id="facts"></div></div></div>
@@ -246,6 +247,8 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 .counting #one .now{opacity:0;visibility:hidden}
 .xtra .acts{display:flex;gap:4px;flex:none}.xtra .acts button{height:44px;padding:0 14px;border-radius:14px;background:#2a3870;color:#fff;font-size:16px;font-weight:500}.xtra .acts .rm{background:none;color:var(--soft);padding:0 4px 0 10px}
 .ages{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}.ages button{height:52px;border-radius:14px;background:#2a3870;color:#fff;font-size:20px;font-weight:600;text-align:center}.ages+p{min-height:0}
+#carry{margin-top:24px}#carry h3{font-size:18px;font-weight:600}#carry p{margin-top:4px}#carry .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}#carry .two .btn{padding:0 8px}#lcopy[hidden]+#lpaste{grid-column:1/-1}#lbox{font:inherit;width:100%;height:50px;border:0;border-radius:14px;padding:0 16px;margin-top:8px;background:#fff;color:var(--ink);font-size:17px}#lbox[hidden]{display:none}#carry #lmsg{color:#fff;font-size:16px;margin-top:10px}#lmsg:empty{display:none}
+#note{position:absolute;z-index:9;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);padding:13px 20px;border-radius:24px;background:#fff;color:var(--ink);font-weight:600;font-size:16px;white-space:nowrap;box-shadow:0 6px 24px rgba(16,27,63,.3)}#note[hidden]{display:none}
 #dform p{margin:2px 0 0;color:#ffb4a8}#dform p:empty{display:none}#dform [hidden]{display:none}
 #znext[hidden]{display:none}
 #dform{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}#dform .w{grid-column:1/-1}#dform select,#dform input{font:inherit;appearance:none;-webkit-appearance:none;width:100%;height:50px;border:0;border-radius:14px;padding:0 16px;background:#fff;color:var(--ink);font-size:17px}
@@ -267,8 +270,11 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 <div class="row" style="border:0"><span>Opening<small>The slow pull back from your house when you open the app. Tap anywhere to skip it.</small></span></div>
 <div class="seg" id="xopen" role="radiogroup" aria-label="Play the opening"><button role="radio" data-o="day">Once a day</button><button role="radio" data-o="always">Every time</button><button role="radio" data-o="never">Never</button></div>
 <button class="btn q" id="xplay">Play it now</button></div>
-<div class="xtra" id="xspec"><h2>Special days</h2><p>The block dresses up on these days. Dates you add stay on this phone.</p><div id="xdays"></div>
-<form id="dform"><select id="dkind" class="w" aria-label="What to celebrate"><option value="love">Anniversary</option><option value="party">Birthday</option><option value="kid">Our daughter’s birthday</option></select><input id="dname" class="w" aria-label="Whose birthday" placeholder="Whose birthday?" autocomplete="off" maxlength="18" hidden><select id="dmon" aria-label="Month"></select><select id="dday" aria-label="Day"></select><select id="dyear" class="w" aria-label="Year she was born" hidden></select><p id="derr" class="w" role="alert"></p><button class="btn w">Add this day</button></form></div>
+<div class="xtra" id="xspec"><h2>Special days</h2><p>The block dresses up on these days. They stay saved in this copy of the app through every update.</p><div id="xdays"></div>
+<form id="dform"><select id="dkind" class="w" aria-label="What to celebrate"><option value="love">Anniversary</option><option value="party">Birthday</option><option value="kid">Our daughter’s birthday</option></select><input id="dname" class="w" aria-label="Whose birthday" placeholder="Whose birthday?" autocomplete="off" maxlength="18" hidden><select id="dmon" aria-label="Month"></select><select id="dday" aria-label="Day"></select><select id="dyear" class="w" aria-label="Year she was born" hidden></select><p id="derr" class="w" role="alert"></p><button class="btn w">Add this day</button></form>
+<div id="carry"><h3>Use them on another copy</h3><p>Safari, your Home Screen icon and another phone each keep their own days. Your link carries them across. Anyone who has the link can see the dates in it.</p>
+<div class="two"><button class="btn q" id="lcopy">Copy my link</button><button class="btn q" id="lpaste">Paste my link</button></div>
+<input id="lbox" aria-label="Your link" autocomplete="off" autocapitalize="off" spellcheck="false" hidden><p id="lmsg" role="status"></p></div></div>
 <div class="xtra" id="xgrow"><h2>Growing up</h2><p id="gsay"></p><div class="ages" id="ages"></div></div>
 <div class="xtra" id="xfun"><h2>Out in the weather</h2><p>On their own, your family heads outside when the weather is right for it.</p><div id="xouts"></div></div>
 <div class="xtra" id="xtrad"><h2>Your traditions</h2><p>These follow the Hebrew calendar, so the dates are right every year.</p><div id="xfeasts"></div></div>
@@ -313,7 +319,7 @@ const $ = (id) => document.getElementById(id), all = (s, r = document) => [...r.
 const SAMPLE = window.WX_SAMPLE || null;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), R = Math.round;
-const store = { get(k) { try { return JSON.parse(localStorage.getItem('wx.' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('wx.' + k, JSON.stringify(v)); } catch {} } };
+const store = { get(k) { try { return JSON.parse(localStorage.getItem('wx.' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('wx.' + k, JSON.stringify(v)); return true; } catch { return false; } } };
 const HR = 36e5, DAY = 864e5;
 
 /* ---------- time: every time is the place's own clock, held as if it were UTC ---------- */
@@ -734,7 +740,29 @@ function paintSky(ph, gloom, night, cl) {
 }
 
 /* ---------- special days: what the block wears, by date ---------- */
-let days = store.get('days') || []; const isLove = (x) => x.k === 'love', isKid = (x) => x.k === 'kid', ord = (n) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+let days = store.get('days') || [];
+/* the personal link: the place, to about half a mile, and the days, after the # so they are never sent to a server */
+const HAS = /#my=([\w-]+)/, pack = (o) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const myLink = () => { const p = places[0]; return `${location.origin}/#my=${pack({ p: p && [p.name, p.area || '', +p.lat.toFixed(2), +p.lon.toFixed(2)], d: days.map((x) => [x.k, x.n || '', x.m, x.d, x.y || 0]) })}`; };
+function unpack(text) {
+  const c = (String(text).match(HAS) || [])[1]; if (!c) return null;
+  try {
+    const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g, '+').replace(/_/g, '/')), (x) => x.charCodeAt(0)))), int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b, now = new Date().getFullYear();
+    const d = (Array.isArray(o.d) ? o.d : []).slice(0, 60).filter((x) => Array.isArray(x) && ['love', 'party', 'kid'].includes(x[0]) && int(x[2], 0, 11) && int(x[3], 1, new Date(Date.UTC(2024, x[2] + 1, 0)).getUTCDate()) && (x[0] !== 'kid' || int(x[4], now - 60, now))).map(([k, n, m, day, y]) => ({ k, n: k === 'love' ? '' : String(n || '').slice(0, 18), m, d: day, ...(k === 'kid' ? { y } : {}) }));
+    const q = Array.isArray(o.p) && Math.abs(o.p[2]) <= 90 && Math.abs(o.p[3]) <= 180 && Number.isFinite(o.p[2]) && Number.isFinite(o.p[3]) ? { name: String(o.p[0] || 'Home').slice(0, 40), area: String(o.p[1] || '').slice(0, 60), lat: o.p[2], lon: o.p[3] } : null;
+    return { c, d, p: q };
+  } catch { return null; }
+}
+/* the link's days join the ones already here. One anniversary, one daughter, and one birthday for each name */
+const sameDay = (a, b) => a.k === b.k && (a.k !== 'party' || (a.n || b.n ? a.n.toLowerCase() === b.n.toLowerCase() : a.m === b.m && a.d === b.d));
+function takeIn(l) { days = days.filter((x) => !l.d.some((y) => sameDay(x, y))).concat(l.d); const ok = store.set('days', days); store.set('link', l.c); navigator.storage?.persist?.().catch(() => {}); return ok; }
+let noteT = 0; const note = (t) => { $('note').textContent = t; $('note').hidden = false; clearTimeout(noteT); noteT = setTimeout(() => { $('note').hidden = true; }, 5000); };
+const cameIn = (l) => l.d.length ? note(l.d.length === 1 ? 'Your special day is here' : `Your ${l.d.length} special days are here`) : 0;
+/* a Home Screen icon made from the link opens with it every time, so it is only read once, unless this copy has lost its days */
+{ const l = SAMPLE ? null : unpack(location.hash); if (l) { if (!places.length && l.p) { places.push(l.p); store.set('places', places); } if (store.get('link') !== l.c || !store.get('days')) { takeIn(l); setTimeout(cameIn, 2500, l); } } }
+addEventListener('hashchange', () => { const l = unpack(location.hash); if (!l) return; takeIn(l); if (!places.length && l.p) { places.push(l.p); store.set('places', places); choose(0); } drawDays(); if (W) drawToday(); cameIn(l); });
+addEventListener('storage', (e) => { if (e.key === 'wx.days') { days = store.get('days') || []; drawDays(); if (W) drawToday(); } });
+const isLove = (x) => x.k === 'love', isKid = (x) => x.k === 'kid', ord = (n) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 /* how old she is on the day being shown: whole years, then the part of a year since her birthday */
 function ageOn(ms) { const k = days.find(isKid); if (!k) return null; const d = new Date(ms), y = d.getUTCFullYear(), b = (n) => Date.UTC(n, k.m, k.d); let n = y - k.y; if (b(y) > ms) n--; return n < 0 ? 0 : n + (ms - b(k.y + n)) / (b(k.y + n + 1) - b(k.y + n)); }
 const ageSay = (ms) => { const k = days.find(isKid), a = ageOn(ms), d = new Date(ms); if (a >= 2) return `${Math.floor(a)} years old`; const m = (d.getUTCFullYear() - k.y) * 12 + d.getUTCMonth() - k.m - (d.getUTCDate() < k.d ? 1 : 0); return m < 1 ? 'Just born' : a >= 1 ? '1 year old' : `${m} month${m > 1 ? 's' : ''} old`; };
@@ -970,7 +998,7 @@ function fit() {
 { const o = new ResizeObserver(fit); o.observe($('one')); if (SIZE > 1) { o.observe($('line')); o.observe($('walk')); } } document.fonts?.ready.then(fit);
 new IntersectionObserver((e) => { seen = e[0].isIntersecting; alive(); }, { root: $('snap'), threshold: .02 }).observe($('world'));
 let opening = false, waiting = false, counting = false, how = store.get('open') || 'day', leftAt = 0; const dayKey = () => new Date().toDateString();
-const due = () => !quietMo.matches && danger() < 2 && !counting && how !== 'never' && (places.length > 0 || /^#\d{5}$/.test(location.hash)) && (how === 'always' || store.get('opened') !== dayKey());
+const due = () => !quietMo.matches && danger() < 2 && !counting && how !== 'never' && (places.length > 0 || /^#(\d{5}$|my=)/.test(location.hash)) && (how === 'always' || store.get('opened') !== dayKey());
 function reveal() { opening = waiting = false; $('app').classList.remove('opening', 'hush'); for (const el of [all('.now')[0], $('dock'), $('nav')]) el.inert = zoomed; }
 function openShow() { if (!world) return; waiting = false; opening = true; store.set('opened', dayKey()); zoomUi(false); stopDay(); $('snap').scrollTop = 0; $('app').classList.add('opening'); for (const el of [all('.now')[0], $('dock'), $('nav')]) el.inert = true; fit(); alive(); world.movie((q) => { if (q > .8 && opening) reveal(); }, reveal); $('app').classList.remove('hush'); }
 /* any touch, or Escape, ends it early and does nothing else */
@@ -979,7 +1007,7 @@ document.addEventListener('keydown', (e) => { if (opening && ['Escape', 'Enter',
 if (due()) { waiting = true; $('app').classList.add('opening', 'hush'); setTimeout(() => { if (waiting) { reveal(); world?.intro(); alive(); } }, 9e3); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { leftAt = Date.now(); return; } if (world && !opening && view === 'today' && !vd && !pv && all('.sheet').every((x) => x.hidden) && due() && (how === 'day' || Date.now() - leftAt > 6e4)) openShow(); });
 const flat = () => { world = null; reveal(); $('app').classList.add('flat'); $('two').style.background = 'var(--ground)'; for (const v of ['--tf', '--bf', '--bi', '--tp', '--bp', '--rule']) $('app').style.removeProperty(v); if (W) drawToday(); else scene(12, 1); };
-import('./world.js?v=28').then((m) => { world = m.createWorld($('world')); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (!waiting) { world.intro(); alive(); return; } const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
+import('./world.js?v=29').then((m) => { world = m.createWorld($('world')); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (!waiting) { world.intro(); alive(); return; } const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
 /* touch: one finger turns the block; pinch or double tap zooms in, then one finger moves around and a twist turns it */
 let zoomed = false;
 function zoomUi(on) {
@@ -1127,7 +1155,7 @@ function newYearShow() {
   const go2 = () => countTo(Date.now() + 10400, (n) => { world?.fest({ theme: 'gold', text: '', drop: 1 - n / 10, fire: .12 }); }, () => { preview(0, 1, .02); cheer(y); }); if (quietMo.matches) go2(); else clear0 = setTimeout(go2, 1500);
 }
 const say = (t) => { $('msg').textContent = t; };
-import('./extras.js?v=28').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
+import('./extras.js?v=29').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
 /* phones only let sound start from a touch, so when it's on, the first touch wakes it */
 let armed = false; function armSound() { if (armed || !X) return; armed = true; const f = () => { if (!store.get('sound')) return; if (!snd) { try { snd = X.sound(); } catch { return; } snd.set(air2); snd.live(view === 'today' && !document.hidden); snd.on(true); } snd.wake(); }; for (const t of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(t, f, { passive: true }); }
 const drawExtras = () => { $('xsound').setAttribute('aria-checked', !!store.get('sound')); all('#xopen button').forEach((b) => { b.setAttribute('aria-checked', b.dataset.o === how); }); $('xtra').hidden = $('xspec').hidden = $('xgrow').hidden = $('xfun').hidden = $('xtrad').hidden = !places.length || $('app').classList.contains('flat'); drawDays(); };
@@ -1135,6 +1163,7 @@ const drawExtras = () => { $('xsound').setAttribute('aria-checked', !!store.get(
 function drawDays() {
   const row = (t, sub, go, rm) => `<div class="row"><span>${t}<small>${sub}</small></span><span class="acts"><button data-see="${go}">See it</button>${rm == null ? '' : `<button class="rm" data-rm="${rm}" aria-label="Remove ${t}">Remove</button>`}</span></div>`;
   $('xdays').innerHTML = days.map((x, i) => row(isLove(x) ? 'Anniversary' : `${esc(x.n) || (isKid(x) ? 'Our daughter' : 'Birthday')}${x.n || isKid(x) ? '’s birthday' : ''}`, isKid(x) ? `${MO[x.m]} ${x.d}, ${x.y}. ${ageSay(today0())}` : `${MO[x.m]} ${x.d}`, i, i)).join('') + row('New Year’s Eve', 'Countdown, a peach drop and fireworks', 'ny') + row('Fourth of July', 'Fireworks after dark', 'july') + row('Severe weather', 'A dark, windy sky during a real storm or tornado warning', 'storm');
+  $('lcopy').hidden = !days.length;
   const k = days.find(isKid), a = k && ageOn(today0()), nm = k?.n || 'She', nx = !k ? '' : a < 1 ? `${nm} climbs out of the stroller on ${MO[k.m]} ${k.d}, her first birthday.` : a < 3 ? `${nm} walks between you now. At 3 she’ll run ahead.` : a < 6 ? `${nm} runs ahead of you now. At 6 she gets a bike.` : a < 10 ? `${nm} rides her bike now. At 10 she gets a scooter.` : `${nm} rides her scooter ahead of you now.`;
   $('gsay').textContent = k ? nx + ' Pick an age to see her:' : 'Add your daughter’s birthday above, and she’ll grow up on the block along with her. Pick an age to see her:';
   $('ages').innerHTML = Object.keys(AGES).map((n) => `<button data-age="${n}" aria-label="See her at age ${n}">${n}</button>`).join('');
@@ -1152,7 +1181,7 @@ $('xfeasts').onclick = (e) => {
   if (k === 'shabbat') return see(t + ((5 - new Date(t).getUTCDay() + 7) % 7) * DAY, dusk(.7)); const f = nextFeast(k); if (k === 'rosh') see(f, 15); else if (k === 'purim') see(f, 14); else if (k === 'hanukkah') see(f + 3 * DAY, dusk(1.2)); else see(f - DAY, dusk(.8));
 };
 $('xdays').onclick = (e) => {
-  const b = e.target.closest('button'); if (!b || !W) return; if (b.dataset.rm) { days.splice(+b.dataset.rm, 1); store.set('days', days); drawDays(); drawToday(); return; }
+  const b = e.target.closest('button'); if (!b || !W) return; if (b.dataset.rm) { days.splice(+b.dataset.rm, 1); store.set('days', days); $('lmsg').textContent = ''; drawDays(); drawToday(); return; }
   const k = b.dataset.see; sheet('places', false); if (k === 'ny') return newYearShow(); if (k === 'july') return preview(6, 4, 21.6); if (k === 'storm') { const d = new Date(parse(W.daily.time[W.D0])); return preview(d.getUTCMonth(), d.getUTCDate(), 15, { storm: true }); }
   const x = days[+k]; preview(x.m, x.d, 11);
 };
@@ -1160,7 +1189,12 @@ $('dmon').innerHTML = MO.map((m, i) => `<option value="${i}">${m}</option>`).joi
 const fillDays = () => { const n = new Date(Date.UTC(2024, +$('dmon').value + 1, 0)).getUTCDate(), v = Math.min(+$('dday').value || 1, n); $('dday').innerHTML = Array.from({ length: n }, (_, i) => `<option>${i + 1}</option>`).join(''); $('dday').value = v; }; fillDays(); $('dmon').onchange = fillDays;
 $('dkind').onchange = () => { const k = $('dkind').value; $('dname').hidden = k === 'love'; $('dname').placeholder = k === 'kid' ? 'Her name' : 'Whose birthday?'; $('dname').setAttribute('aria-label', $('dname').placeholder); $('dyear').hidden = k !== 'kid'; $('derr').textContent = ''; };
 { const y = new Date().getFullYear(); $('dyear').innerHTML = Array.from({ length: 18 }, (_, i) => `<option>${y - i}</option>`).join(''); }
-$('dform').onsubmit = (e) => { e.preventDefault(); const k = $('dkind').value, kid = k === 'kid' ? { y: +$('dyear').value } : {}; if (kid.y && Date.UTC(kid.y, +$('dmon').value, +$('dday').value) > today0()) { $('derr').textContent = 'That date hasn’t happened yet. Check the year.'; return; } $('derr').textContent = ''; days = days.filter((x) => !(k === 'love' && isLove(x)) && !(k === 'kid' && isKid(x))); days.push({ k, n: k === 'love' ? '' : $('dname').value.trim(), m: +$('dmon').value, d: +$('dday').value, ...kid }); store.set('days', days); $('dname').value = ''; $('dname').blur(); drawDays(); if (W) drawToday(); $('xdays').firstElementChild.scrollIntoView({ block: 'center', behavior: quietMo.matches ? 'auto' : 'smooth' }); };
+$('dform').onsubmit = (e) => { e.preventDefault(); const k = $('dkind').value, kid = k === 'kid' ? { y: +$('dyear').value } : {}; if (kid.y && Date.UTC(kid.y, +$('dmon').value, +$('dday').value) > today0()) { $('derr').textContent = 'That date hasn’t happened yet. Check the year.'; return; } $('derr').textContent = ''; days = days.filter((x) => !(k === 'love' && isLove(x)) && !(k === 'kid' && isKid(x))); days.push({ k, n: k === 'love' ? '' : $('dname').value.trim(), m: +$('dmon').value, d: +$('dday').value, ...kid }); if (!store.set('days', days)) $('derr').textContent = 'This browser isn’t letting the app save, so this day will be gone when you close it. A private tab can do that.'; navigator.storage?.persist?.().catch(() => {}); $('lmsg').textContent = ''; $('dname').value = ''; $('dname').blur(); drawDays(); if (W) drawToday(); $('xdays').firstElementChild.scrollIntoView({ block: 'center', behavior: quietMo.matches ? 'auto' : 'smooth' }); };
+const linkSay = (t) => { $('lmsg').textContent = t; };
+const linkIn = (t) => { const l = unpack(t); if (!l || !l.d.length) return false; const ok = takeIn(l); $('lbox').hidden = true; $('lbox').value = ''; drawDays(); if (W) drawToday(); linkSay(!ok ? 'Your days are here for now, but this browser isn’t letting the app save them. A private tab can do that.' : l.d.length === 1 ? 'Added 1 day. It’s saved here now.' : `Added ${l.d.length} days. They’re saved here now.`); return true; };
+$('lcopy').onclick = async () => { const t = myLink(); $('lbox').hidden = true; try { await navigator.clipboard.writeText(t); linkSay('Copied. On the other copy, tap Paste my link. On another phone, open the link and add it to the Home Screen.'); } catch { $('lbox').hidden = false; $('lbox').value = t; $('lbox').focus(); $('lbox').select(); linkSay('Copy the link from the box above.'); } };
+$('lpaste').onclick = async () => { linkSay(''); let t = null; try { t = await navigator.clipboard.readText(); } catch {} if (t != null && linkIn(t)) return; $('lbox').hidden = false; $('lbox').value = ''; $('lbox').placeholder = 'Paste your link here'; $('lbox').focus(); linkSay(t ? 'What you copied isn’t your link. On the copy that has your days, tap Copy my link, then paste it here.' : 'Press and hold the box above, then tap Paste.'); };
+$('lbox').oninput = () => { const t = $('lbox').value.trim(); if (t && t !== myLink() && !linkIn(t)) linkSay('That isn’t your link. On the copy that has your days, tap Copy my link, then paste it here.'); };
 $('xsound').onclick = () => { const v = !store.get('sound'); store.set('sound', v); drawExtras(); if (v) { armSound(); if (snd) snd.on(true); } else snd?.on(false); };
 $('xopen').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; how = b.dataset.o; store.set('open', how); drawExtras(); };
 $('xplay').onclick = () => { sheet('places', false); vd = 0; pv = null; scrub = null; go('today'); if (W) drawToday(); if (quietMo.matches) return; openShow(); };
