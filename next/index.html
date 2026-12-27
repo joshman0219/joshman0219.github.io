@@ -12,12 +12,12 @@
 <meta name="theme-color" content="#101b3f">
 <link rel="apple-touch-icon" href="../icon.png">
 <link rel="icon" href="../icon.png">
-<link rel="modulepreload" href="world.js?v=31"><link rel="modulepreload" href="../vendor/three.module.min.js">
+<link rel="modulepreload" href="world.js?v=32"><link rel="modulepreload" href="../vendor/three.module.min.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#101b3f;--soft:#d5dcf2;--g:22px;--top:calc(env(safe-area-inset-top) + 10px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;overscroll-behavior:none}
+html{background:var(--ink)}html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
 body{font:400 16px/1.35 Gabarito,ui-rounded,system-ui,sans-serif;color:#fff;-webkit-text-size-adjust:100%}
 button,input{font:inherit;color:inherit}
 button{background:none;border:0;margin:0;padding:0;text-align:left;cursor:pointer}
@@ -176,9 +176,34 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 .hh svg.r,.open svg.r,#sel svg.r{position:absolute;left:0;bottom:0;width:100%;height:104px}
 .hh h1{position:relative;font-size:30px;line-height:1.08;font-weight:600;letter-spacing:-.015em;text-wrap:balance}
 .hh p{position:relative;font-size:17px;margin-top:8px}
-.soon{position:relative;display:flex;align-items:flex-end;gap:5px;height:44px;margin-top:12px}.soon i{flex:1;border-radius:4px;background:#8fd0ff;min-height:4px}.soon i.d{background:rgba(255,255,255,.3)}
+#hourly{overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}#hourly::-webkit-scrollbar{display:none}#hourly>*{flex:none}#hours{overflow:visible}
+#hourly::before{content:'';flex:none;position:sticky;top:0;z-index:3;height:env(safe-area-inset-top);margin-bottom:calc(env(safe-area-inset-top) * -1);background:var(--htop,var(--ink))}
+.hh.ring{padding-bottom:34px;text-align:center}.hh.ring p{text-wrap:balance;margin-top:10px}.hh.ring h1{max-width:15.5em;margin-inline:auto}
+#dial{position:relative;display:block;width:min(100%,348px,max(328px,43vh));aspect-ratio:1;margin:8px auto 0;text-align:center;border-radius:50%;-webkit-tap-highlight-color:transparent;transition:transform .18s}#dial:active{transform:scale(.975)}#dial:focus-visible{outline-offset:2px;border-radius:50%}
+#dial svg.d{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#dial .tr{stroke:#fff;stroke-opacity:.17}#dial .tk{transform-box:view-box;transform-origin:50% 50%}
+#dial text{fill:#fff;font:600 12.5px Gabarito,ui-rounded,system-ui,sans-serif;text-anchor:middle}#dial text.o{font-weight:500;fill-opacity:.86}
+#dial .hole{position:absolute;inset:21.6%;border-radius:50%;overflow:hidden;background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.05) 55%,rgba(8,16,44,.2));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.09),0 14px 34px rgba(8,16,44,.22)}
+#dial .hole canvas{position:absolute;inset:0;width:100%;height:100%}
+#dial .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:2px;text-shadow:0 1px 10px rgba(10,20,52,.35)}
+#dial .in i{font-style:normal;font-weight:600;font-size:16px;display:flex;align-items:center;gap:6px}#dial .in b{font-weight:600;font-size:68px;line-height:.96;letter-spacing:-.045em;margin-left:.2em}#dial .in span{font-size:15px;margin-top:3px}
+#dial .go{margin-top:11px;height:34px;padding:0 9px 0 15px;border-radius:17px;background:#fff;color:var(--ink);font-weight:600;font-size:15px;display:flex;align-items:center;gap:2px;text-shadow:none}
+@media (prefers-reduced-motion:no-preference){.fresh #dial .tk{animation:tk .62s cubic-bezier(.2,.9,.3,1.18) both;animation-delay:calc(var(--n) * 9ms)}@keyframes tk{from{opacity:0;stroke-dashoffset:var(--l)}}.fresh #dial .hole{animation:hole .5s ease-out both}@keyframes hole{from{opacity:0;transform:scale(.94)}}
+.up #rbars rect{animation:rb .55s cubic-bezier(.2,.9,.3,1.1) both;animation-delay:calc(var(--n) * 8ms);transform-box:fill-box;transform-origin:50% 100%}@keyframes rb{from{transform:scaleY(0)}}}
+.hh.calm .hrow{position:relative;display:flex;align-items:center;gap:16px}.hh.calm .hrow>div{flex:1;min-width:0}.hh.calm p{text-wrap:balance}
+.hh.calm #dial{flex:none;width:92px;margin:0}.hh.calm #dial .hole{inset:19%;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+/* the rain page */
+#rpage{padding:0;background:var(--ink);color:#fff;--rule:rgba(255,255,255,.24)}#rpage.dry #rchart{max-height:280px}#rpage.dry #rsky::after{height:62%}#rpage>*{position:relative;flex:none}
+#rsky{position:absolute!important;inset:0 0 auto;height:68%;min-height:480px;overflow:hidden}#rsky canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.62;-webkit-mask:linear-gradient(#000 45%,transparent 88%);mask:linear-gradient(#000 45%,transparent 88%)}#rsky::after{content:'';position:absolute;inset:auto 0 0;height:240px;background:linear-gradient(rgba(16,27,63,0),var(--ink))}
+#rpage header{padding:calc(var(--top) + 2px) var(--g) 0;margin:0;align-items:flex-start}#rpage h1{text-wrap:balance;letter-spacing:-.015em}#rpage header button{height:44px;padding:0 18px;border-radius:22px;background:#fff;color:var(--ink);font-size:16px;margin-top:-4px}
+#rread{padding:0 var(--g);margin-top:26px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}#rread p{font-size:16px}#rread b{display:block;font-weight:600;font-size:38px;line-height:1.02;letter-spacing:-.025em}#rread .rt{text-align:right;white-space:nowrap}#rread .rt b{font-size:22px;letter-spacing:-.01em}
+#rchart{margin:14px var(--g) 0;max-height:400px;touch-action:pan-y;cursor:ew-resize;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#rpage>#rchart{flex:1 0 214px;min-height:214px}#rchart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#rchart:focus-visible{outline-offset:6px;border-radius:8px}
+#rchart text{font:500 13px Gabarito,ui-rounded,system-ui,sans-serif;fill:#fff}#rchart .lv{fill-opacity:.82}#rchart .ln{stroke:#fff;stroke-opacity:.2}#rbars rect{transition:opacity .12s}
+#rnote{padding:0 var(--g);margin-top:14px;font-size:15px;color:#e8edfb}
+#rpage .facts{padding:0 var(--g);margin-top:18px}#rmap{margin:24px var(--g) calc(env(safe-area-inset-bottom) + 24px)}
+.soon{position:relative;display:flex;align-items:flex-end;gap:3px;height:44px;margin-top:12px}.soon i{flex:1;border-radius:4px;background:#8fd0ff;min-height:4px}.soon i.d{background:rgba(255,255,255,.3)}
 .sl{position:relative;display:flex;justify-content:space-between;font-size:13px;margin-top:4px}
-.dayhead{position:sticky;top:0;z-index:1;height:42px;padding:0 var(--g);display:flex;align-items:center;font-size:17px;font-weight:600;background:var(--ink)}
+.dayhead{position:sticky;top:env(safe-area-inset-top);z-index:1;height:42px;padding:0 var(--g);display:flex;align-items:center;font-size:17px;font-weight:600;background:var(--ink)}
 .hr{width:100%;display:block}
 .hr>span{height:54px;padding:0 var(--g);display:grid;grid-template-columns:66px 34px minmax(0,1fr) 50px 58px;align-items:center;font-size:17px}
 .hr b{font-weight:600;font-size:18px}.hr em{font-style:normal;font-weight:600;text-align:right}
@@ -186,7 +211,7 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 .hr>small{display:flex;justify-content:space-between;padding:0 var(--g) 14px;font-size:14px}
 .hr>small span b{display:block;font-size:17px}
 </style>
-<section class="view" id="hourly" aria-label="Hourly" hidden><div class="hh" id="hh"></div><div class="scroll" id="hours" style="flex:1"></div></section>
+<section class="view" id="hourly" aria-label="Hourly" hidden><div class="hh" id="hh"></div><div id="hours"></div></section>
 
 <style>
 #days{flex:1;display:flex;flex-direction:column;padding-top:0}
@@ -307,6 +332,10 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 #map .leaflet-control-attribution{margin-bottom:calc(env(safe-area-inset-bottom) + 4px);font-size:11px;background:rgba(16,27,63,.75);color:#d5dcf2}#map .leaflet-control-attribution a{color:#fff}
 .dotme{width:18px;height:18px;border-radius:50%;background:#ffc163;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.5)}
 </style>
+<div class="sheet" id="rpage" role="dialog" aria-modal="true" aria-labelledby="rtitle" hidden><div id="rsky" aria-hidden="true"><canvas></canvas></div>
+<header><h1 id="rtitle"></h1><button id="rclose">Done</button></header>
+<div id="rread"><p><b id="rwhen"></b><span id="rhow"></span></p><p class="rt"><b id="rrate"></b><span id="runit"></span></p></div>
+<div id="rchart" role="slider" tabindex="0" aria-label="Rain over the next four hours" aria-valuemin="0"></div><p id="rnote"></p><div class="facts" id="rfacts"></div><button class="btn w" id="rmap">See it on the radar</button></div>
 <div class="sheet" id="rsheet" role="dialog" aria-modal="true" aria-label="Radar" hidden><div id="map"></div><p id="rmsg" role="status"></p><button id="rdone">Done</button>
 <div id="rbar"><div class="rtop"><button id="rplay" aria-label="Play"></button><div id="rwhen" aria-live="off"><b id="rclock"></b><span id="rrel"></span></div><span id="rtag"></span></div>
 <div id="rtrack"><i id="rpast"></i><i id="rnow"></i><input id="rs" type="range" min="0" max="1" step="1" value="0" aria-label="Radar time"></div>
@@ -513,15 +542,19 @@ const sky1 = () => over && !dryAir() && over.k === key(places[at]) && Date.now()
 const radarNow = () => { const a = sky1(); if (!a) return null; let b = a[0]; for (const x of a) if (x.in <= 3) b = x; return b; };
 const calcCode = () => fresh() ? W.current.weather_code : code(W.N);
 const byRadar = () => !!radarNow()?.wet && !kind(calcCode());
-const nowCode = () => byRadar() ? (W.current.temperature_2m <= 33 ? 71 : 61) : calcCode();
+/* the code for right now, with the strength the radar sees */
+const nowCode = () => { const c = now0(); if (kind(c) !== 'rain') return c; const r = rainLine()?.v[0]; return !r ? c : r < .5 ? 51 : r < 2.54 ? 61 : r < 7.62 ? 63 : 65; };
+const now0 = () => byRadar() ? (W.current.temperature_2m <= 33 ? 71 : 61) : calcCode();
+const DBZ = [[136, 221, 238, 12], [0, 153, 204, 17], [0, 119, 170, 22], [0, 85, 136, 27], [255, 238, 0, 32], [255, 170, 0, 37], [255, 119, 0, 42], [255, 68, 0, 47], [238, 0, 0, 52], [153, 0, 0, 56], [255, 170, 255, 56], [255, 119, 255, 56]].map((x) => [...x.slice(0, 3), (10 ** (x[3] / 10) / 200) ** .625]);
+const rateOf = (r, g, b) => { let best = 2500, v = 0; for (const x of DBZ) { const q = (x[0] - r) ** 2 + (x[1] - g) ** 2 + (x[2] - b) ** 2; if (q < best) { best = q; v = x[3]; } } return v; };
 const pixel = (u) => new Promise((ok, no) => {
   const im = new Image(), t = setTimeout(no, 9000); im.crossOrigin = 'anonymous'; im.onerror = () => { clearTimeout(t); no(); };
   im.onload = () => {
     clearTimeout(t); try {
       const c = document.createElement('canvas'); c.width = c.height = 13; const x = c.getContext('2d'); x.drawImage(im, 122, 122, 13, 13, 0, 0, 13, 13);
-      const d = x.getImageData(0, 0, 13, 13).data; let mid = 0, all = 0;
-      for (let q = 0; q < 169; q++) { const i = q * 4, px = q % 13, py = Math.floor(q / 13), hit = d[i + 3] > 200 && (d[i + 2] > d[i] + 40 || (d[i] > 170 && d[i + 2] < 90)); if (hit) { all++; if (Math.abs(px - 6) < 3 && Math.abs(py - 6) < 3) mid++; } }
-      ok({ wet: mid >= 12, near: all >= 42 });
+      const d = x.getImageData(0, 0, 13, 13).data; let mid = 0, all = 0, sum = 0;
+      for (let q = 0; q < 169; q++) { const i = q * 4, px = q % 13, py = Math.floor(q / 13), rt = d[i + 3] > 200 ? rateOf(d[i], d[i + 1], d[i + 2]) : 0, hit = rt > 0 || (d[i + 3] > 200 && (d[i + 2] > d[i] + 40 || (d[i] > 170 && d[i + 2] < 90))); if (hit) { all++; if (Math.abs(px - 6) < 3 && Math.abs(py - 6) < 3) { mid++; sum += rt || .4; } } }
+      ok({ wet: mid >= 12, near: all >= 42, r: mid >= 12 ? sum / 25 : 0 });
     } catch (e) { no(e); }
   };
   im.src = u;
@@ -538,6 +571,88 @@ async function lookUp(p, my) {
 }
 const when = (i) => { const h = i % 24, d = Math.floor(i / 24) - W.D0; return (h === 0 ? 'midnight' : h === 12 ? 'noon' : clock(h)) + (d === 1 && h >= 5 ? ' tomorrow' : d > 1 ? ' ' + wd(parse(W.daily.time[W.D0 + d])) : ''); };
 
+/* how hard it falls, in millimeters an hour, for every minute of the next four hours: the radar and where it's heading for the first hour or so,
+   easing into the 15 minute forecast after that. Under .1 counts as dry */
+const FOUR = 240, DRY = .1; let lineK = '', lineV = null;
+function rainLine() {
+  if (!W || SAMPLE) return null; const now = Date.now(), k = [key(places[at]), W.got, over?.t, Math.floor(now / 6e4)].join(); if (k === lineK) return lineV; lineK = k; lineV = null;
+  const sky = sky1(), rn = radarNow(), said = kind(calcCode()), A = sky && rn && now - W.got < 54e5 && (rn.wet || !said) ? sky.filter((x) => x.r != null).map((x) => [x.in, x.r]) : [];
+  const m = W.minutely_15, local = now + W.utc_offset_seconds * 1000; let M = [], snowy = false;
+  if (m?.time && now - W.got < 27e5) m.time.forEach((t, i) => { if (m.precipitation[i] != null) { const c = (parse(t) - local) / 6e4 - 7.5; const h = W.N + Math.floor(W.h % 1 + Math.max(0, c) / 60), odds = h < W.n ? prob(h) : 100, sure = c > 0 && h < W.n && wet(h) && odds >= 60 && (H('precipitation', h) ?? 0) >= .01; M.push([c, odds < 25 ? 0 : Math.max(m.precipitation[i] * 101.6, sure ? .25 : 0)]); if (c > -8 && c < 120 && (m.snowfall?.[i] ?? 0) > 0) snowy = true; } });
+  if (!M.length || M.at(-1)[0] < 200) for (let i = W.N; i < W.N + 6 && i < W.n; i++) { const c = (i - W.N + .5 - W.h % 1) * 60; if (!M.length || c > M.at(-1)[0] + 20) M.push([c, wet(i) ? Math.max(.3, (H('precipitation', i) ?? 0) * 25.4) : 0]); }
+  if (!M.length) return null;
+  const on = (P, t) => { let i = P.findIndex((x) => x[0] >= t); if (i < 0) return P.at(-1)[1]; if (!i) return P[0][1]; const [a, b] = [P[i - 1], P[i]]; return lerp(a[1], b[1], (t - a[0]) / (b[0] - a[0] || 1)); };
+  const end = A.length > 1 ? A.at(-1)[0] : A.length ? 5 : -99, v = [];
+  for (let t = 0; t <= FOUR; t++) { let x = t <= end ? on(A, t) : on(M, t); if (t > end && t < end + 20) x = lerp(on(A, end), x, (t - end) / 20); if (t < 8 && kind(now0())) x = Math.max(x, .35); v.push(x < DRY ? 0 : x); }
+  /* a gap counts from 15 dry minutes; so does the first stop */
+  const gaps = []; for (let t = 0, s = -1; t <= FOUR + 1; t++) { if (t <= FOUR && !v[t]) { if (s < 0) s = t; } else if (s >= 0) { if (t - s >= 15 || t > FOUR) gaps.push([s, Math.min(t, FOUR)]); s = -1; } }
+  const top = v.reduce((a, x, t) => x > v[a] ? t : a, 0), first = v.findIndex((x) => x > 0);
+  return lineV = { v, end: Math.max(0, Math.min(FOUR, Math.round(end))), radar: end > 0, gaps, top, first, wet: first >= 0, snow: said ? said === 'snow' : W.current.temperature_2m <= 33 || snowy, inch: v.reduce((a, x) => a + x / 60, 0) / 25.4 };
+}
+/* the height of a bar: light, moderate and heavy each get about a third (the Weather Service's lines are .1 and .3 inches an hour) */
+const LV = [[0, 0], [.1, .07], [.6, .17], [2.54, .36], [7.62, .68], [25, .93], [60, 1]];
+const lev = (r) => { for (let i = 1; i < LV.length; i++) if (r <= LV[i][0]) { const [a, b] = [LV[i - 1], LV[i]]; return lerp(a[1], b[1], (r - a[0]) / (b[0] - a[0])); } return 1; };
+const hard = (r, snow, say) => !r ? 'Dry' : `${r < .5 ? (snow ? 'A few flakes' : 'Drizzle') : (r < 2.54 ? 'Light ' : r < 7.62 ? 'Moderate ' : 'Heavy ') + (snow ? 'snow' : 'rain')}`;
+const STOPS = (snow) => (snow ? [['0', '#ffffff'], ['.36', '#cfdcff'], ['.68', '#a9b4ff'], ['1', '#c58bff']] : [['0', '#a5ecf7'], ['.3', '#4cc3f2'], ['.42', '#ffe262'], ['.68', '#ffb03a'], ['.84', '#ff7434'], ['1', '#f0403c']]);
+/* falling rain or snow in a canvas, as thick as the number it's given; it only runs while it can be seen */
+const pours = {};
+function pour(id, cv, get) {
+  const P = pours[id] ||= { d: [], lv: null }; cancelAnimationFrame(P.f); if (!cv) return; let last = 0, x, w = 0, h = 0;
+  const draw = (t) => {
+    if (!cv.isConnected || !cv.offsetWidth || document.hidden) { P.f = 0; return; }
+    if (cv.offsetWidth !== w || cv.offsetHeight !== h) { w = cv.offsetWidth; h = cv.offsetHeight; const s = Math.min(2, devicePixelRatio || 1); cv.width = w * s; cv.height = h * s; x = cv.getContext('2d'); x.scale(s, s); }
+    const dt = Math.min(.05, last ? (t - last) / 1000 : .016), g = get(); last = t; P.lv = P.lv == null ? g.lv : P.lv + (g.lv - P.lv) * Math.min(1, dt * 7);
+    const lv = P.lv, n = lv < .02 ? 0 : Math.round((g.snow ? 16 + lv * 70 : 14 + lv * 110) * clamp(w * h / 38e3, .8, 3.4)), D = P.d; while (D.length < n) D.push({ x: Math.random(), y: Math.random(), z: .45 + Math.random() * .55, p: Math.random() * 6.3 });
+    x.clearRect(0, 0, w, h); x.lineCap = 'round';
+    for (let i = 0; i < n; i++) {
+      const q = D[i];
+      if (g.snow) { q.y += dt * (.1 + .12 * q.z) * 190 / h; const u = q.x * w + Math.sin(t / 900 + q.p) * 7; x.fillStyle = `rgba(255,255,255,${.35 + q.z * .5})`; x.beginPath(); x.arc(u, q.y * (h + 10) - 5, 1 + q.z * 1.5, 0, 7); x.fill(); }
+      else { const len = (9 + lv * 17) * q.z, sp = (300 + lv * 330) * q.z; q.y += dt * sp / h; q.x -= dt * sp * .13 / w; const u = q.x * (w + 30) , y = q.y * (h + len) - len; x.strokeStyle = `rgba(214,238,255,${.16 + q.z * .36})`; x.lineWidth = .8 + q.z * .8; x.beginPath(); x.moveTo(u, y); x.lineTo(u - len * .13, y + len); x.stroke(); }
+      if (q.y > 1) { q.y = -Math.random() * .1; q.x = Math.random(); } if (q.x < 0) q.x += 1;
+    }
+    P.f = quietMo.matches ? 0 : requestAnimationFrame(draw);
+  };
+  P.go = () => { cancelAnimationFrame(P.f); last = 0; P.f = requestAnimationFrame(draw); }; P.go();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) for (const k in pours) pours[k].go?.(); });
+/* the dial: an hour around the clock from the top, or four hours when the rain is further off */
+function dialSvg(L, calm) {
+  const span = L.v.slice(0, 61).some((x) => x > 0) || !L.wet ? 60 : FOUR, n = calm ? 36 : 60, a = calm ? 128 : 98, b = calm ? 154 : 139, w = calm ? 9 : 5.6; let s = '', t = '';
+  for (let i = 0; i < n; i++) {
+    const an = i / n * Math.PI * 2, c = Math.sin(an), d = -Math.cos(an), g = Math.max(...L.v.slice(Math.floor(i / n * span), Math.max(Math.floor(i / n * span) + 1, Math.floor((i + 1) / n * span)))), at0 = (r) => `${(160 + c * r).toFixed(1)} ${(160 + d * r).toFixed(1)}`;
+    s += `<path class="tr" d="M${at0(a)}L${at0(b)}"/>`; if (g > 0) { const l = Math.max(3, (b - a) * lev(g)); t += `<path class="tk" style="--n:${i};--l:${l.toFixed(1)}" stroke-dasharray="${l.toFixed(1)} 90" d="M${at0(a)}L${at0(a + l)}"/>`; }
+  }
+  const lab = calm ? '' : (span === 60 ? ['Now', '15', '30 min', '45'] : ['Now', '1h', '2 hours', '3h']).map((q, i) => `<text class="${i ? 'o' : ''}" x="${[160, 311, 160, 9][i]}" y="${[13, 164.5, 316, 164.5][i]}">${q}</text>`).join('');
+  return `<svg class="d" viewBox="0 0 320 320" aria-hidden="true"><defs><radialGradient id="dg" gradientUnits="userSpaceOnUse" cx="160" cy="160" r="${b}">${STOPS(L.snow).map(([o, c]) => `<stop offset="${(a + (b - a) * +o) / b}" stop-color="${c}"/>`).join('')}</radialGradient></defs><g fill="none" stroke-width="${w}" stroke-linecap="round">${s}<g stroke="url(#dg)">${t}</g></g>${lab}</svg>`;
+}
+/* the rain page */
+let rAt = 0; const rTop = (t) => rClock(t).replace(':00', ''), rClock = (t) => { const h = W.h + t / 60; return clock(Math.round(h * 12) / 12, 1); };
+function drawRain(now) {
+  const L = rainLine(); if (!L) { if (!$('rpage').hidden) sheet('rpage', false); return; }
+  $('rpage').classList.toggle('dry', !L.wet); const story = rainStory(), sky = JSON.parse($('app').dataset.sky);
+  $('rsky').style.background = `linear-gradient(${sky[0]},${sky[1]} 70%)`; $('rtitle').textContent = story.text;
+  if (now) rAt = 0; $('rhow').textContent = 'Dry'; $('rwhen').textContent = 'Now';
+  const till = Math.round(L.end / 5) * 5, unit = L.snow ? 'snow' : 'rain';
+  $('rnote').textContent = L.radar && till >= 10 ? `Live radar and where it’s heading until about ${rClock(L.end)}, then the forecast.${L.wet ? ' Slide to look ahead.' : ''}` : `From the 15-minute forecast.${L.wet ? ' Slide to look ahead.' : ''}`;
+  const g = L.gaps.find((x) => x[0] > 0 || L.wet), sp = (a, b) => b >= FOUR ? (a ? `After ${rClock(a)}` : 'Dry for 4 hours') : a ? `${rClock(a)} to ${rClock(b)}`.replace(/\u00a0(AM|PM)( to .*\u00a0\1)$/, '$2') : `Until ${rClock(b)}`, bo = walkSay(W.D0);
+  const F = [!L.wet ? ['Dry for', '4 hours or more'] : !L.v[0] ? ['Starts', `About ${rTop(L.first)}`] : ['Dry spell', g ? sp(...g) : 'None in 4 hours'], ['Heaviest', !L.wet ? 'No ' + unit : L.top < 5 ? 'Right now' : `About ${rTop(L.top)}`], ['Next 4 hours', L.snow && L.inch >= .005 ? (L.inch < .05 ? 'Under half an inch' : `About ${L.inch < .95 ? (L.inch * 10).toFixed(0) : R(L.inch * 10)} in`) : L.inch < .005 ? 'None' : L.inch < .05 ? 'Under 0.05 in' : `${L.inch.toFixed(L.inch < .1 ? 2 : 1)} in`], ...(bo && bo.fact ? [bo.fact] : [])];
+  $('rfacts').innerHTML = F.map(([a, b]) => `<div><span>${a}</span><b>${esc(b)}</b></div>`).join(''); $('rmap').hidden = !hasRadar();
+  const n = 48, Wd = Math.max(200, $('rchart').clientWidth), Ht = Math.max(200, $('rchart').clientHeight), base = Ht - 30, top = 8, bw = Wd / n, y = (r) => base - (base - top) * lev(r); let s = '';
+  for (let i = 0; i < n; i++) { const seg = L.v.slice(i * 5, i * 5 + 5), g = seg.reduce((a, x) => a + x, 0) / 5, h = g > 0 ? Math.max(5, base - y(g)) : 3; s += `<rect style="--n:${i}" data-i="${i}" x="${(i * bw + 1.1).toFixed(2)}" y="${(base - h).toFixed(1)}" width="${(bw - 2.2).toFixed(2)}" height="${h.toFixed(1)}" rx="${Math.min(3, h / 2)}" fill="${g > 0 ? 'url(#rg)' : '#fff'}" fill-opacity="${g > 0 ? 1 : .26}"/>`; }
+  const hrs = []; for (let k = Math.ceil(W.h + .001); k <= W.h + 4; k++) { const x = (k - W.h) / 4 * Wd; if (x > 46 && x < Wd - 14) hrs.push(`<text x="${x.toFixed(1)}" y="${Ht - 6}" text-anchor="middle">${clock(k)}</text>`); }
+  const line = (r, t) => `<path class="ln" d="M0 ${y(r).toFixed(1)}H${Wd}"/><text class="lv" x="${Wd}" y="${(y(r) - 6).toFixed(1)}" text-anchor="end">${t}</text>`;
+  $('rchart').innerHTML = `<svg viewBox="0 0 ${Wd} ${Ht}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rg" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${base}" y2="${top}">${STOPS(L.snow).map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient></defs>${line(2.54, 'Moderate')}${line(7.62, 'Heavy')}<path d="M0 ${base + .5}H${Wd}" stroke="#fff" stroke-opacity=".45"/><g id="rbars">${s}</g><path id="rcur" stroke="#fff" stroke-width="2" stroke-linecap="round"/><text x="0" y="${Ht - 6}" style="font-weight:600">Now</text>${hrs.join('')}</svg>`;
+  $('rchart').setAttribute('aria-valuemax', n - 1); if (now) rAt = 0; rPick(rAt);
+}
+function rPick(i) {
+  const L = rainLine(); if (!L) return; rAt = clamp(i, 0, 47); const g = L.v.slice(rAt * 5, rAt * 5 + 5).reduce((a, x) => a + x, 0) / 5, h = hard(g, L.snow), q = g / 25.4;
+  $('rwhen').textContent = rAt ? rClock(rAt * 5) : 'Now'; $('rhow').textContent = h; $('rrate').textContent = !g ? '' : q < .01 ? 'A trace' : L.snow ? `${(q * 10).toFixed(1)} in` : q.toFixed(2) + ' in'; $('runit').textContent = g ? 'an hour' : '';
+  const Ht = $('rchart').clientHeight, x = ((rAt + .5) * $('rchart').clientWidth / 48).toFixed(1); $('rcur').setAttribute('d', rAt ? `M${x} ${Ht - 26}v6` : ''); all('#rbars rect').forEach((b, j) => { b.style.opacity = !rAt || j === rAt ? 1 : .5; });
+  $('rchart').setAttribute('aria-valuenow', rAt); $('rchart').setAttribute('aria-valuetext', `${$('rwhen').textContent}, ${h}`); pours.sky && quietMo.matches && pours.sky.go();
+}
+const skyLv = () => { const L = rainLine(); return { lv: L ? lev(L.v[Math.min(FOUR, rAt * 5 + 2)]) : 0, snow: L?.snow }; };
+function openRain() { if (!rainLine()) return; sheet('rpage', true); $('rpage').classList.add('up'); $('rpage').scrollTop = 0; drawRain(true); pour('sky', $('rsky').firstChild, skyLv); $('rclose').focus({ preventScroll: true }); setTimeout(() => $('rpage').classList.remove('up'), 1200); }
+
 /* the next two hours in 15 minute steps; each amount covers the 15 minutes before its time */
 function soon() {
   const m = W.minutely_15; if (!m || !m.time || (SAMPLE ? 0 : Date.now() - W.got) > 27e5) return null;
@@ -546,20 +661,27 @@ function soon() {
   return a.length >= 6 ? a : null;
 }
 function soonStrip() {
-  const a = soon(); if (!a || !a.some((x) => x.wet)) return '';
-  const sky = sky1(); if (sky && sky.length > 3 && sky.some((x) => x.wet) !== a.slice(0, 4).some((x) => x.wet)) return '';
-  const top = Math.max(.05, ...a.map((x) => x.amt));
-  return `<div class="soon" role="img" aria-label="Rain over the next two hours">${a.map((x) => `<i class="${x.wet ? '' : 'd'}" style="height:${x.wet ? Math.max(24, R(x.amt / top * 100)) : 9}%"></i>`).join('')}</div><div class="sl"><span>Now</span><span>1 hour</span><span>2 hours</span></div>`;
+  const L = rainLine(); if (!L || !L.v.slice(0, 120).some((x) => x > 0)) return '';
+  const a = Array.from({ length: 24 }, (_, i) => { const r = L.v.slice(i * 5, i * 5 + 5).reduce((s, x) => s + x, 0) / 5; return { wet: r > 0, h: lev(r) }; }), top = Math.max(.4, ...a.map((x) => x.h));
+  return `<div class="soon" role="img" aria-label="Rain over the next two hours">${a.map((x) => `<i class="${x.wet ? '' : 'd'}" style="height:${x.wet ? Math.max(20, R(x.h / top * 100)) : 9}%"></i>`).join('')}</div><div class="sl"><span>Now</span><span>1 hour</span><span>2 hours</span></div>`;
 }
-const mins = (m) => { const r = Math.max(5, R(m / 5) * 5); return r >= 105 ? '2 hours' : r >= 55 && r <= 65 ? 'an hour' : r + ' minutes'; };
+const mins = (m) => { const r = Math.max(5, R(m / 5) * 5); return r >= 85 && r <= 100 ? 'an hour and a half' : r >= 105 ? '2 hours' : r >= 55 && r <= 65 ? 'an hour' : r + ' minutes'; };
 /* what the rain is doing: the one answer every screen shares */
+/* when rain is a few hours off, the 15 minute forecast knows the time better than the hourly one */
 function rainStory() {
+  const st = rainStory0(), L = rainLine(); if (st.on || st.soon != null || st.near || !L?.wet || L.v[0]) return st;
+  const f = W.h + L.first / 60, s0 = st.s != null ? st.s - W.N + Math.floor(W.h) : 1e3; if (Math.abs(f - s0) < .5) return st;
+  const k = L.snow ? 'snow' : 'rain', i = W.N + Math.floor(f) - Math.floor(W.h); return { on: false, k, s: i, e: i + 1, text: `${KW[k]} ${prob(i) < 50 ? 'could start' : 'starts'} around ${clock(Math.round(f * 2) / 2)}.` };
+}
+function rainStory0() {
   const st = hourStory(), a = soon(), sky = sky1(), rn = radarNow();
   if (sky && rn) {
     const k = kind(nowCode()) || (W.current.temperature_2m <= 33 ? 'snow' : 'rain'), K = KW[k], next = sky.filter((x) => x.in > rn.in), long = next.length && next.at(-1).in > 35;
     if (rn.wet) {
       const e = next.findIndex((x, i) => !x.wet && (i + 1 >= next.length || !next[i + 1].wet));
       if (e >= 0) return { on: true, k, e: W.N + 1, soon: Math.max(5, next[e].in), text: `${K} now, easing in about ${mins(next[e].in)}.` };
+      const L = rainLine(), stop = L && L.v[0] ? L.gaps[0]?.[0] : null;
+      if (L && L.v[0]) return stop != null && stop < 115 ? { on: true, k, e: W.N + 1, soon: Math.max(5, stop), text: `${K} now, easing in about ${mins(stop)}.` } : { on: true, k, radar: true, long: true, over2: true, text: `${K} for at least the next ${stop == null ? '4' : '2'} hours.` };
       return { on: true, k, radar: true, long, text: long ? `${K} for at least the next hour.` : `Radar shows ${K.toLowerCase()} over you now.` };
     }
     if (!kind(calcCode())) {
@@ -682,7 +804,7 @@ function drawToday() {
   $('scrub').setAttribute('aria-valuetext', clock(h) + ', ' + $('temp').textContent);
   const [sr, ss] = W.sun[W.D0], nx = story.on ? story.e : story.s;
   let nt = 'Not soon';
-  if (story.radar) nt = story.long ? 'Over an hour' : 'See radar'; else if (story.near) nt = 'Nearby';
+  if (story.radar) nt = story.over2 ? 'Over 2 hours' : story.long ? 'Over an hour' : 'See radar'; else if (story.near) nt = 'Nearby';
   else if (story.soon != null) nt = story.soon < 5 ? 'Any minute' : `In ${Math.max(5, R(story.soon / 5) * 5)} min`;
   else if (nx != null) { const d = Math.floor(nx / 24) - W.D0; nt = d === 0 || (d === 1 && nx % 24 < 5) ? (nx % 24 ? clock(nx % 24) : 'Midnight') : d === 1 ? 'Tomorrow' : d < 7 ? wd(parse(W.daily.time[W.D0 + d])) : MO[new Date(parse(W.daily.time[W.D0 + d])).getUTCMonth()].slice(0, 3) + ' ' + new Date(parse(W.daily.time[W.D0 + d])).getUTCDate(); }
   const sunNext = W.h < sr ? ['Sunrise', sr] : W.h < ss ? ['Sunset', ss] : ['Sunrise', (W.sun[W.D0 + 1] || W.sun[W.D0])[0]];
@@ -735,7 +857,7 @@ let world = null, playing = 0, hue = 0, peachRoom = 0;
 const INK = hex('#101b3f'), over2 = (c) => { const L = lum(c) + .05; return 1.05 / L >= L / .0607 ? '#ffffff' : '#101b3f'; };
 function paintSky(ph, gloom, night, cl) {
   const A = pick(DAYSKY, ph), B = pick(DULLSKY, ph), k = hue > 1 ? .62 : 0, g = hue === 3 ? ['#26352f', '#6c7c66'] : ['#2b3344', '#6d7686'], dk = 1 - night * .6, t = mixA(mixA(A[0], B[0], gloom), mixA(hex('#0d1424'), hex(g[0]), dk), k), b = mixA(mixA(A[1], B[1], gloom), mixA(hex('#1a2334'), hex(g[1]), dk), k), a = $('app').style, tf = over2(mixA(t, b, .16)), bf = over2(mixA(t, b, .86));
-  $('one').style.background = `linear-gradient(${rgb(t)},${rgb(b)})`; $('two').style.background = `linear-gradient(${rgb(b)},${rgb(mixA(b, bf === '#ffffff' ? t : [255, 255, 255], .35))})`;
+  $('one').style.background = `linear-gradient(${rgb(t)},${rgb(b)})`; low = rgb(b); edge(); $('two').style.background = `linear-gradient(${rgb(b)},${rgb(mixA(b, bf === '#ffffff' ? t : [255, 255, 255], .35))})`;
   const soft = (f) => f === '#ffffff' ? 'rgba(255,255,255,.17)' : 'rgba(255,255,255,.5)';
   a.setProperty('--tf', tf); a.setProperty('--bf', bf); a.setProperty('--bi', bf === '#ffffff' ? '#101b3f' : '#ffffff'); a.setProperty('--tp', soft(tf)); a.setProperty('--bp', rgb(mixA(b, [255, 255, 255], bf === '#ffffff' ? .2 : .78)).replace('rgb(', 'rgba(').replace(')', ',.9)')); a.setProperty('--rule', bf === '#ffffff' ? 'rgba(255,255,255,.24)' : 'rgba(16,27,63,.2)');
   $('st').style.opacity = night * clamp(.9 - cl * .75); $('dot').setAttribute('stroke', rgb(b));
@@ -913,8 +1035,13 @@ function drawHourly() {
   const hi = R(Math.max(...t, curT())), lo = R(Math.min(...t, curT()));
   const total = snow >= .1 ? ` About ${snow < 1 ? 'an inch or less' : R(snow) + ' inches'} of snow.` : rain >= .1 ? ` About ${rain.toFixed(1)} inches of rain.` : '';
   const sky = JSON.parse($('app').dataset.sky);
-  $('hh').style.background = `linear-gradient(${sky[0]} 25%,${sky[1]})`;
-  $('hh').innerHTML = `<svg class="r" aria-hidden="true" viewBox="0 -34 390 104" preserveAspectRatio="none" style="height:88px"><path d="M0 70C28 50 44 16 66 12S104 48 122 40 160 -28 184 -30 226 44 248 42 292 0 312 0 362 48 390 58V130H0Z" fill="${sky[3]}"/><path d="M0 60C70 22 130 30 200 50S330 44 390 26V70H0Z" fill="${sky[4]}"/></svg><h1>${esc(story.text)}</h1><p>Between ${lo}° and ${hi}° over the next 24 hours.${total}</p>${soonStrip()}`;
+  const L = rainLine(), full = !!L && L.wet, say = `<p>Between ${lo}° and ${hi}° over the next 24 hours.${total}</p>`, nc = nowCode(), day = lightAt(n), lbl = `${esc(story.text)} See the next 4 hours.`;
+  $('hourly').style.setProperty('--htop', sky[0]); $('hh').style.background = `linear-gradient(${sky[0]} 25%,${sky[1]})`; $('hh').className = 'hh' + (full ? ' ring' : L ? ' calm' : '');
+  $('hh').innerHTML = `<svg class="r" aria-hidden="true" viewBox="0 -34 390 104" preserveAspectRatio="none" style="height:88px"><path d="M0 70C28 50 44 16 66 12S104 48 122 40 160 -28 184 -30 226 44 248 42 292 0 312 0 362 48 390 58V130H0Z" fill="${sky[3]}"/><path d="M0 60C70 22 130 30 200 50S330 44 390 26V70H0Z" fill="${sky[4]}"/></svg>` + (full
+    ? `<h1>${esc(story.text)}</h1><button id="dial" aria-label="${lbl}">${dialSvg(L)}<span class="hole"><canvas aria-hidden="true"></canvas><span class="in"><i>${svg(icon(nc, day), 22)}${L.v[0] ? hard(L.v[0], L.snow) : word(nc, day)}</i><b>${curT()}°</b><span>Feels like ${R(fresh() ? W.current.apparent_temperature : H('apparent_temperature', n))}°</span><em class="go" style="font-style:normal">Next 4 hours<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></em></span></span></button>${say}`
+    : L ? `<div class="hrow"><div><h1>${esc(story.text)}</h1>${say}</div><button id="dial" aria-label="${lbl}">${dialSvg(L, true)}<span class="hole">${svg(icon(nc, day), 30)}</span></button></div>` : `<h1>${esc(story.text)}</h1>${say}`);
+  if (full) pour('dial', $('dial').querySelector('canvas'), () => { const q = rainLine(); return { lv: q ? lev(q.v[0]) : 0, snow: q?.snow }; });
+  if (!$('rpage').hidden) drawRain();
   let s = '';
   for (let i = n; i < end; i++) {
     const h = i % 24, c = i === n ? nowCode() : code(i), T = i === n && fresh() ? curT() : R(H('temperature_2m', i)), pr = prob(i), d = lightAt(i);
@@ -966,11 +1093,11 @@ function drawMonth() {
 }
 
 /* ---------- taps ---------- */
-let view = 'today';
+let view = 'today', low = ''; function edge() { document.documentElement.style.background = view === 'today' && low && all('.sheet').every((x) => x.hidden) ? low : ''; }
 function go(v) {
   if (!W) v = 'today'; view = v; for (const s of all('.view')) s.hidden = s.id !== v;
   all('#nav button').forEach((b) => b.dataset.v === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  $('nav').style.setProperty('--navbg', v === 'today' ? 'transparent' : 'var(--ink)'); $('nav').classList.toggle('sky', v === 'today'); if (v !== 'today') stopDay(); alive();
+  $('nav').style.setProperty('--navbg', v === 'today' ? 'transparent' : 'var(--ink)'); $('nav').classList.toggle('sky', v === 'today'); if (v !== 'today') stopDay(); alive(); edge(); if (v === 'hourly' && W) { $('hourly').scrollTop = 0; $('hh').classList.add('fresh'); setTimeout(() => $('hh').classList.remove('fresh'), 1500); pours.dial?.go?.(); }
 }
 $('nav').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (vd || pv) leave(); go(b.dataset.v); };
 /* turn the block into another day, at its wettest daylight hour or else early afternoon */
@@ -1009,7 +1136,7 @@ document.addEventListener('keydown', (e) => { if (opening && ['Escape', 'Enter',
 if (due()) { waiting = true; $('app').classList.add('opening', 'hush'); setTimeout(() => { if (waiting) { reveal(); world?.intro(); alive(); } }, 9e3); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { leftAt = Date.now(); return; } if (world && !opening && view === 'today' && !vd && !pv && all('.sheet').every((x) => x.hidden) && due() && (how === 'day' || Date.now() - leftAt > 6e4)) openShow(); });
 const flat = () => { world = null; reveal(); $('app').classList.add('flat'); $('two').style.background = 'var(--ground)'; for (const v of ['--tf', '--bf', '--bi', '--tp', '--bp', '--rule']) $('app').style.removeProperty(v); if (W) drawToday(); else scene(12, 1); };
-import('./world.js?v=31').then((m) => { world = m.createWorld($('world')); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (!waiting) { world.intro(); alive(); return; } const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
+import('./world.js?v=32').then((m) => { world = m.createWorld($('world')); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (!waiting) { world.intro(); alive(); return; } const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
 /* touch: one finger turns the block; pinch or double tap zooms in, then one finger moves around and a twist turns it */
 let zoomed = false;
 function zoomUi(on) {
@@ -1130,11 +1257,18 @@ $('pweek').onclick = playWeek; {
 }
 $('stamp').onclick = () => { if (err) { $('stamp').textContent = 'Trying again…'; load(true); } };
 $('line').onclick = () => { if (err && !W) { $('line').textContent = 'Trying again…'; load(true); } };
-$('hours').onclick = (e) => { const b = e.target.closest('.hr'); if (!b) return; openHour = openHour === +b.dataset.i ? -1 : +b.dataset.i; const y = $('hours').scrollTop; drawHourly(); $('hours').scrollTop = y; all('.hr').find((x) => x.dataset.i === b.dataset.i)?.focus({ preventScroll: true }); };
+$('hours').onclick = (e) => { const b = e.target.closest('.hr'); if (!b) return; openHour = openHour === +b.dataset.i ? -1 : +b.dataset.i; const y = $('hourly').scrollTop; drawHourly(); $('hourly').scrollTop = y; all('.hr').find((x) => x.dataset.i === b.dataset.i)?.focus({ preventScroll: true }); };
 $('days').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.week) return playWeek(); if (b.dataset.see) return showDay(+b.dataset.see); openDay = +b.dataset.d; all('.band').forEach((x, i) => { x.classList.toggle('open', i === openDay); x.firstChild.setAttribute('aria-expanded', i === openDay); x.lastChild.toggleAttribute('inert', i !== openDay); }); };
 $('grid').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; selDay = +b.dataset.n; drawMonth(); all('#grid button')[selDay].focus({ preventScroll: true }); };
 
-const sheet = (id, on) => { $(id).hidden = !on; if (on) stopDay(); alive(); };
+const sheet = (id, on) => { $(id).hidden = !on; if (on) stopDay(); alive(); edge(); };
+$('hh').onclick = (e) => { if (e.target.closest('#dial')) openRain(); };
+$('rclose').onclick = () => { sheet('rpage', false); pours.dial?.go?.(); $('dial')?.focus({ preventScroll: true }); };
+$('rmap').onclick = () => $('radar').onclick();
+addEventListener('resize', () => { if (!$('rpage').hidden) drawRain(); });
+{ const c = $('rchart'), to = (e) => { const b = c.getBoundingClientRect(); rPick(Math.floor((e.clientX - b.left) / b.width * 48)); }; let hold = false;
+  c.onpointerdown = (e) => { hold = true; try { c.setPointerCapture(e.pointerId); } catch {} to(e); }; c.onpointermove = (e) => { if (hold) to(e); }; c.onpointerup = c.onpointercancel = () => { hold = false; };
+  c.onkeydown = (e) => { const k = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 12, PageDown: -12 }[e.key]; if (k) { e.preventDefault(); rPick(rAt + k); } else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); rPick(e.key === 'Home' ? 0 : 47); } }; }
 /* the last ten minutes of the year, then ten big seconds */
 let ctimer = 0, clear0 = 0, awake = null;
 function endCount() { clearInterval(ctimer); clearTimeout(clear0); counting = false; $('app').classList.remove('counting'); $('count').className = ''; awake?.release?.().catch?.(() => {}); awake = null; }
@@ -1157,7 +1291,7 @@ function newYearShow() {
   const go2 = () => countTo(Date.now() + 10400, (n) => { world?.fest({ theme: 'gold', text: '', drop: 1 - n / 10, fire: .12 }); }, () => { preview(0, 1, .02); cheer(y); }); if (quietMo.matches) go2(); else clear0 = setTimeout(go2, 1500);
 }
 const say = (t) => { $('msg').textContent = t; };
-import('./extras.js?v=31').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
+import('./extras.js?v=32').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
 /* phones only let sound start from a touch, so when it's on, the first touch wakes it */
 let armed = false; function armSound() { if (armed || !X) return; armed = true; const f = () => { if (!store.get('sound')) return; if (!snd) { try { snd = X.sound(); } catch { return; } snd.set(air2); snd.live(view === 'today' && !document.hidden); snd.on(true); } snd.wake(); }; for (const t of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(t, f, { passive: true }); }
 const drawExtras = () => { $('xsound').setAttribute('aria-checked', !!store.get('sound')); all('#xopen button').forEach((b) => { b.setAttribute('aria-checked', b.dataset.o === how); }); $('xtra').hidden = $('xspec').hidden = $('xgrow').hidden = $('xfun').hidden = $('xtrad').hidden = !places.length || $('app').classList.contains('flat'); drawDays(); };
@@ -1235,7 +1369,7 @@ $('pin').onclick = () => { drawPlaces(); say(''); $('found').innerHTML = ''; she
 $('pdone').onclick = () => { sheet('places', false); $('pin').focus(); };
 $('alert').onclick = () => { $('atitle').textContent = alerts[0].event; $('atext').textContent = alerts.map((a) => [a.headline, a.description, a.instruction].filter(Boolean).join('\n\n')).join('\n\n\n'); sheet('asheet', true); $('adone').focus(); };
 $('adone').onclick = () => { sheet('asheet', false); $('alert').focus(); };
-addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('rsheet').hidden) $('rdone').click(); else if (!$('asheet').hidden) $('adone').click(); else if (!$('places').hidden && places.length) $('pdone').click(); } });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('rsheet').hidden) $('rdone').click(); else if (!$('rpage').hidden) $('rclose').click(); else if (!$('asheet').hidden) $('adone').click(); else if (!$('places').hidden && places.length) $('pdone').click(); } });
 
 /* radar timeline: the last hour as seen, the next hour projected from the radar, then NOAA's HRRR model out to about four hours */
 const hasRadar = () => !!places[at] && !SAMPLE;
@@ -1329,7 +1463,7 @@ $('radar').onclick = async () => {
     await timeline(p, still);
   } catch { $('rmsg').textContent = 'The radar didn’t load. Check your connection, then close this and open it again.'; }
 };
-$('rdone').onclick = () => { play(false); sheet('rsheet', false); $('radar').focus(); };
+$('rdone').onclick = () => { play(false); sheet('rsheet', false); if ($('rpage').hidden) $('radar').focus(); else { pours.sky?.go?.(); $('rmap').focus(); } };
 $('rplay').onclick = () => play(!$('rplay').dataset.on);
 $('rs').oninput = (e) => { play(false); frame(+e.target.value); };
 
