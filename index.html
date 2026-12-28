@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#101b3f">
 <link rel="apple-touch-icon" sizes="180x180" href="airport-icon-180.png">
 <link rel="icon" href="airport-icon.png">
-<link rel="modulepreload" href="world.js?v=37"><link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="world.js?v=38"><link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600&display=swap">
 <style>
 :root{--k:1;color-scheme:dark;--ink:#101b3f;--soft:#d5dcf2;--g:22px;--top:calc(env(safe-area-inset-top) + 10px)}
@@ -80,7 +80,7 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 #world,#st{position:absolute;inset:0;width:100%;height:100%;display:block}#world{touch-action:pan-y;outline-offset:-8px;transition:opacity .5s}#st{opacity:0;-webkit-mask-image:linear-gradient(100deg,rgba(0,0,0,.12) 45%,#000 78%),linear-gradient(transparent 38%,#000 44%);mask-image:linear-gradient(100deg,rgba(0,0,0,.12) 45%,#000 78%),linear-gradient(transparent 38%,#000 44%)}
 .flat #world,.flat #st,#app:not(.flat) #scene,#app:not(.flat) #front,#app:not(.flat) .fall{display:none}
 #one{color:var(--tf,#fff)}.dock,#two{color:var(--bf,#fff)}#one .now,.dock,#nav button{transition:color .35s}
-.now,.dock{pointer-events:none}.now button:not([hidden]),.dock button,.dock input,.now #line{pointer-events:auto}
+.now,.dock{pointer-events:none}.now button:not([hidden]),.dock button,.dock input,.now #line.bad{pointer-events:auto}
 .flat .now,.flat .dock{text-shadow:0 1px 12px rgba(16,27,63,.38)}
 .tr{display:flex;align-items:flex-end;gap:13px}#feel{font-size:calc(17px*var(--k));font-weight:500;line-height:1.36;padding-bottom:13px;white-space:nowrap}.now{position:relative;z-index:2;padding:var(--top) var(--g) 0}
 .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
@@ -513,8 +513,8 @@ async function load(force) {
   const c = store.get('fc.' + k);
   if (c) { use(c.d, c.got); render(); }
   if (!c || force || Date.now() - c.got > (c.d.src ? 3e5 : 6e5)) {
-    try { const d = await forecast(p, c && Date.now() - c.got < 4 * DAY ? c.d : null); if (my !== seq) return; store.set('fc.' + k, { d, got: Date.now() }); err = ''; use(d, Date.now()); }
-    catch { if (my !== seq) return; err = 'Can’t reach the weather service. Tap to try again.'; setTimeout(() => { if (my === seq && err && !document.hidden) load(true); }, 3e4); }
+    try { const d = await forecast(p, c && Date.now() - c.got < 4 * DAY ? c.d : null); if (my !== seq) return; store.set('fc.' + k, { d, got: Date.now() }); err = ''; $('line').classList.remove('bad'); use(d, Date.now()); }
+    catch { if (my !== seq) return; err = 'Can’t reach the weather service. Tap to try again.'; $('line').classList.add('bad'); setTimeout(() => { if (my === seq && err && !document.hidden) load(true); }, 3e4); }
     render();
   }
   getJSON(`https://api.weather.gov/alerts/active?point=${p.lat.toFixed(4)},${p.lon.toFixed(4)}`).then((a) => { if (my !== seq) return; alerts = (a.features || []).map((f) => f.properties).filter((x) => x && x.status === 'Actual'); drawAlert(); if (W && !playing) drawToday(); }).catch(() => {});
@@ -1238,7 +1238,7 @@ document.addEventListener('keydown', (e) => { if (opening && ['Escape', 'Enter',
 if (due()) { waiting = true; $('app').classList.add('opening', 'hush'); setTimeout(() => { if (waiting) { reveal(); world?.intro(); alive(); } }, 9e3); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { leftAt = Date.now(); return; } if (world && !opening && view === 'today' && !vd && !pv && all('.sheet').every((x) => x.hidden) && due() && (how === 'day' || Date.now() - leftAt > 6e4)) openShow(); });
 const flat = () => { world = null; reveal(); $('app').classList.add('flat'); $('two').style.background = 'var(--ground)'; for (const v of ['--tf', '--bf', '--bi', '--tp', '--bp', '--rule']) $('app').style.removeProperty(v); if (W) drawToday(); else scene(12, 1); };
-import('./world.js?v=37').then((m) => { world = m.createWorld($('world')); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); world.onpong((n) => { if (!document.hidden) snd?.hit(n); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (!waiting) { world.intro(); alive(); return; } const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
+import('./world.js?v=38').then((m) => { world = m.createWorld($('world')); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); world.onpong((n) => { if (!document.hidden) snd?.hit(n); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (!waiting) { world.intro(); alive(); return; } const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
 /* touch: one finger turns the block; pinch or double tap zooms in, then one finger moves around and a twist turns it */
 let zoomed = false;
 function zoomUi(on) {
@@ -1259,24 +1259,24 @@ new MutationObserver(zlabel).observe($('one').querySelector('.dock'), { childLis
   const pts = new Map(); let p = null, tap = 0, tx = 0, ty = 0, g = null, turned = 0, twist = false;
   const at2 = (e) => { const b = c.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
   const span = () => { const [a, b] = [...pts.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.max(24, Math.hypot(b.x - a.x, b.y - a.y)), a: Math.atan2(b.y - a.y, b.x - a.x) }; };
-  const one = (q, e, on) => { p = { ...q, x0: q.x, y0: q.y, t: e.timeStamp, vx: 0, vy: 0, on }; };
+  const one = (q, e, on) => { p = { ...q, x0: q.x, y0: q.y, t: e.timeStamp, h: [], on }; };
   c.onpointerdown = (e) => {
-    if (e.button > 0) return; if (e.isPrimary) { /* a first finger: forget any touch the phone never told us had ended */ pts.clear(); g = p = null; } if (pts.size > 1) return; pts.set(e.pointerId, at2(e)); if (zoomed || pts.size === 2) for (const id of pts.keys()) try { c.setPointerCapture(id); } catch {}
-    if (pts.size === 2) { p = null; tap = 0; g = span(); turned = 0; twist = false; world?.hold(true); } else { one(at2(e), e, false); if (zoomed) world?.hold(true); }
+    if (e.button > 0) return; const was = world?.moving(); if (e.isPrimary) { /* a first finger: forget any touch the phone never told us had ended */ pts.clear(); g = p = null; } if (pts.size > 1) return; pts.set(e.pointerId, at2(e)); if (zoomed || pts.size === 2) for (const id of pts.keys()) try { c.setPointerCapture(id); } catch {}
+    if (pts.size === 2) { p = null; tap = 0; g = span(); turned = 0; twist = false; world?.hold(true); } else { one(at2(e), e, false); p.stop = was; if (zoomed || was) world?.hold(true); }
   };
   c.onpointermove = (e) => {
     if (!pts.has(e.pointerId)) return; const q = at2(e); pts.set(e.pointerId, q);
     if (g) { const m = span(); let da = m.a - g.a; da = Math.atan2(Math.sin(da), Math.cos(da)); turned += da; if (Math.abs(turned) > .2) twist = true; world?.pinch(m.d / g.d, g.x, g.y, m.x - g.x, m.y - g.y, twist ? da : 0); g = m; if (world) zoomUi(world.zoom() > 1.1); return; }
     if (!p) return; const dx = q.x - p.x, dy = q.y - p.y;
-    if (!p.on) { if ((zoomed ? Math.hypot(q.x - p.x0, q.y - p.y0) : Math.abs(q.x - p.x0)) < 7) return; p.on = true; c.setPointerCapture(e.pointerId); world?.hold(true); }
-    const dt = Math.max(1, e.timeStamp - p.t); p.vx = lerp(p.vx, dx / dt * 1000, .4); p.vy = lerp(p.vy, dy / dt * 1000, .4); p.x = q.x; p.y = q.y; p.t = e.timeStamp; if (zoomed) world?.pan(dx, dy); else world?.drag(dx);
+    if (!p.on) { if ((zoomed ? Math.hypot(q.x - p.x0, q.y - p.y0) : Math.abs(q.x - p.x0)) < 6) return; p.on = true; clearTimeout(tt); try { c.setPointerCapture(e.pointerId); } catch {} world?.hold(true); /* start from here, so it never jumps */ p.x = q.x; p.y = q.y; p.t = e.timeStamp; p.h.push([e.timeStamp, q.x, q.y]); return; }
+    p.h.push([e.timeStamp, q.x, q.y]); while (p.h.length > 2 && e.timeStamp - p.h[0][0] > 90) p.h.shift(); p.x = q.x; p.y = q.y; p.t = e.timeStamp; if (zoomed) world?.pan(dx, dy); else world?.drag(dx);
   };
   const end = (e) => {
     if (!pts.delete(e.pointerId)) return;
     if (g) { g = null; if (world && world.zoom() < 1.15) { world.hold(false); zoomUi(false); world.zoomTo(1); } else if (pts.size) one([...pts.values()][0], e, true); return; }
-    if (!p) return; const q = p; p = null; world?.hold(false); const still = e.timeStamp - q.t < 90;
+    if (!p) return; const q = p; p = null; world?.hold(false); const still = e.timeStamp - q.t < 90, h = q.h, n = h.length - 1, d = n > 0 ? Math.max(8, h[n][0] - h[0][0]) / 1000 : 1; q.vx = n > 0 ? (h[n][1] - h[0][1]) / d : 0; q.vy = n > 0 ? (h[n][2] - h[0][2]) / d : 0;
     if (q.on) { if (zoomed) world?.slide(still ? q.vx : 0, still ? q.vy : 0); else world?.fling(still ? q.vx : 0); return; }
-    if (e.type !== 'pointerup') return;
+    if (q.stop /* a touch that only caught a spin */ || e.type !== 'pointerup') return;
     if (e.timeStamp - tap < 350 && Math.hypot(q.x - tx, q.y - ty) < 40) { tap = 0; clearTimeout(tt); if (zoomed) zoomOut(); else if (world) { if (world.over(q.x, q.y) === 'us') (world.behind() ? toYard : walkWith)(); else { zoomUi(true); world.zoomTo(2.8, q.x, q.y); } } } else { tap = e.timeStamp; tx = q.x; ty = q.y; world?.wake(); clearTimeout(tt); tt = setTimeout(() => touched(q.x, q.y), 270); }
   };
   c.onpointerup = end; c.onpointercancel = end; c.onlostpointercapture = (e) => { if (pts.has(e.pointerId)) setTimeout(() => end(e), 60); };
@@ -1298,8 +1298,8 @@ function starsTonight() {
 }
 const Sky = { on: false }, WAY = ['North', 'Northeast', 'East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest'], wayOf = (az) => WAY[Math.round(((az % 360) + 360) % 360 / 45) % 8].toLowerCase();
 let setStars = () => {}, lookSky = () => {};
-import('./sky.js?v=37').then(async (K) => {
-  const D = await K.load('sky.json?v=37'), cv = $('sk'), g = cv.getContext('2d'), N = D.m.length, PI = Math.PI; let k = 0, k1 = 0, raf = 0, az = K.AZ0, alt = 0, altTo = .7, azTo = null, vx = 0, vy = 0, last = 0, held = false, E = null, pl = [], plAt = 0, opa = 0, drawnKey = '', n = 0;
+import('./sky.js?v=38').then(async (K) => {
+  const D = await K.load('sky.json?v=38'), cv = $('sk'), g = cv.getContext('2d'), N = D.m.length, PI = Math.PI; let k = 0, k1 = 0, raf = 0, az = K.AZ0, alt = 0, altTo = .7, azTo = null, vx = 0, vy = 0, last = 0, held = false, E = null, pl = [], plAt = 0, opa = 0, drawnKey = '', n = 0;
   /* soft round glows, drawn once and stamped */
   const dot = (stops) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); stops.forEach(([a, b]) => q.addColorStop(a, b)); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return c; }, rgbA = (c, a) => `rgba(${c.map((v) => R(v * 255)).join()},${a})`;
   const TINT = [[.74, .84, 1], [1, .98, .95], [1, .86, .70]], spr = TINT.map((c) => dot([[0, '#fff'], [.16, rgbA(c.map((v) => v * .5 + .5), .95)], [.34, rgbA(c, .30)], [1, rgbA(c, 0)]])), fog = [[.46, .56, .92], [.80, .72, .82], [1, .82, .66]].map((c) => dot([[0, rgbA(c, 1)], [.5, rgbA(c, .38)], [1, rgbA(c, 0)]])), hue1 = Array.from({ length: N }, (_, i) => D.c[i * 3] < .95 ? 0 : D.c[i * 3 + 2] > .84 ? 1 : 2), css1 = TINT.map((c) => rgbA(c, 1));
@@ -1458,7 +1458,7 @@ function newYearShow() {
   const go2 = () => countTo(Date.now() + 10400, (n) => { world?.fest({ theme: 'gold', text: '', drop: 1 - n / 10, fire: .12 }); }, () => { preview(0, 1, .02); cheer(y); }); if (quietMo.matches) go2(); else clear0 = setTimeout(go2, 1500);
 }
 const say = (t) => { $('msg').textContent = t; };
-import('./extras.js?v=37').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
+import('./extras.js?v=38').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
 /* phones only let sound start from a touch, so when it's on, the first touch wakes it */
 let armed = false; function armSound() { if (armed || !X) return; armed = true; const f = () => { if (!store.get('sound')) return; if (!snd) { try { snd = X.sound(); } catch { return; } snd.set(air2); snd.live(view === 'today' && !document.hidden); snd.on(true); } snd.wake(); }; for (const t of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(t, f, { passive: true }); }
 let big = !!store.get('big'); const drawBig = () => { document.documentElement.classList.toggle('xl', big); all('#xtext button').forEach((b) => b.setAttribute('aria-checked', !!+b.dataset.s === big)); }; drawBig();
@@ -1644,7 +1644,7 @@ $('rplay').onclick = () => play(!$('rplay').dataset.on);
 $('rs').oninput = (e) => { play(false); frame(+e.target.value); };
 
 /* open instantly from the saved copy, then move to a newer version as soon as it's here: right away if nothing has been touched yet, or with one tap */
-const VER = 37;
+const VER = 38;
 if (!SAMPLE && 'serviceWorker' in navigator && location.protocol === 'https:') {
   const born = Date.now(); let ready = 0, asking = false, touched = false;
   const busy = () => skyUp || counting || opening || playing || wk || pv || zoomed || scrub != null || all('.sheet').some((x) => !x.hidden);
