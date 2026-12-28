@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#101b3f">
 <link rel="apple-touch-icon" sizes="180x180" href="airport-icon-180.png">
 <link rel="icon" href="airport-icon.png">
-<link rel="modulepreload" href="world.js?v=45"><link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="world.js?v=46"><link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600&display=swap">
 <style>
 :root{--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--k:1;color-scheme:dark;--ink:#101b3f;--soft:#d5dcf2;--g:22px;--top:calc(var(--sat) + 10px)}
@@ -47,11 +47,11 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 .pad{--k:1.08;--g:28px;--side:392px;--foot:0px;--pw:500px;max-width:none!important;background:var(--skyg,var(--ink))!important}.xl .pad{--k:1.24}.pad #snap{overflow:hidden!important}.pad #one{position:absolute;inset:0 var(--side) var(--foot) 0;height:auto;background:none!important;overflow:visible}.pad #more,.pad #up{display:none}.pad .axis{margin-bottom:10px}.pad #walk{max-width:330px}.pad #line{max-width:430px;font-size:calc(23px*var(--k))}.pad #skip{bottom:120px}
 .pad #two{position:absolute;right:22px;top:calc(var(--top) + 12px);bottom:112px;left:auto;width:348px;height:auto;padding:22px 24px 14px;border-radius:30px;background:rgba(16,27,63,.62)!important;color:#fff;--rule:rgba(255,255,255,.2);transition:opacity .3s,visibility 0s;scrollbar-width:none}.pad #two .facts div{min-height:56px}.pad #two h2{font-size:calc(24px*var(--k))}
 .pad #nav{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 22px);width:560px;padding:6px;border-radius:32px;background:rgba(16,27,63,.94)!important}.pad #nav button{color:#dfe5f8!important;height:52px;border-radius:26px;background:none!important}.pad #nav button[aria-current]{color:var(--ink)!important;background:#fff!important}
-.pad .dock{padding-bottom:104px}.pad.port .dock,.pad.viewing.port .dock{padding-bottom:14px}.pad:not(.up) #world{left:8%}.pad.port:not(.up) #world{left:5%}.pad.viewing.port:not(.up) #world{left:0}.xl .see{font-size:17px}.pad.port{--side:0px;--foot:404px}.pad.port #two{left:22px;right:22px;width:auto;top:auto;bottom:106px;height:294px}.pad.port #two .facts{grid-template-columns:repeat(4,1fr);margin-top:8px}
+.pad .dock{padding-bottom:104px}.pad.port .dock,.pad.viewing.port .dock{padding-bottom:14px}.pad #world{width:calc(100% + var(--side));height:calc(100% + var(--foot))}.xl .see{font-size:17px}.pad.port{--side:0px;--foot:404px}.pad.port #two{left:22px;right:22px;width:auto;top:auto;bottom:106px;height:294px}.pad.port #two .facts{grid-template-columns:repeat(4,1fr);margin-top:8px}
 .pad.viewing{--side:var(--pw)}.pad.viewing #two{display:none}.pad.viewing.port{--foot:100px;--pw:min(56vw,470px)}.pad .view:not(#today){position:absolute;z-index:2;right:22px;top:calc(var(--top) + 12px);bottom:112px;width:calc(var(--pw) - 32px);border-radius:30px;overflow:hidden;background:var(--ink);--top:12px}.pad #hourly{overflow-y:auto!important}.pad #hourly::before{height:0;margin:0}.pad .dayhead{top:0}
 .xl .pad.port{--foot:438px}.xl .pad.port #two{height:328px}.pad.viewing.port #temp{font-size:88px}.pad.viewing.port #line{font-size:20px}.xl .pad.viewing.port{--k:1.1;--foot:100px}.pad.viewing.port #sel .big b{font-size:88px}.pad.viewing.port .read button{padding:0 12px!important}.pad.viewing.port .read svg{display:none}
 .pad.opening #two,.pad.zoomed #two,.pad.up #two{opacity:0;visibility:hidden}.pad.up{--side:0px;--foot:0px}.pad.zoomed #nav{opacity:0;visibility:hidden}.pad.zoomed .view:not(#today){visibility:hidden}
-.pad .sheet{padding-inline:max(var(--g),calc(50% - 300px))}.pad #rsheet{padding:0}.pad #rbar{left:50%;right:auto;transform:translateX(-50%);width:640px}.pad #sk{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.2) 0,#000 58%);mask-image:linear-gradient(90deg,rgba(0,0,0,.2) 0,#000 58%)}.pad.up #sk{-webkit-mask-image:none;mask-image:none}.pad #ztop{top:calc(var(--top) + 12px)}.pad #zbar{bottom:calc(var(--sab) + 30px);justify-content:center}.pad #note{bottom:120px}
+.pad .sheet{padding-inline:max(var(--g),calc(50% - 300px))}.pad #rsheet{padding:0}.pad #rbar{left:50%;right:auto;transform:translateX(-50%);width:640px}.pad #sk{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.2) 0,#000 58%);mask-image:linear-gradient(90deg,rgba(0,0,0,.2) 0,#000 58%)}.pad.up #sk{-webkit-mask-image:none;mask-image:none}.pad #ztop{top:calc(var(--top) + 12px)}.pad #zbar{position:fixed;left:var(--g);right:var(--g);bottom:calc(var(--sab) + 30px);justify-content:center}.pad #note{bottom:120px}
 @media (prefers-reduced-motion:reduce){#look,.pad #two{transition:none!important}}
 </style>
 </head>
@@ -1236,7 +1236,7 @@ addEventListener('resize', () => { shape(); go(view); fit(); });
 function fit() {
   const a = $('one').getBoundingClientRect(); if (!a.height) return; { const l = lastLine().getBoundingClientRect(), t = $('temp').getBoundingClientRect(), g = l.bottom - a.top, v = $('dock').hidden ? a.height * .72 : $('dock').getBoundingClientRect().top - a.top; sky3 = { w: a.width, e: t.top - a.top + 28, d: Math.max(t.top - a.top + 34, l.top - a.top - 34), c: g + (v - g) * .1, b: g + (v - g) * .48 }; } $('app').style.setProperty('--navh', $('nav').offsetHeight + 'px');
   const top = ($('alert').hidden ? lastLine().getBoundingClientRect().top + 62 : $('alert').getBoundingClientRect().bottom) - a.top, bot = $('dock').hidden ? 250 : a.bottom - $('dock').getBoundingClientRect().top;
-  if (isPad) { const tb = $('pin').getBoundingClientRect().bottom - a.top, al = $('alert').hidden ? 0 : 34; world?.resize(a.width, a.height, tb + 26 + al + peachRoom, bot - 40, 1.04); }
+  if (isPad) { const tb = $('pin').getBoundingClientRect().bottom - a.top, al = $('alert').hidden ? 0 : 34; const c = $('app').classList, full = $('world'), fw = full.clientWidth, fh = full.clientHeight, off = c.contains('up') ? 0 : c.contains('port') ? (c.contains('viewing') ? 0 : .05) : .08; world?.resize(fw, fh, tb + 26 + al + peachRoom, bot - 40 + fh - a.height, 1.04, a.width, a.width * (.5 + off)); }
   else if (SIZE > 1) { const lh = lastLine().getBoundingClientRect(), up = $('walk').hidden ? 0 : 9; world?.resize(a.width, a.height, ($('alert').hidden ? (lh.height ? lh.bottom - up : lh.top + 27) : $('alert').getBoundingClientRect().bottom) - a.top + 8 + peachRoom, bot - 44, SIZE); }
   else world?.resize(a.width, a.height, top + 6, bot);
 }
@@ -1252,7 +1252,7 @@ document.addEventListener('keydown', (e) => { if (opening && ['Escape', 'Enter',
 if (due()) { waiting = true; $('app').classList.add('opening', 'hush'); setTimeout(() => { if (waiting) { reveal(); world?.intro(); alive(); } }, 9e3); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { leftAt = Date.now(); return; } if (world && !away && !opening && view === 'today' && !vd && !pv && all('.sheet').every((x) => x.hidden) && due() && (how === 'day' || Date.now() - leftAt > 6e4)) openShow(); });
 const flat = () => { world = null; reveal(); $('app').classList.add('flat'); $('two').style.background = 'var(--ground)'; for (const v of ['--tf', '--bf', '--bi', '--tp', '--bp', '--rule']) $('app').style.removeProperty(v); if (W) drawToday(); else scene(12, 1); };
-import('./world.js?v=45').then(async (m) => { world = await m.createWorld($('world'), { gentle: () => { try { return window.frameElement?.dataset.quiet || ''; } catch { return ''; } } }); window.wd3 = world; world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); world.onpong((n) => { if (!document.hidden) snd?.hit(n); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (guest) { reveal(); await world.warm(); up2 = true; alive(); return; } if (!waiting) { world.intro(); alive(); return; } await world.warm(); const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
+import('./world.js?v=46').then(async (m) => { world = await m.createWorld($('world'), { gentle: () => { try { return window.frameElement?.dataset.quiet || ''; } catch { return ''; } } }); window.wd3 = world; world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); world.onpong((n) => { if (!document.hidden) snd?.hit(n); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (guest) { reveal(); await world.warm(); up2 = true; alive(); return; } if (!waiting) { world.intro(); alive(); return; } await world.warm(); const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
 /* touch: one finger turns the block; pinch or double tap zooms in, then one finger moves around and a twist turns it */
 let zoomed = false;
 function zoomUi(on) {
@@ -1312,8 +1312,8 @@ function starsTonight() {
 }
 const Sky = { on: false }, WAY = ['North', 'Northeast', 'East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest'], wayOf = (az) => WAY[Math.round(((az % 360) + 360) % 360 / 45) % 8].toLowerCase();
 let setStars = () => {}, lookSky = () => {};
-import('./sky.js?v=45').then(async (K) => {
-  const D = await K.load('sky.json?v=45'), cv = $('sk'), g = cv.getContext('2d'), N = D.m.length, PI = Math.PI; let k = 0, k1 = 0, raf = 0, az = K.AZ0, alt = 0, altTo = .7, azTo = null, vx = 0, vy = 0, last = 0, held = false, E = null, pl = [], plAt = 0, opa = 0, drawnKey = '', n = 0;
+import('./sky.js?v=46').then(async (K) => {
+  const D = await K.load('sky.json?v=46'), cv = $('sk'), g = cv.getContext('2d'), N = D.m.length, PI = Math.PI; let k = 0, k1 = 0, raf = 0, az = K.AZ0, alt = 0, altTo = .7, azTo = null, vx = 0, vy = 0, last = 0, held = false, E = null, pl = [], plAt = 0, opa = 0, drawnKey = '', n = 0;
   /* soft round glows, drawn once and stamped */
   const dot = (stops) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); stops.forEach(([a, b]) => q.addColorStop(a, b)); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return c; }, rgbA = (c, a) => `rgba(${c.map((v) => R(v * 255)).join()},${a})`;
   const TINT = [[.74, .84, 1], [1, .98, .95], [1, .86, .70]], spr = TINT.map((c) => dot([[0, '#fff'], [.16, rgbA(c.map((v) => v * .5 + .5), .95)], [.34, rgbA(c, .30)], [1, rgbA(c, 0)]])), fog = [[.46, .56, .92], [.80, .72, .82], [1, .82, .66]].map((c) => dot([[0, rgbA(c, 1)], [.5, rgbA(c, .38)], [1, rgbA(c, 0)]])), hue1 = Array.from({ length: N }, (_, i) => D.c[i * 3] < .95 ? 0 : D.c[i * 3 + 2] > .84 ? 1 : 2), css1 = TINT.map((c) => rgbA(c, 1));
@@ -1472,7 +1472,7 @@ function newYearShow() {
   const go2 = () => countTo(Date.now() + 10400, (n) => { world?.fest({ theme: 'gold', text: '', drop: 1 - n / 10, fire: .12 }); }, () => { preview(0, 1, .02); cheer(y); }); if (quietMo.matches) go2(); else clear0 = setTimeout(go2, 1500);
 }
 const say = (t) => { $('msg').textContent = t; };
-import('./extras.js?v=45').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
+import('./extras.js?v=46').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
 /* phones only let sound start from a touch, so when it's on, the first touch wakes it */
 let armed = false; function armSound() { if (armed || !X) return; armed = true; const f = () => { if (!store.get('sound')) return; if (!snd) { try { snd = X.sound(); } catch { return; } snd.set(air2); snd.live(view === 'today' && !document.hidden); snd.on(true); } snd.wake(); }; for (const t of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(t, f, { passive: true }); }
 let big = !!store.get('big'); const drawBig = () => { document.documentElement.classList.toggle('xl', big); all('#xtext button').forEach((b) => b.setAttribute('aria-checked', !!+b.dataset.s === big)); }; drawBig();
@@ -1565,7 +1565,7 @@ function twoPlaces(o) {
   const tapName = (f) => { H.setAttribute('role', 'button'); H.tabIndex = 0; H.setAttribute('aria-haspopup', 'dialog'); H.onclick = f; H.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }; document.documentElement.classList.add('two2'); };
   if (framed) { /* the guest: its place name opens the host's cards, and it keeps clear of the host's notch */
     try { const h = window.parent; if (h.wdPick) { tapName(() => h.wdPick(true)); const inset = () => { const [a, b] = h.wdInset(); for (const [k, v] of [['--sat', a], ['--sab', b]]) document.documentElement.style.setProperty(k, v); }; inset(); addEventListener('resize', inset); window.wdGuest = true; } } catch {}
-    return { cards() {}, away: () => false, framed };
+    return { cards() {}, away: () => false, framed, pick() {}, on: () => false };
   }
   const { self: me, other: you, store } = o, box = o.app; let trip = 0, away = false, F2 = null, wx = null, wxT = 0, still = null;
   if (!o.on()) { /* no place chosen yet */ }
@@ -1589,7 +1589,7 @@ function twoPlaces(o) {
   function make(gently) {
     if (F2) return; F2 = document.createElement('iframe'); F2.id = 'sky2'; F2.title = you.name + ' weather'; F2.setAttribute('allow', 'autoplay'); F2.inert = true; F2.dataset.parked = 1; if (gently) F2.dataset.quiet = 1; F2.onload = fitOld; seenIt(); you.seed?.(); F2.src = you.url; box.after(F2);
     const f = F2, t = setInterval(() => { if (F2 !== f) return clearInterval(t); if (!ready()) return; clearInterval(t); fitOld(); if (!away) { clean(); park(true); o.world()?.park?.(false); takeStills(); return; }
-      const im = F2.contentDocument.getElementById('still2'); if (!im) return; park(false); setTimeout(() => { im.style.opacity = 0; setTimeout(clean, 650); }, 120); }, 80);
+      const im = F2.contentDocument.getElementById('still2'); if (!im) return; park(false); setTimeout(() => { im.style.opacity = 0; setTimeout(() => { clean(); if (away && F2 === f) you.landed?.(f.contentWindow); }, 650); }, 120); }, 80);
   }
   function drop() { if (!F2) return; try { F2.contentWindow.wd3?.dispose?.(); } catch {} F2.remove(); F2 = null; }
   /* the clouds are the way in, so it doesn't play its own opening on top of them */
@@ -1627,19 +1627,19 @@ function twoPlaces(o) {
     clearTimeout(slow); a?.cancel(); o.alive(); T1.classList.remove('on'); const to = away ? F2 : $('world'); await wait(40);
     if (!still0) to.animate([{ transform: `scale(1.22) translate(${-d * 4}%,-2%)` }, { transform: 'none' }], { duration: 850, easing: 'cubic-bezier(.15,.7,.2,1)' });
     box.classList.remove('fly'); go2(F, [{ opacity: 1, transform: `translateX(${d * 2}%)` }, { opacity: 0, transform: `translateX(${d * 26}%) scale(1.14)` }], 620, 'cubic-bezier(.3,.2,.6,1)'); await wait(still0 ? 170 : 630); for (const x of F.getAnimations()) x.cancel(); F.style.visibility = ''; trip = 0; cards();
-    if (away) F2.contentWindow.focus(); else if (!ok) { const t = $('tip2'); t.textContent = `Couldn’t reach ${you.name}. Check your signal.`; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 4000); }
+    if (away) { F2.contentWindow.focus(); if (!F2.contentDocument.getElementById('still2')) you.landed?.(F2.contentWindow); } else if (!ok) { const t = $('tip2'); t.textContent = `Couldn’t reach ${you.name}. Check your signal.`; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 4000); }
   }
   /* come back after a few minutes and it's the home place again */
   { let left = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { left = Date.now(); return; } if (!left || Date.now() - left < 3e5 || trip) return; pick(false); if (away) { setAway(false); F2.classList.remove('on'); F2.inert = true; park(true); o.alive(); } o.home(0); }); }
   addEventListener('resize', () => { if (away) fitOld(); });
-  cards(); return { cards, away: () => away, framed };
+  cards(); return { cards, away: () => away, framed, pick, on: o.on };
 }
 const TWO = twoPlaces({ store, app: $('app'), world: () => world, word, at: () => at, places: () => places, on: () => !!places.length && !SAMPLE, stop: () => stopDay(), shut: () => sheet('places', false), temp: () => W && fresh() ? curT() : null, choose, alive,
   self: { key: 'home', name: () => places[0].name, spot: () => places[0], back: 'Flying home' }, other: { key: 'sky', name: 'Big Sky', lat: 45.29, lon: -111.42, url: '/Big-Sky/', tz: 'America/Denver', pre: 'bs.' },
   ready: () => !!world && (!!W || performance.now() > 4000), hold: () => opening || waiting || counting || !!playing || !!wk, setAway(v) { away = v; }, home(i) { if (at !== i) choose(i); else { load(); if (W) drawToday(); } },
   leave() { if (view !== 'today') go('today'); if (zoomed) zoomOut(); vd = 0; pv = null; scrub = null; if (W) drawToday(); } }), drawCards = () => TWO.cards();
 /* what the app around this one needs when it is the guest: is it up, pictures of it through the day, when the sun rises and sets */
-let up2 = false; window.wdReady = () => up2; window.wdAlive = () => alive(); window.wdShot = (h) => { if (!world || !W || !parked() || !world.rested()) return null; scene(h, false); const p = world.shot(1.25); scene(W.h, true); return p; }; window.wdSun = () => W ? W.sun[D0()] : null;
+let up2 = false; window.wdReady = () => up2; window.wdAlive = () => alive(); window.wdShot = (h) => { if (!world || !W || !parked() || !world.rested()) return null; scene(h, false); const p = world.shot(1.25); scene(W.h, true); return p; }; window.wdHello = () => { if (!world?.usOut() || zoomed || view !== 'today') return; walkWith(true); setTimeout(() => world.joy(), 2300); }; window.wdBye = () => { if (zoomed) zoomOut(); }; window.wdSun = () => W ? W.sun[D0()] : null;
 $('pin').onclick = () => { drawPlaces(); say(''); $('found').innerHTML = ''; sheet('places', true); $('pdone').focus(); };
 $('pdone').onclick = () => { sheet('places', false); $('pin').focus(); };
 $('alert').onclick = () => { $('atitle').textContent = alerts[0].event; $('atext').textContent = alerts.map((a) => [a.headline, a.description, a.instruction].filter(Boolean).join('\n\n')).join('\n\n\n'); sheet('asheet', true); $('adone').focus(); };
@@ -1743,7 +1743,7 @@ $('rplay').onclick = () => play(!$('rplay').dataset.on);
 $('rs').oninput = (e) => { play(false); frame(+e.target.value); };
 
 /* open instantly from the saved copy, then move to a newer version as soon as it's here: right away if nothing has been touched yet, or with one tap */
-const VER = 45;
+const VER = 46;
 if (!SAMPLE && 'serviceWorker' in navigator && location.protocol === 'https:') {
   const born = Date.now(); let ready = 0, asking = false, touched = false;
   const busy = () => away || (guest && !parked()) || skyUp || counting || opening || playing || wk || pv || zoomed || scrub != null || all('.sheet').some((x) => !x.hidden);
