@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#101b3f">
 <link rel="apple-touch-icon" sizes="180x180" href="airport-icon-180.png">
 <link rel="icon" href="airport-icon.png">
-<link rel="modulepreload" href="world.js?v=41"><link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="world.js?v=42"><link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600&display=swap">
 <style>
 :root{--k:1;color-scheme:dark;--ink:#101b3f;--soft:#d5dcf2;--g:22px;--top:calc(env(safe-area-inset-top) + 10px)}
@@ -1250,7 +1250,7 @@ document.addEventListener('keydown', (e) => { if (opening && ['Escape', 'Enter',
 if (due()) { waiting = true; $('app').classList.add('opening', 'hush'); setTimeout(() => { if (waiting) { reveal(); world?.intro(); alive(); } }, 9e3); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { leftAt = Date.now(); return; } if (world && !away && !opening && view === 'today' && !vd && !pv && all('.sheet').every((x) => x.hidden) && due() && (how === 'day' || Date.now() - leftAt > 6e4)) openShow(); });
 const flat = () => { world = null; reveal(); $('app').classList.add('flat'); $('two').style.background = 'var(--ground)'; for (const v of ['--tf', '--bf', '--bi', '--tp', '--bp', '--rule']) $('app').style.removeProperty(v); if (W) drawToday(); else scene(12, 1); };
-import('./world.js?v=41').then((m) => { world = m.createWorld($('world')); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); world.onpong((n) => { if (!document.hidden) snd?.hit(n); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (!waiting) { world.intro(); alive(); return; } const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
+import('./world.js?v=42').then((m) => { world = m.createWorld($('world')); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); world.onpong((n) => { if (!document.hidden) snd?.hit(n); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (!waiting) { world.intro(); alive(); return; } const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
 /* touch: one finger turns the block; pinch or double tap zooms in, then one finger moves around and a twist turns it */
 let zoomed = false;
 function zoomUi(on) {
@@ -1310,8 +1310,8 @@ function starsTonight() {
 }
 const Sky = { on: false }, WAY = ['North', 'Northeast', 'East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest'], wayOf = (az) => WAY[Math.round(((az % 360) + 360) % 360 / 45) % 8].toLowerCase();
 let setStars = () => {}, lookSky = () => {};
-import('./sky.js?v=41').then(async (K) => {
-  const D = await K.load('sky.json?v=41'), cv = $('sk'), g = cv.getContext('2d'), N = D.m.length, PI = Math.PI; let k = 0, k1 = 0, raf = 0, az = K.AZ0, alt = 0, altTo = .7, azTo = null, vx = 0, vy = 0, last = 0, held = false, E = null, pl = [], plAt = 0, opa = 0, drawnKey = '', n = 0;
+import('./sky.js?v=42').then(async (K) => {
+  const D = await K.load('sky.json?v=42'), cv = $('sk'), g = cv.getContext('2d'), N = D.m.length, PI = Math.PI; let k = 0, k1 = 0, raf = 0, az = K.AZ0, alt = 0, altTo = .7, azTo = null, vx = 0, vy = 0, last = 0, held = false, E = null, pl = [], plAt = 0, opa = 0, drawnKey = '', n = 0;
   /* soft round glows, drawn once and stamped */
   const dot = (stops) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); stops.forEach(([a, b]) => q.addColorStop(a, b)); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return c; }, rgbA = (c, a) => `rgba(${c.map((v) => R(v * 255)).join()},${a})`;
   const TINT = [[.74, .84, 1], [1, .98, .95], [1, .86, .70]], spr = TINT.map((c) => dot([[0, '#fff'], [.16, rgbA(c.map((v) => v * .5 + .5), .95)], [.34, rgbA(c, .30)], [1, rgbA(c, 0)]])), fog = [[.46, .56, .92], [.80, .72, .82], [1, .82, .66]].map((c) => dot([[0, rgbA(c, 1)], [.5, rgbA(c, .38)], [1, rgbA(c, 0)]])), hue1 = Array.from({ length: N }, (_, i) => D.c[i * 3] < .95 ? 0 : D.c[i * 3 + 2] > .84 ? 1 : 2), css1 = TINT.map((c) => rgbA(c, 1));
@@ -1470,7 +1470,7 @@ function newYearShow() {
   const go2 = () => countTo(Date.now() + 10400, (n) => { world?.fest({ theme: 'gold', text: '', drop: 1 - n / 10, fire: .12 }); }, () => { preview(0, 1, .02); cheer(y); }); if (quietMo.matches) go2(); else clear0 = setTimeout(go2, 1500);
 }
 const say = (t) => { $('msg').textContent = t; };
-import('./extras.js?v=41').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
+import('./extras.js?v=42').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
 /* phones only let sound start from a touch, so when it's on, the first touch wakes it */
 let armed = false; function armSound() { if (armed || !X) return; armed = true; const f = () => { if (!store.get('sound')) return; if (!snd) { try { snd = X.sound(); } catch { return; } snd.set(air2); snd.live(view === 'today' && !document.hidden); snd.on(true); } snd.wake(); }; for (const t of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(t, f, { passive: true }); }
 let big = !!store.get('big'); const drawBig = () => { document.documentElement.classList.toggle('xl', big); all('#xtext button').forEach((b) => b.setAttribute('aria-checked', !!+b.dataset.s === big)); }; drawBig();
@@ -1561,7 +1561,7 @@ const SKY2 = { url: '/Big-Sky/', lat: 45.29, lon: -111.42 }; let trip2 = 0, fram
 const say2 = (d) => d ? word(d.current.weather_code, d.current.is_day) : '';
 function cardsHTML() { const p = places[0], h = two?.[0], b = two?.[1], ht = at === 0 && W && !away && fresh() ? curT() : h ? R(h.current.temperature_2m) : null, c = (k, on, n, w, t) => `<button data-to="${k}" aria-pressed="${on}"><img src="place-${k}.jpg" alt=""><span><b>${n}<small>${w || '&nbsp;'}</small></b><em>${t == null ? '' : t + '°'}</em></span></button>`; return p ? c('home', !away && at === 0, esc(p.name), say2(h), ht) + c('sky', away, 'Big Sky', say2(b), b ? R(b.current.temperature_2m) : null) : ''; }
 function drawCards() { const on = !!places.length && !SAMPLE; $('app').classList.toggle('two2', on); $('pc2').hidden = !on; if (!on) return; $('pc2').innerHTML = $('pc').innerHTML = cardsHTML(); $('pmore').innerHTML = places.map((p, i) => i ? `<button data-at="${i}">${esc(p.name)}</button>` : '').join(''); if (Date.now() - twoT > 6e5) { twoT = Date.now(); const q = [places[0], SKY2]; getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${q.map((x) => x.lat)}&longitude=${q.map((x) => x.lon)}&current=temperature_2m,weather_code,is_day&temperature_unit=fahrenheit&timezone=auto`).then((d) => { two = d; drawCards(); }).catch(() => { twoT = 0; }); } }
-function pick2(on) { if (on && (trip2 || SAMPLE || !places.length)) return; if (on) { stopDay(); drawCards(); if (!away) make2(true); } $('pickw').classList.toggle('on', on); $('place').setAttribute('aria-expanded', on); if (on) $('pc').querySelector('[aria-pressed=false]')?.focus({ preventScroll: true }); }
+function pick2(on) { if (on && (trip2 || SAMPLE || !places.length)) return; if (on) { stopDay(); drawCards(); if (!away) { if (dead2()) drop2(); make2(true); if (!ready2()) still1(); } } $('pickw').classList.toggle('on', on); $('place').setAttribute('aria-expanded', on); if (on) $('pc').querySelector('[aria-pressed=false]')?.focus({ preventScroll: true }); }
 $('place').setAttribute('role', 'button'); $('place').tabIndex = 0; $('place').setAttribute('aria-haspopup', 'dialog'); $('place').onclick = () => pick2(true); $('place').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick2(true); } };
 $('pickw').onclick = (e) => { const b = e.target.closest('button'); if (!b) { if (e.target === $('pickw')) pick2(false); return; } pick2(false); goTo(b); }; $('pc2').onclick = (e) => { const b = e.target.closest('button'); if (b) { sheet('places', false); goTo(b); } };
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') pick2(false); });
@@ -1574,19 +1574,30 @@ addEventListener('resize', () => { if (away) fit2(); });
 /* Big Sky is made ready quietly behind Home a few seconds after the app opens, and then stays, asleep, so the trip is only the clouds.
    If this phone ever runs out of room doing that, it stops doing it ahead of time and builds Big Sky only when asked. */
 const ready2 = () => { try { const l = frame2?.contentDocument.getElementById('load'); return !!l && (l.hidden || l.classList.contains('off')) && !!frame2.contentWindow.wd3; } catch { return false; } };
+const dead2 = () => { if (!frame2) return false; try { const D = frame2.contentDocument; return D.readyState === 'complete' && D.URL !== 'about:blank' && !D.getElementById('load'); } catch { return true; } };
 function park2(on) { const w = frame2?.contentWindow; if (on) frame2.dataset.parked = 1; else delete frame2.dataset.parked; try { if (ready2()) w.wd3.park?.(on); w.wdAlive?.(); } catch {} world?.park?.(!on); }
 function make2(gently) {
   if (frame2) return; frame2 = document.createElement('iframe'); frame2.id = 'sky2'; frame2.title = 'Big Sky weather'; frame2.setAttribute('allow', 'autoplay'); frame2.inert = true; frame2.dataset.parked = 1; if (gently) frame2.dataset.quiet = 1; frame2.onload = hook2; seen2(); frame2.src = SKY2.url; $('app').after(frame2);
-  const f = frame2, t = setInterval(() => { if (frame2 !== f) return clearInterval(t); if (!ready2()) return; clearInterval(t); hook2(); if (!away) park2(true), world?.park?.(false); }, 250);
+  const f = frame2, t = setInterval(() => { if (frame2 !== f) return clearInterval(t); if (!ready2()) return; clearInterval(t); hook2(); if (!away) { try { const D = frame2.contentDocument; D.getElementById('still2')?.remove(); D.getElementById('still2c')?.remove(); } catch {} park2(true); world?.park?.(false); stills2(); return; }
+    const D = frame2.contentDocument, im = D.getElementById('still2'); if (!im) return; park2(false); setTimeout(() => { im.style.opacity = 0; setTimeout(() => { im.remove(); D.getElementById('still2c')?.remove(); }, 650); }, 120); }, 80);
 }
+/* While Big Sky sleeps it takes a few small pictures of itself through the day. If the next trip starts before it is ready, you land on the one nearest this hour, and it turns into the real thing as soon as that's up. */
+const skyHour = () => { const [h, m] = new Date().toLocaleTimeString('en-GB', { timeZone: 'America/Denver', hour: '2-digit', minute: '2-digit' }).split(':'); return (+h % 24) + m / 60; }, STILL = 'places-still'; let still2 = null, stillT = 0;
+async function stills2() { try { const k = innerWidth + 'x' + innerHeight, was = store.get('still'); if (was && was.k === k && Date.now() - was.t < 9e6) return; const w = frame2.contentWindow, sun = w.wdSun?.(); if (!sun) return; const [a, b] = sun, L = [2, a - .1, a + 1.2, a + 2.4, 12.5, b - 2, b - .9, b + .1, b + 1.1, 21.5], c = await caches.open(STILL), done = [];
+  for (const h of L) { let p = null; for (let n = 0; n < 150 && !p; n++) { await wait2(300); if (!frame2 || frame2.contentWindow !== w) return; if (!trip2 && !away && !document.hidden) p = w.wdShot(h); } if (!p) return; const x = await p; if (x) { await c.put(`/still/${done.length}`, new Response(x, { headers: { 'Content-Type': 'image/jpeg' } })); done.push(h); } } store.set('still', { k, t: Date.now(), h: done }); } catch {} }
+async function still1() { still2 = null; try { const was = store.get('still'), now = skyHour(); if (!was || was.k !== innerWidth + 'x' + innerHeight || Date.now() - was.t > 2592e5) return; const far = (h) => { const d = Math.abs(h - now); return Math.min(d, 24 - d); }, i = was.h.reduce((m, h, j) => far(h) < far(was.h[m]) ? j : m, 0), q = await (await caches.open(STILL)).match('/still/' + i); if (!q) return; const u = URL.createObjectURL(await q.blob()), im = new Image(); im.src = u; await im.decode(); still2 = u; } catch {} }
+function land2() { try { const D = frame2.contentDocument, st = D.getElementById('stage'); if (!still2 || !st || !D.getElementById('temp').textContent) return false; const im = D.createElement('img'), c = D.createElement('style'); im.id = 'still2'; im.alt = ''; im.src = still2; im.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;transition:opacity .6s'; c.id = 'still2c'; c.textContent = '#load{display:none!important}'; D.head.append(c); st.querySelector('#world').after(im); return true; } catch { return false; } }
 /* the clouds are the way in, so Big Sky doesn't play its own opening on top of them */
 function seen2() { try { if (JSON.parse(localStorage.getItem('bs.open')) !== 'always') localStorage.setItem('bs.opened', JSON.stringify(new Date().toDateString())); } catch {} }
 function drop2() { if (!frame2) return; try { frame2.contentWindow.wd3?.dispose(); } catch {} frame2.remove(); frame2 = null; }
-{ let last = Date.now(); for (const t of ['pointerdown', 'pointermove', 'keydown']) document.addEventListener(t, () => { last = Date.now(); }, { capture: true, passive: true });
-  const bad = store.get('pre') || { n: 0, t: 0 }, off = bad.n > 1 && Date.now() - bad.t < 6048e5, t = setInterval(() => {
-    if (frame2 || off || SAMPLE) return clearInterval(t); if (!world || !W || !seen || !places.length || document.hidden || opening || waiting || counting || playing || wk || zoomed || skyUp || trip2 || view !== 'today' || Date.now() - last < 1500 || performance.now() < 3500) return;
-    clearInterval(t); store.set('pre', { n: bad.n > 1 ? 1 : bad.n + 1, t: Date.now() }); const fine = () => store.set('pre', { n: 0, t: 0 }); setTimeout(fine, 25e3); document.addEventListener('visibilitychange', () => { if (document.hidden) fine(); }, { once: true }); make2(true);
-  }, 500); }
+{ const bad = store.get('pre') || { n: 0, t: 0 }, off = bad.n > 1 && Date.now() - bad.t < 6048e5; let down = false, last = 0; for (const t of ['pointerdown', 'pointerup', 'pointercancel']) document.addEventListener(t, (e) => { down = t === 'pointerdown'; last = Date.now(); }, { capture: true, passive: true });
+  /* it steps aside while the opening plays, a day is playing or a finger is moving the block */
+  const hold = () => opening || waiting || counting || playing || wk || down || Date.now() - last < 350;
+  const t = setInterval(() => {
+    if (frame2) { if (ready2()) return clearInterval(t); if (frame2.dataset.quiet) frame2.dataset.quiet = $('pickw').classList.contains('on') || !hold() ? 1 : 'hold'; return; }
+    if (off || SAMPLE) return clearInterval(t); if (!world || !places.length || document.hidden || trip2 || (!W && performance.now() < 4000)) return;
+    store.set('pre', { n: bad.n > 1 ? 1 : bad.n + 1, t: Date.now() }); const fine = () => store.set('pre', { n: 0, t: 0 }); setTimeout(fine, 25e3); document.addEventListener('visibilitychange', () => { if (document.hidden) fine(); }, { once: true }); make2(true);
+  }, 120); }
 { let s = 7; const q = () => (s = s * 16807 % 2147483647) / 2147483647; $('cloud2').innerHTML = Array.from({ length: 34 }, () => { const w = 34 + q() * 30; return `<i style="width:${w}%;height:${w * .62}%;left:${q() * 92 - 8}%;top:${q() * 96 - 14}%"></i>`; }).join(''); }
 async function fly(out, i = 0) {
   if (trip2) return; trip2 = 1; const F = $('cloud2'), T1 = $('cloudt'), calm = quietMo.matches, d = out ? -1 : 1, hr = new Date().getHours(), nt = two?.[0] ? !two[0].current.is_day : hr < 7 || hr > 18, go2 = (el, k, ms, ease) => el.animate(k, { duration: calm ? 160 : ms, easing: ease, fill: 'forwards' });
@@ -1597,9 +1608,9 @@ async function fly(out, i = 0) {
   /* fully inside the cloud now: change places */
   const slow = setTimeout(() => { T1.classList.add('on'); if (!calm) F.animate([{ transform: `translateX(${-d * 4}%)` }, { transform: `translateX(${d * 8}%)` }], { duration: 9000, easing: 'ease-out', fill: 'forwards' }); }, 450); let ok = true;
   if (out) {
-    away = true; alive(); seen2(); if (!frame2) make2(false); delete frame2.dataset.quiet;
-    const t0 = Date.now(); while (!ready2()) { if (!frame2 || Date.now() - t0 > 25e3) { ok = false; break; } let dead = false; try { const D2 = frame2.contentDocument; dead = D2.readyState === 'complete' && D2.URL !== 'about:blank' && !D2.getElementById('load'); } catch { dead = true; } if (dead) { ok = false; break; } await wait2(50); }
-    if (ok) { hook2(); fit2(); park2(false); frame2.inert = false; frame2.classList.add('on'); } else { drop2(); away = false; }
+    away = true; alive(); seen2(); if (!frame2) make2(false); if (still2) frame2.dataset.quiet = 1; else delete frame2.dataset.quiet; let early = false;
+    const t0 = Date.now(); while (!ready2()) { if (!frame2 || Date.now() - t0 > 25e3) { ok = false; break; } let dead = false; try { const D2 = frame2.contentDocument; dead = D2.readyState === 'complete' && D2.URL !== 'about:blank' && !D2.getElementById('load'); } catch { dead = true; } if (dead) { ok = false; break; } if (still2 && Date.now() - t0 > 60 && land2()) { early = true; break; } await wait2(40); }
+    if (ok) { hook2(); fit2(); if (!early) park2(false); frame2.inert = false; frame2.classList.add('on'); } else { drop2(); away = false; }
   } else { away = false; frame2.classList.remove('on'); frame2.inert = true; park2(true); if (at !== i) choose(i); else { load(); if (W) drawToday(); } }
   clearTimeout(slow); a?.cancel(); alive(); T1.classList.remove('on'); const to = away ? frame2 : $('world'); await wait2(40);
   if (!calm) to.animate([{ transform: `scale(1.22) translate(${-d * 4}%,-2%)` }, { transform: 'none' }], { duration: 850, easing: 'cubic-bezier(.15,.7,.2,1)' });
@@ -1712,7 +1723,7 @@ $('rplay').onclick = () => play(!$('rplay').dataset.on);
 $('rs').oninput = (e) => { play(false); frame(+e.target.value); };
 
 /* open instantly from the saved copy, then move to a newer version as soon as it's here: right away if nothing has been touched yet, or with one tap */
-const VER = 41;
+const VER = 42;
 if (!SAMPLE && 'serviceWorker' in navigator && location.protocol === 'https:') {
   const born = Date.now(); let ready = 0, asking = false, touched = false;
   const busy = () => away || skyUp || counting || opening || playing || wk || pv || zoomed || scrub != null || all('.sheet').some((x) => !x.hidden);
