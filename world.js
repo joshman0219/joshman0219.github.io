@@ -1525,7 +1525,7 @@ export function createWorld(canvas, opt = {}) {
 
   let candles = 8, K = 1, topTo = null, botTo = 0, Z = 1, TX = 0, TY = 0, base = 0;
   /* how far the view may move at a given zoom, so the block never leaves the screen */
-  const ZMAX = 6; let S1 = 1, trip = null, px = 0, py = 0;
+  const ZMAX = 12; let S1 = 1, trip = null, px = 0, py = 0;
   const lim = (z, x, y) => { const k = clamp((1 - 1 / z) * 1.5), my = (top + (1 - top - bot) * .5) * H0; return [clamp(x, lerp(W0 / 2, W0 / 2 - 7.6 * S1, k), lerp(W0 / 2, W0 / 2 + 7.6 * S1, k)), clamp(y, lerp(H0 / 2, my - 6.6 * S1, k), lerp(H0 / 2, my + 6.6 * S1, k))]; };
   function frameCam() { if (Z === 1) { TX = W0 / 2; TY = H0 / 2; }
     cam.aspect = W0 / H0; const el = .5, room = clamp(1 - top - bot, .3, 1) * H0; /* fit the block, about 17.4 wide and 14.6 tall on screen, into the free band */
