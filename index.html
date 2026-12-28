@@ -12,10 +12,10 @@
 <meta name="theme-color" content="#101b3f">
 <link rel="apple-touch-icon" sizes="180x180" href="airport-icon-180.png">
 <link rel="icon" href="airport-icon.png">
-<link rel="modulepreload" href="world.js?v=42"><link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="world.js?v=43"><link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600&display=swap">
 <style>
-:root{--k:1;color-scheme:dark;--ink:#101b3f;--soft:#d5dcf2;--g:22px;--top:calc(env(safe-area-inset-top) + 10px)}
+:root{--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--k:1;color-scheme:dark;--ink:#101b3f;--soft:#d5dcf2;--g:22px;--top:calc(var(--sat) + 10px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--ink)}html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
 body{font:400 calc(16px*var(--k))/1.35 Gabarito,ui-rounded,system-ui,sans-serif;color:#fff;-webkit-text-size-adjust:100%}
@@ -28,7 +28,7 @@ h1,h2,p{margin:0}
 #app{position:fixed;inset:0;max-width:480px;margin-inline:auto;overflow:hidden;display:flex;flex-direction:column;background:var(--ink)}
 .view{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
 .scroll{overflow-y:auto;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
-nav{position:relative;z-index:3;flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 10px max(14px,calc(env(safe-area-inset-bottom) - 6px));font-weight:500;background:var(--navbg,var(--ink))}
+nav{position:relative;z-index:3;flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 10px max(14px,calc(var(--sab) - 6px));font-weight:500;background:var(--navbg,var(--ink))}
 nav button{height:48px;border-radius:24px;text-align:center;color:var(--soft)}
 nav button[aria-current]{background:#fff;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -42,16 +42,16 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 #skyb{position:absolute;right:0;top:calc(100% + 8px);height:40px;padding:0 16px 0 12px;border-radius:20px;background:var(--tp,rgba(255,255,255,.18));text-shadow:none;display:flex;align-items:center;gap:7px;font-size:calc(16px*var(--k));font-weight:500;white-space:nowrap}#skyb[hidden]{display:none}#yard:not([hidden])+#skyb{top:calc(100% + 56px)}
 #world{will-change:auto}.up #one .now,.up #dock,.up #nav,.up .card{opacity:0!important;visibility:hidden}.up #mo{opacity:0!important}
 #look{position:absolute;z-index:4;inset:0;color:#fff;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;text-shadow:0 1px 14px rgba(6,10,34,.85)}.up #look{opacity:1;visibility:visible;transition:opacity .6s .45s,visibility 0s}.dn #look{opacity:0!important;transition:opacity .25s!important}#look h1{position:absolute;left:var(--g);top:calc(var(--top) + 4px);font-size:calc(30px*var(--k));font-weight:600;letter-spacing:-.015em;line-height:1.08;pointer-events:none}
-#look p{position:absolute;left:var(--g);right:var(--g);top:calc(var(--top) + 8px + 36px*var(--k));max-width:460px;font-size:calc(17px*var(--k));line-height:1.35;text-wrap:pretty;pointer-events:none}#lb{position:absolute;left:var(--g);right:var(--g);bottom:calc(env(safe-area-inset-bottom) + 20px);display:flex;justify-content:space-between;gap:10px}#lb button{height:50px;padding:0 18px;border-radius:25px;background:rgba(16,27,63,.9);color:#fff;font-size:calc(17px*var(--k));font-weight:500;text-shadow:none;white-space:nowrap}#lb #ldone{background:#fff;color:var(--ink);font-weight:600}#llines[aria-pressed=false]{color:#aeb8dc}@media(max-width:400px){.xl #lb button{padding:0 14px;font-size:18px}}
+#look p{position:absolute;left:var(--g);right:var(--g);top:calc(var(--top) + 8px + 36px*var(--k));max-width:460px;font-size:calc(17px*var(--k));line-height:1.35;text-wrap:pretty;pointer-events:none}#lb{position:absolute;left:var(--g);right:var(--g);bottom:calc(var(--sab) + 20px);display:flex;justify-content:space-between;gap:10px}#lb button{height:50px;padding:0 18px;border-radius:25px;background:rgba(16,27,63,.9);color:#fff;font-size:calc(17px*var(--k));font-weight:500;text-shadow:none;white-space:nowrap}#lb #ldone{background:#fff;color:var(--ink);font-weight:600}#llines[aria-pressed=false]{color:#aeb8dc}@media(max-width:400px){.xl #lb button{padding:0 14px;font-size:18px}}
 /* iPad: one screen with room for everything. None of this applies to a phone, even on its side */
 .pad{--k:1.08;--g:28px;--side:392px;--foot:0px;--pw:500px;max-width:none!important;background:var(--skyg,var(--ink))!important}.xl .pad{--k:1.24}.pad #snap{overflow:hidden!important}.pad #one{position:absolute;inset:0 var(--side) var(--foot) 0;height:auto;background:none!important;overflow:visible}.pad #more,.pad #up{display:none}.pad .axis{margin-bottom:10px}.pad #walk{max-width:330px}.pad #line{max-width:430px;font-size:calc(23px*var(--k))}.pad #skip{bottom:120px}
 .pad #two{position:absolute;right:22px;top:calc(var(--top) + 12px);bottom:112px;left:auto;width:348px;height:auto;padding:22px 24px 14px;border-radius:30px;background:rgba(16,27,63,.62)!important;color:#fff;--rule:rgba(255,255,255,.2);transition:opacity .3s,visibility 0s;scrollbar-width:none}.pad #two .facts div{min-height:56px}.pad #two h2{font-size:calc(24px*var(--k))}
-.pad #nav{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 22px);width:560px;padding:6px;border-radius:32px;background:rgba(16,27,63,.94)!important}.pad #nav button{color:#dfe5f8!important;height:52px;border-radius:26px;background:none!important}.pad #nav button[aria-current]{color:var(--ink)!important;background:#fff!important}
+.pad #nav{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 22px);width:560px;padding:6px;border-radius:32px;background:rgba(16,27,63,.94)!important}.pad #nav button{color:#dfe5f8!important;height:52px;border-radius:26px;background:none!important}.pad #nav button[aria-current]{color:var(--ink)!important;background:#fff!important}
 .pad .dock{padding-bottom:104px}.pad.port .dock,.pad.viewing.port .dock{padding-bottom:14px}.pad:not(.up) #world{left:8%}.pad.port:not(.up) #world{left:5%}.pad.viewing.port:not(.up) #world{left:0}.xl .see{font-size:17px}.pad.port{--side:0px;--foot:404px}.pad.port #two{left:22px;right:22px;width:auto;top:auto;bottom:106px;height:294px}.pad.port #two .facts{grid-template-columns:repeat(4,1fr);margin-top:8px}
 .pad.viewing{--side:var(--pw)}.pad.viewing #two{display:none}.pad.viewing.port{--foot:100px;--pw:min(56vw,470px)}.pad .view:not(#today){position:absolute;z-index:2;right:22px;top:calc(var(--top) + 12px);bottom:112px;width:calc(var(--pw) - 32px);border-radius:30px;overflow:hidden;background:var(--ink);--top:12px}.pad #hourly{overflow-y:auto!important}.pad #hourly::before{height:0;margin:0}.pad .dayhead{top:0}
 .xl .pad.port{--foot:438px}.xl .pad.port #two{height:328px}.pad.viewing.port #temp{font-size:88px}.pad.viewing.port #line{font-size:20px}.xl .pad.viewing.port{--k:1.1;--foot:100px}.pad.viewing.port #sel .big b{font-size:88px}.pad.viewing.port .read button{padding:0 12px!important}.pad.viewing.port .read svg{display:none}
 .pad.opening #two,.pad.zoomed #two,.pad.up #two{opacity:0;visibility:hidden}.pad.up{--side:0px;--foot:0px}.pad.zoomed #nav{opacity:0;visibility:hidden}.pad.zoomed .view:not(#today){visibility:hidden}
-.pad .sheet{padding-inline:max(var(--g),calc(50% - 300px))}.pad #rsheet{padding:0}.pad #rbar{left:50%;right:auto;transform:translateX(-50%);width:640px}.pad #sk{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.2) 0,#000 58%);mask-image:linear-gradient(90deg,rgba(0,0,0,.2) 0,#000 58%)}.pad.up #sk{-webkit-mask-image:none;mask-image:none}.pad #ztop{top:calc(var(--top) + 12px)}.pad #zbar{bottom:calc(env(safe-area-inset-bottom) + 30px);justify-content:center}.pad #note{bottom:120px}
+.pad .sheet{padding-inline:max(var(--g),calc(50% - 300px))}.pad #rsheet{padding:0}.pad #rbar{left:50%;right:auto;transform:translateX(-50%);width:640px}.pad #sk{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.2) 0,#000 58%);mask-image:linear-gradient(90deg,rgba(0,0,0,.2) 0,#000 58%)}.pad.up #sk{-webkit-mask-image:none;mask-image:none}.pad #ztop{top:calc(var(--top) + 12px)}.pad #zbar{bottom:calc(var(--sab) + 30px);justify-content:center}.pad #note{bottom:120px}
 @media (prefers-reduced-motion:reduce){#look,.pad #two{transition:none!important}}
 </style>
 </head>
@@ -84,17 +84,19 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 .flat .now,.flat .dock{text-shadow:0 1px 12px rgba(16,27,63,.38)}
 .tr{display:flex;align-items:flex-end;gap:13px}#feel{font-size:calc(17px*var(--k));font-weight:500;line-height:1.36;padding-bottom:13px;white-space:nowrap}.now{position:relative;z-index:2;padding:var(--top) var(--g) 0}
 .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.fly #one>.now,.fly #dock,.fly #nav{opacity:0!important;transition:opacity .3s}.fly{pointer-events:none}
-.two2 #place{pointer-events:auto;cursor:pointer;padding:12px 14px 2px 0;margin:-12px 0 -2px;-webkit-tap-highlight-color:transparent}.two2 #place::after{content:"";display:inline-block;width:8px;height:8px;margin:0 3px 4px 9px;border:solid currentColor;border-width:0 2.4px 2.4px 0;transform:rotate(45deg)}
+.fly{pointer-events:none}.fly #dock,.fly #nav,.fly .now{opacity:0!important;transition:opacity .3s}
+.two2 #place{pointer-events:auto;cursor:pointer;padding:12px 14px 2px 0;margin:-12px 0 -2px;-webkit-tap-highlight-color:transparent}.two2 #place::after{content:"";display:inline-block;flex:none;width:8px;height:8px;margin:0 3px 4px 9px;border:solid currentColor;border-width:0 2.4px 2.4px 0;transform:rotate(45deg)}.two2 .up #place,.two2 .zoomed #place,.two2 .film #place,.two2 .opening #place{pointer-events:none}
 #sky2{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:20;visibility:hidden;background:#8dc4ef}#sky2.on{visibility:visible}
 #cloud2{position:fixed;inset:-10% -60%;z-index:22;pointer-events:none;opacity:0;visibility:hidden;--f:255,255,255}#cloud2.nt{--f:128,143,192}#cloud2 i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgb(var(--f)) 0,rgba(var(--f),.93) 38%,rgba(var(--f),0) 100%)}
 #cloudt{position:fixed;z-index:23;left:0;right:0;top:46%;text-align:center;color:var(--ink);font-size:calc(20px*var(--k));font-weight:600;opacity:0;pointer-events:none;transition:opacity .4s}#cloudt.on{opacity:1}#cloudt.nt{color:#fff}
+#tip2{position:fixed;z-index:23;left:50%;top:56%;transform:translateX(-50%);width:max-content;max-width:88vw;padding:10px 18px;border-radius:20px;background:rgba(16,27,63,.92);color:#fff;font-size:calc(16px*var(--k));font-weight:500;pointer-events:none;opacity:0;transition:opacity .3s}#tip2.on{opacity:1}
 #pickw{position:fixed;inset:0;z-index:24;background:rgba(10,18,46,.5);opacity:0;visibility:hidden;transition:opacity .22s,visibility 0s .22s}#pickw.on{opacity:1;visibility:visible;transition:opacity .22s}
-#pickw>div{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 62px);max-width:440px;background:#fff;color:var(--ink);border-radius:26px;padding:12px;box-shadow:0 18px 44px rgba(10,18,46,.45);transform:scale(.88) translateY(-14px);transform-origin:14% 0;transition:transform .26s cubic-bezier(.2,.9,.3,1.15);max-height:calc(100% - 90px - env(safe-area-inset-top));overflow-y:auto}#pickw.on>div{transform:none}
-.cards2{display:flex;gap:12px}.cards2 button{flex:1;min-width:0;text-align:left;border-radius:18px;overflow:hidden;background:#e9f1fb;color:inherit;display:block;padding:0}.cards2 button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+#pickw>div{position:absolute;left:12px;right:12px;top:calc(var(--sat) + 62px);max-width:440px;background:#fff;color:var(--ink);border-radius:26px;padding:12px;box-shadow:0 18px 44px rgba(10,18,46,.45);transform:scale(.88) translateY(-14px);transform-origin:14% 0;transition:transform .26s cubic-bezier(.2,.9,.3,1.15);max-height:calc(100% - 90px - var(--sat));overflow-y:auto}#pickw.on>div{transform:none}
+@media(min-width:700px){#pickw>div{max-width:560px;top:calc(var(--sat) + 74px)}}
+.cards2{display:flex;gap:12px}.cards2[hidden]{display:none}.cards2 button{flex:1;min-width:0;text-align:left;border-radius:18px;overflow:hidden;background:#e9f1fb;color:inherit;display:block;padding:0;height:auto}.cards2 button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
 .cards2 img{display:block;width:100%;height:clamp(120px,42vw,176px);object-fit:cover;object-position:50% 45%}.cards2 span{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:9px 12px 11px;font-weight:600;font-size:calc(17px*min(var(--k),1.12));line-height:1.2}.cards2 small{display:block;font-weight:400;font-size:.84em;margin-top:2px}.cards2 em{font-style:normal;font-size:1.5em;flex:none}
 #pmore button{display:block;width:100%;text-align:left;padding:13px 6px 12px;font-size:17px;font-weight:500;color:inherit;border-top:1px solid #d6e0ef}#pmore:not(:empty){margin-top:12px}
-#places .cards2{margin:2px 0 18px}#places .cards2 button{background:#26376f;color:#fff}#places .cards2 button[aria-pressed=true]{box-shadow:0 0 0 3px #ffc163}#places .cards2 img{height:112px}
+.sheet .cards2{margin:2px 0 18px;max-width:560px}.sheet .cards2 button{background:#26376f;color:#fff}.sheet .cards2 button[aria-pressed=true]{box-shadow:0 0 0 3px #ffc163}.sheet .cards2 img{height:112px}
 .head b{display:block;font-size:calc(20px*var(--k));font-weight:500;line-height:1.2}
 #stamp{display:block;font-size:calc(14px*var(--k));line-height:1.3;opacity:.92}
 .tools svg{flex:none}.tools{flex:none;display:flex;align-items:center;margin-top:-6px}
@@ -125,7 +127,7 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 #one .now,#dock,#nav{transition:opacity .28s,visibility 0s,color .35s}.zoomed #one .now,.zoomed #dock,.zoomed #nav{opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
 #ztop,#zbar{position:absolute;z-index:4;left:var(--g);display:flex;align-items:center;gap:10px;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}.zoomed #ztop,.zoomed #zbar{opacity:1;visibility:visible;transition:opacity .3s .1s,visibility 0s}
 #ztop{top:calc(var(--top) + 2px);height:44px;padding:0 17px;border-radius:22px;background:rgba(16,27,63,.86);color:#fff;font-size:calc(18px*var(--k));font-variant-numeric:tabular-nums;pointer-events:none}#ztop b{font-weight:600}
-#zbar{right:var(--g);bottom:calc(env(safe-area-inset-bottom) + 20px);justify-content:space-between;pointer-events:none}#zbar [hidden],#ztop [hidden]{display:none!important}#zbar button{pointer-events:auto;height:50px;padding:0 20px;border-radius:25px;background:rgba(16,27,63,.86);color:#fff;font-size:calc(17px*var(--k));font-weight:500;display:flex;align-items:center;gap:7px}#zbar #zplay{padding-left:15px}
+#zbar{right:var(--g);bottom:calc(var(--sab) + 20px);justify-content:space-between;pointer-events:none}#zbar [hidden],#ztop [hidden]{display:none!important}#zbar button{pointer-events:auto;height:50px;padding:0 20px;border-radius:25px;background:rgba(16,27,63,.86);color:#fff;font-size:calc(17px*var(--k));font-weight:500;display:flex;align-items:center;gap:7px}#zbar #zplay{padding-left:15px}
 @media (prefers-reduced-motion:reduce){#one .now,#dock,#nav,#ztop,#zbar{transition:none!important}}
 #two{padding:calc(var(--top) + 8px) var(--g) calc(var(--navh,72px) + 6px);overflow-y:auto}
 #two header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}#two h2{font-size:clamp(25px,3.700vh,31px);line-height:1.08;font-weight:600;letter-spacing:-.015em;text-wrap:balance}
@@ -139,7 +141,7 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 #tip{position:absolute;z-index:3;padding:8px 14px;border-radius:18px;background:rgba(16,27,63,.86);color:#fff;font-size:calc(16px*var(--k));line-height:1.25;font-weight:500;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap}#tip.on{opacity:1}
 .opening #one .now,.opening #dock,.opening #nav{opacity:0;visibility:hidden}#one .now,#dock,#nav{transition:opacity .7s,visibility 0s,color .35s}
 .hush #world{opacity:0}
-#skip{position:absolute;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 26px);height:44px;padding:0 20px;border-radius:22px;background:rgba(16,27,63,.62);color:#fff;font-weight:500;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}.opening:not(.hush) #skip{opacity:1;visibility:visible;transition:opacity .6s .5s,visibility 0s}
+#skip{position:absolute;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 26px);height:44px;padding:0 20px;border-radius:22px;background:rgba(16,27,63,.62);color:#fff;font-weight:500;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}.opening:not(.hush) #skip{opacity:1;visibility:visible;transition:opacity .6s .5s,visibility 0s}
 </style>
 <section class="view" id="today" aria-label="Today">
 <div id="snap"><div class="pane" id="one"><canvas id="sk" aria-hidden="true"></canvas><svg id="st" aria-hidden="true" viewBox="0 0 390 844" preserveAspectRatio="xMidYMin slice"><path fill="#fff"/></svg><svg id="mo" aria-hidden="true" viewBox="-75 -75 150 150"><defs><radialGradient id="mgl"><stop offset=".26" stop-color="#fff3d0" stop-opacity=".5"/><stop offset=".5" stop-color="#e9e6ff" stop-opacity=".15"/><stop offset="1" stop-color="#cfd6ff" stop-opacity="0"/></radialGradient><radialGradient id="mdk" cx=".4" cy=".36" r=".75"><stop stop-color="#fffdf2"/><stop offset=".7" stop-color="#f3ead0"/><stop offset="1" stop-color="#d9ccab"/></radialGradient><filter id="mbl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".8"/></filter><clipPath id="mcl"><path id="mlit"/></clipPath></defs><circle r="74" fill="url(#mgl)" id="mglow"/><circle r="21" fill="#3a4478" opacity=".55"/><g id="mturn"><g clip-path="url(#mcl)"><g id="mface"><circle r="21.500" fill="url(#mdk)"/><g fill="#a79c84" opacity=".5" filter="url(#mbl)"><path d="M-6-16C-1-18 2-14 1-10S-4-6-6-3-5 4-8 8-14 9-16 5-18-4-16-8-11-14-6-16Z"/><path d="M4-13C8-15 11-12 10-9S13-6 14-3 13 4 10 5 5 3 5 0 3-3 3-6 1-11 4-13Z"/><path d="M15-9C17-10 19-8 18-6S15-4 14-5 13-8 15-9Z"/><path d="M-4 5C0 3 3 5 3 8S-1 12-4 11-7 7-4 5Z"/><path d="M10 6C13 5 14 7 13 9S9 11 8 9 8 7 10 6Z"/></g><g fill="#fffef6"><circle cx="-1" cy="15.500" r="1.500" opacity=".95"/><path d="M-1 15.500L-7 9M-1 15.500L4 8M-1 15.500L6 17M-1 15.500L-8 17" stroke="#fffef6" stroke-width=".7" opacity=".55"/><circle cx="-9" cy="-1" r="1.100" opacity=".8"/></g></g></g></g></svg>
@@ -210,7 +212,7 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 .hh h1{position:relative;font-size:calc(30px*var(--k));line-height:1.08;font-weight:600;letter-spacing:-.015em;text-wrap:balance}
 .hh p{position:relative;font-size:calc(17px*var(--k));margin-top:8px}
 #hourly{overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}#hourly::-webkit-scrollbar{display:none}#hourly>*{flex:none}#hours{overflow:visible}
-#hourly::before{content:'';flex:none;position:sticky;top:0;z-index:3;height:env(safe-area-inset-top);margin-bottom:calc(env(safe-area-inset-top) * -1);background:var(--htop,var(--ink))}
+#hourly::before{content:'';flex:none;position:sticky;top:0;z-index:3;height:var(--sat);margin-bottom:calc(var(--sat) * -1);background:var(--htop,var(--ink))}
 .hh.ring{padding-bottom:34px;text-align:center}.hh.ring p{text-wrap:balance;margin-top:10px}.hh.ring h1{max-width:15.5em;margin-inline:auto}
 #dial{position:relative;display:block;width:min(100%,348px,max(328px,43vh));aspect-ratio:1;margin:8px auto 0;text-align:center;border-radius:50%;-webkit-tap-highlight-color:transparent;transition:transform .18s}#dial:active{transform:scale(.975)}#dial:focus-visible{outline-offset:2px;border-radius:50%}
 #dial svg.d{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -233,10 +235,10 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 #rchart{margin:14px var(--g) 0;max-height:400px;touch-action:pan-y;cursor:ew-resize;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#rpage>#rchart{flex:1 0 214px;min-height:214px}#rchart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#rchart:focus-visible{outline-offset:6px;border-radius:8px}
 #rchart text{font:500 13px Gabarito,ui-rounded,system-ui,sans-serif;fill:#fff}#rchart .lv{fill-opacity:.82}#rchart .ln{stroke:#fff;stroke-opacity:.2}#rbars rect{transition:opacity .12s}
 #rnote{padding:0 var(--g);margin-top:14px;font-size:calc(15px*var(--k));color:#e8edfb}
-#rpage .facts{padding:0 var(--g);margin-top:18px}#rmap{margin:24px var(--g) calc(env(safe-area-inset-bottom) + 24px)}
+#rpage .facts{padding:0 var(--g);margin-top:18px}#rmap{margin:24px var(--g) calc(var(--sab) + 24px)}
 .soon{position:relative;display:flex;align-items:flex-end;gap:3px;height:44px;margin-top:12px}.soon i{flex:1;border-radius:4px;background:#8fd0ff;min-height:4px}.soon i.d{background:rgba(255,255,255,.3)}
 .sl{position:relative;display:flex;justify-content:space-between;font-size:calc(13px*var(--k));margin-top:4px}
-.dayhead{position:sticky;top:env(safe-area-inset-top);z-index:1;height:42px;padding:0 var(--g);display:flex;align-items:center;font-size:calc(17px*var(--k));font-weight:600;background:var(--ink)}
+.dayhead{position:sticky;top:var(--sat);z-index:1;height:42px;padding:0 var(--g);display:flex;align-items:center;font-size:calc(17px*var(--k));font-weight:600;background:var(--ink)}
 .hr{width:100%;display:block}
 .hr>span{height:54px;padding:0 var(--g);display:grid;grid-template-columns:calc(66px*var(--k)) 34px minmax(0,1fr) calc(50px*var(--k)) calc(58px*var(--k));align-items:center;font-size:calc(17px*var(--k))}
 .hr b{font-weight:600;font-size:calc(18px*var(--k))}.hr em{font-style:normal;font-weight:600;text-align:right}
@@ -288,7 +290,7 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 <nav aria-label="Views" id="nav"><button data-v="today" aria-current="page">Today</button><button data-v="hourly">Hourly</button><button data-v="week">7 days</button><button data-v="month">30 days</button></nav>
 
 <style>
-.sheet{position:absolute;inset:0;z-index:5;background:var(--ink);padding:calc(var(--top) + 2px) var(--g) calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;overflow-y:auto}
+.sheet{position:absolute;inset:0;z-index:5;background:var(--ink);padding:calc(var(--top) + 2px) var(--g) calc(var(--sab) + 20px);display:flex;flex-direction:column;overflow-y:auto}
 .sheet header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
 .sheet h1{font-size:calc(30px*var(--k));font-weight:600;line-height:1.1}
 .sheet header button{height:44px;padding:0 4px 0 14px;font-weight:600;font-size:calc(17px*var(--k));flex:none}
@@ -308,7 +310,7 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 .xtra .acts{display:flex;gap:4px;flex:none}.xtra .acts button{height:44px;padding:0 14px;border-radius:14px;background:#2a3870;color:#fff;font-size:calc(16px*var(--k));font-weight:500}.xtra .acts .rm{background:none;color:var(--soft);padding:0 4px 0 10px}
 .ages{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}.ages button{height:52px;border-radius:14px;background:#2a3870;color:#fff;font-size:calc(20px*var(--k));font-weight:600;text-align:center}.ages+p{min-height:0}
 #carry{margin-top:24px}#carry h3{font-size:calc(18px*var(--k));font-weight:600}#carry p{margin-top:4px}#carry .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}#carry .two .btn{padding:0 8px}#lcopy[hidden]+#lpaste{grid-column:1/-1}#lbox{font:inherit;width:100%;height:50px;border:0;border-radius:14px;padding:0 16px;margin-top:8px;background:#fff;color:var(--ink);font-size:calc(17px*var(--k))}#lbox[hidden]{display:none}#carry #lmsg{color:#fff;font-size:calc(16px*var(--k));margin-top:10px}#lmsg:empty{display:none}
-#note{position:absolute;z-index:9;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);padding:13px 20px;border-radius:24px;background:#fff;color:var(--ink);font-weight:600;font-size:calc(16px*var(--k));white-space:nowrap;box-shadow:0 6px 24px rgba(16,27,63,.3)}#note{cursor:pointer}#note[hidden]{display:none}
+#note{position:absolute;z-index:9;left:50%;bottom:calc(var(--sab) + 96px);transform:translateX(-50%);padding:13px 20px;border-radius:24px;background:#fff;color:var(--ink);font-weight:600;font-size:calc(16px*var(--k));white-space:nowrap;box-shadow:0 6px 24px rgba(16,27,63,.3)}#note{cursor:pointer}#note[hidden]{display:none}
 #dform p{margin:2px 0 0;color:#ffb4a8}#dform p:empty{display:none}#dform [hidden]{display:none}
 #znext[hidden]{display:none}
 #dform{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}#dform .w{grid-column:1/-1}#dform select,#dform input{font:inherit;appearance:none;-webkit-appearance:none;width:100%;height:50px;border:0;border-radius:14px;padding:0 16px;background:#fff;color:var(--ink);font-size:calc(17px*var(--k))}
@@ -345,7 +347,7 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 #rsheet{padding:0;overflow:hidden;background:#1d2a4d}
 #map{position:absolute;inset:0}
 #rdone{position:absolute;z-index:2;top:var(--top);left:14px;height:44px;padding:0 18px;border-radius:22px;background:#fff;color:var(--ink);font-weight:600}
-#rbar{position:absolute;z-index:2;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 34px);padding:12px 16px 10px;border-radius:22px;background:var(--ink)}
+#rbar{position:absolute;z-index:2;left:12px;right:12px;bottom:calc(var(--sab) + 34px);padding:12px 16px 10px;border-radius:22px;background:var(--ink)}
 .rtop{display:flex;align-items:center;gap:12px}
 #rplay{width:48px;height:48px;flex:none;border-radius:24px;background:#ffc163;color:var(--ink);display:grid;place-items:center}
 #rwhen{flex:1;line-height:1.2}#rclock{display:block;font-size:calc(22px*var(--k));font-weight:600;font-variant-numeric:tabular-nums}#rrel{font-size:calc(15px*var(--k));color:var(--soft)}
@@ -363,7 +365,7 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 .hrrr{filter:url(#toBlue)}
 #rmsg{position:absolute;z-index:1;inset:0;display:grid;place-items:center;text-align:center;padding:40px;font-size:calc(18px*var(--k));pointer-events:none;text-shadow:0 0 14px #101b3f,0 0 6px #101b3f}
 #map{background:#1d2a4d;z-index:0;font:inherit}.base{filter:invert(1) hue-rotate(185deg) brightness(.95) contrast(.74) saturate(.45) sepia(.25) hue-rotate(185deg)}
-#map .leaflet-control-attribution{margin-bottom:calc(env(safe-area-inset-bottom) + 4px);font-size:calc(11px*var(--k));background:rgba(16,27,63,.75);color:#d5dcf2}#map .leaflet-control-attribution a{color:#fff}
+#map .leaflet-control-attribution{margin-bottom:calc(var(--sab) + 4px);font-size:calc(11px*var(--k));background:rgba(16,27,63,.75);color:#d5dcf2}#map .leaflet-control-attribution a{color:#fff}
 .dotme{width:18px;height:18px;border-radius:50%;background:#ffc163;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.5)}
 </style>
 <div class="sheet" id="rpage" role="dialog" aria-modal="true" aria-labelledby="rtitle" hidden><div id="rsky" aria-hidden="true"><canvas></canvas></div>
@@ -378,7 +380,7 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 <div class="sheet" id="asheet" role="dialog" aria-modal="true" aria-label="Weather alert" hidden><header><h1 id="atitle"></h1><button id="adone">Done</button></header><p id="atext"></p></div>
 </div>
 
-<div id="inset" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)"></div><div id="cloud2" aria-hidden="true"></div><div id="cloudt" role="status"></div><div id="pickw" role="dialog" aria-label="Choose a place"><div><div class="cards2" id="pc"></div><div id="pmore"></div></div></div>
+<div id="inset" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)"></div><div id="cloud2" aria-hidden="true"></div><div id="cloudt" role="status"></div><div id="tip2" role="status"></div><div id="pickw" role="dialog" aria-label="Choose a place"><div><div class="cards2" id="pc"></div><div id="pmore"></div></div></div>
 <script>
 {
 const $ = (id) => document.getElementById(id), all = (s, r = document) => [...r.querySelectorAll(s)];
@@ -845,7 +847,7 @@ let walkTo = null, starLine = null; const SPARK = '<svg aria-hidden="true" width
 function drawWalk(d) {
   /* late in the day, on a night worth looking up, the line offers the stars instead of the next walk */
   const st = d === W?.D0 && scrub == null && !wk && !pv ? starsTonight() : null; starLine = st; if (st) { walkTo = null; const e = $('walk'), k = 'star' + st.text; e.hidden = false; if (e.dataset.k !== k) { e.dataset.k = k; e.innerHTML = SPARK + '<span></span>'; e.lastChild.textContent = st.text; } return; }
-  const e = $('walk'), x = d == null || !W ? null : walkSay(d); walkTo = x; e.hidden = !x; if (!x) return; const k = x.t.join('|') + innerWidth + fontsIn; if (e.dataset.k === k) return; e.dataset.k = k;
+  const e = $('walk'), x = d == null || !W || store.get('guest') /* on someone else's phone the stroller line isn't for them */ ? null : walkSay(d); walkTo = x; e.hidden = !x; if (!x) return; const k = x.t.join('|') + innerWidth + fontsIn; if (e.dataset.k === k) return; e.dataset.k = k;
   e.innerHTML = (bigKid() ? '' : STROLL) + '<span></span>'; for (const t of x.t) { e.lastChild.textContent = t; if (e.scrollWidth <= (isPad ? 330 : e.parentNode.clientWidth - parseFloat(getComputedStyle(e.parentNode).paddingLeft) * 2 + 1)) break; }
 }
 let fontsIn = 0; document.fonts?.ready.then(() => { fontsIn = 1; if (W) drawToday(); });
@@ -1223,7 +1225,7 @@ $('back').onclick = leave;
 /* ---------- the block: load it, size it, turn it, and let it rest when it's out of sight ---------- */
 const quietMo = matchMedia('(prefers-reduced-motion: reduce)');
 let seen = true;
-let away = false; const alive = () => { snd?.live(view === 'today' && !document.hidden && !away); if (!world || waiting) return; if ((view === 'today' || isPad) && seen && !document.hidden && !away && all('.sheet').every((x) => x.hidden)) world.start(); else world.stop(); };
+let away = false; const guest = (() => { try { return window.top !== window; } catch { return true; } })(), parked = () => { try { return guest && !!window.frameElement?.dataset.parked; } catch { return false; } }; const alive = () => { snd?.live(view === 'today' && !document.hidden && !away && !parked()); if (!world || waiting) return; if ((view === 'today' || isPad) && seen && !document.hidden && !away && !parked() && all('.sheet').every((x) => x.hidden)) world.start(); else world.stop(); };
 /* how big the block is: 1.22 runs past the sides of the screen, 1 fits inside it. Add ?size=small or ?size=big to the address to compare. */
 const SIZE = { small: 1, big: 1.22 }[new URLSearchParams(location.search).get('size')] || 1.22;
 document.documentElement.classList.toggle('wide', SIZE > 1);
@@ -1241,7 +1243,7 @@ function fit() {
 { const o = new ResizeObserver(fit); o.observe($('one')); if (SIZE > 1) { o.observe($('line')); o.observe($('walk')); } } document.fonts?.ready.then(fit);
 new IntersectionObserver((e) => { seen = e[0].isIntersecting; alive(); }, { root: $('snap'), threshold: .02 }).observe($('world'));
 let opening = false, waiting = false, counting = false, how = store.get('open') || 'day', leftAt = 0; const dayKey = () => new Date().toDateString();
-const due = () => !quietMo.matches && danger() < 2 && !counting && how !== 'never' && (places.length > 0 || /^#(\d{5}$|my=)/.test(location.hash)) && (how === 'always' || store.get('opened') !== dayKey());
+const due = () => !guest && !quietMo.matches && danger() < 2 && !counting && how !== 'never' && (places.length > 0 || /^#(\d{5}$|my=)/.test(location.hash)) && (how === 'always' || store.get('opened') !== dayKey());
 function reveal() { opening = waiting = false; $('app').classList.remove('opening', 'hush'); for (const el of [all('.now')[0], $('dock'), $('nav')]) el.inert = zoomed; }
 function openShow() { if (!world) return; waiting = false; opening = true; store.set('opened', dayKey()); zoomUi(false); stopDay(); $('snap').scrollTop = 0; $('app').classList.add('opening'); for (const el of [all('.now')[0], $('dock'), $('nav')]) el.inert = true; fit(); alive(); world.movie((q) => { if (q > .8 && opening) reveal(); }, reveal); $('app').classList.remove('hush'); }
 /* any touch, or Escape, ends it early and does nothing else */
@@ -1250,7 +1252,7 @@ document.addEventListener('keydown', (e) => { if (opening && ['Escape', 'Enter',
 if (due()) { waiting = true; $('app').classList.add('opening', 'hush'); setTimeout(() => { if (waiting) { reveal(); world?.intro(); alive(); } }, 9e3); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { leftAt = Date.now(); return; } if (world && !away && !opening && view === 'today' && !vd && !pv && all('.sheet').every((x) => x.hidden) && due() && (how === 'day' || Date.now() - leftAt > 6e4)) openShow(); });
 const flat = () => { world = null; reveal(); $('app').classList.add('flat'); $('two').style.background = 'var(--ground)'; for (const v of ['--tf', '--bf', '--bi', '--tp', '--bp', '--rule']) $('app').style.removeProperty(v); if (W) drawToday(); else scene(12, 1); };
-import('./world.js?v=42').then((m) => { world = m.createWorld($('world')); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); world.onpong((n) => { if (!document.hidden) snd?.hit(n); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (!waiting) { world.intro(); alive(); return; } const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
+import('./world.js?v=43').then(async (m) => { world = await m.createWorld($('world'), { gentle: () => { try { return window.frameElement?.dataset.quiet || ''; } catch { return ''; } } }); window.wd3 = world; world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); world.onpong((n) => { if (!document.hidden) snd?.hit(n); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (guest) { reveal(); await world.warm(); up2 = true; alive(); return; } if (!waiting) { world.intro(); alive(); return; } const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
 /* touch: one finger turns the block; pinch or double tap zooms in, then one finger moves around and a twist turns it */
 let zoomed = false;
 function zoomUi(on) {
@@ -1310,8 +1312,8 @@ function starsTonight() {
 }
 const Sky = { on: false }, WAY = ['North', 'Northeast', 'East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest'], wayOf = (az) => WAY[Math.round(((az % 360) + 360) % 360 / 45) % 8].toLowerCase();
 let setStars = () => {}, lookSky = () => {};
-import('./sky.js?v=42').then(async (K) => {
-  const D = await K.load('sky.json?v=42'), cv = $('sk'), g = cv.getContext('2d'), N = D.m.length, PI = Math.PI; let k = 0, k1 = 0, raf = 0, az = K.AZ0, alt = 0, altTo = .7, azTo = null, vx = 0, vy = 0, last = 0, held = false, E = null, pl = [], plAt = 0, opa = 0, drawnKey = '', n = 0;
+import('./sky.js?v=43').then(async (K) => {
+  const D = await K.load('sky.json?v=43'), cv = $('sk'), g = cv.getContext('2d'), N = D.m.length, PI = Math.PI; let k = 0, k1 = 0, raf = 0, az = K.AZ0, alt = 0, altTo = .7, azTo = null, vx = 0, vy = 0, last = 0, held = false, E = null, pl = [], plAt = 0, opa = 0, drawnKey = '', n = 0;
   /* soft round glows, drawn once and stamped */
   const dot = (stops) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); stops.forEach(([a, b]) => q.addColorStop(a, b)); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return c; }, rgbA = (c, a) => `rgba(${c.map((v) => R(v * 255)).join()},${a})`;
   const TINT = [[.74, .84, 1], [1, .98, .95], [1, .86, .70]], spr = TINT.map((c) => dot([[0, '#fff'], [.16, rgbA(c.map((v) => v * .5 + .5), .95)], [.34, rgbA(c, .30)], [1, rgbA(c, 0)]])), fog = [[.46, .56, .92], [.80, .72, .82], [1, .82, .66]].map((c) => dot([[0, rgbA(c, 1)], [.5, rgbA(c, .38)], [1, rgbA(c, 0)]])), hue1 = Array.from({ length: N }, (_, i) => D.c[i * 3] < .95 ? 0 : D.c[i * 3 + 2] > .84 ? 1 : 2), css1 = TINT.map((c) => rgbA(c, 1));
@@ -1460,7 +1462,7 @@ function countTo(end, show, done) {
 }
 function cheer(y) { const c = $('count'); $('app').classList.add('counting'); c.className = 'on words'; c.innerHTML = `Happy<br>${y}!`; if (!quietMo.matches) c.animate([{ transform: 'scale(.8)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 700, easing: 'cubic-bezier(.2,1.3,.3,1)' }); clear0 = setTimeout(endCount, 9000); }
 let nyT = 0; function armNewYear() {
-  clearTimeout(nyT); if (!W || SAMPLE || document.hidden || counting) return; const now = Date.now() + W.utc_offset_seconds * 1000, d = new Date(now); if (d.getUTCMonth() !== 11 || d.getUTCDate() !== 31) return;
+  clearTimeout(nyT); if (!W || SAMPLE || document.hidden || counting || guest) return; const now = Date.now() + W.utc_offset_seconds * 1000, d = new Date(now); if (d.getUTCMonth() !== 11 || d.getUTCDate() !== 31) return;
   const mid = Date.UTC(d.getUTCFullYear() + 1, 0, 1) - W.utc_offset_seconds * 1000, wait = mid - 6e5 - Date.now(); if (wait > 0) { nyT = setTimeout(armNewYear, Math.min(wait + 50, 2e9)); return; }
   countTo(mid, (n) => { if (view !== 'today' || vd || pv) return; if (n > 10) $('line').textContent = `${d.getUTCFullYear() + 1} in ${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; if (n === 60 || n === 30 || n === 10) { use(W, W.got); drawToday(); } if (n <= 60) world?.fest({ theme: 'gold', text: '', drop: 1 - n / 60, fire: .12 }); }, () => { use(W, W.got); vd = 0; pv = null; scrub = null; if (view !== 'today') go('today'); drawToday(); cheer(d.getUTCFullYear() + 1); });
 }
@@ -1470,7 +1472,7 @@ function newYearShow() {
   const go2 = () => countTo(Date.now() + 10400, (n) => { world?.fest({ theme: 'gold', text: '', drop: 1 - n / 10, fire: .12 }); }, () => { preview(0, 1, .02); cheer(y); }); if (quietMo.matches) go2(); else clear0 = setTimeout(go2, 1500);
 }
 const say = (t) => { $('msg').textContent = t; };
-import('./extras.js?v=42').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
+import('./extras.js?v=43').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
 /* phones only let sound start from a touch, so when it's on, the first touch wakes it */
 let armed = false; function armSound() { if (armed || !X) return; armed = true; const f = () => { if (!store.get('sound')) return; if (!snd) { try { snd = X.sound(); } catch { return; } snd.set(air2); snd.live(view === 'today' && !document.hidden); snd.on(true); } snd.wake(); }; for (const t of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(t, f, { passive: true }); }
 let big = !!store.get('big'); const drawBig = () => { document.documentElement.classList.toggle('xl', big); all('#xtext button').forEach((b) => b.setAttribute('aria-checked', !!+b.dataset.s === big)); }; drawBig();
@@ -1554,72 +1556,88 @@ $('here').onclick = () => {
   say('Finding you…');
   navigator.geolocation.getCurrentPosition((p) => add({ name: 'Here', area: 'Current location', lat: +p.coords.latitude.toFixed(3), lon: +p.coords.longitude.toFixed(3) }), () => say('Your phone didn’t share its location. Type a city or ZIP code instead.'), { timeout: 12000, maximumAge: 6e5 });
 };
-/* ---------- two places: Atlanta and Big Sky ----------
-   Tap the place name (or open Places) and pick a picture. The other place is the Big Sky app itself, opened inside this one, so it always has everything that app has.
-   Clouds cover the trip while it gets ready, and it is taken down again on the way home so the phone only carries one extra scene at a time. */
-const SKY2 = { url: '/Big-Sky/', lat: 45.29, lon: -111.42 }; let trip2 = 0, frame2 = null, two = null, twoT = 0;
-const say2 = (d) => d ? word(d.current.weather_code, d.current.is_day) : '';
-function cardsHTML() { const p = places[0], h = two?.[0], b = two?.[1], ht = at === 0 && W && !away && fresh() ? curT() : h ? R(h.current.temperature_2m) : null, c = (k, on, n, w, t) => `<button data-to="${k}" aria-pressed="${on}"><img src="place-${k}.jpg" alt=""><span><b>${n}<small>${w || '&nbsp;'}</small></b><em>${t == null ? '' : t + '°'}</em></span></button>`; return p ? c('home', !away && at === 0, esc(p.name), say2(h), ht) + c('sky', away, 'Big Sky', say2(b), b ? R(b.current.temperature_2m) : null) : ''; }
-function drawCards() { const on = !!places.length && !SAMPLE; $('app').classList.toggle('two2', on); $('pc2').hidden = !on; if (!on) return; $('pc2').innerHTML = $('pc').innerHTML = cardsHTML(); $('pmore').innerHTML = places.map((p, i) => i ? `<button data-at="${i}">${esc(p.name)}</button>` : '').join(''); if (Date.now() - twoT > 6e5) { twoT = Date.now(); const q = [places[0], SKY2]; getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${q.map((x) => x.lat)}&longitude=${q.map((x) => x.lon)}&current=temperature_2m,weather_code,is_day&temperature_unit=fahrenheit&timezone=auto`).then((d) => { two = d; drawCards(); }).catch(() => { twoT = 0; }); } }
-function pick2(on) { if (on && (trip2 || SAMPLE || !places.length)) return; if (on) { stopDay(); drawCards(); if (!away) { if (dead2()) drop2(); make2(true); if (!ready2()) still1(); } } $('pickw').classList.toggle('on', on); $('place').setAttribute('aria-expanded', on); if (on) $('pc').querySelector('[aria-pressed=false]')?.focus({ preventScroll: true }); }
-$('place').setAttribute('role', 'button'); $('place').tabIndex = 0; $('place').setAttribute('aria-haspopup', 'dialog'); $('place').onclick = () => pick2(true); $('place').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick2(true); } };
-$('pickw').onclick = (e) => { const b = e.target.closest('button'); if (!b) { if (e.target === $('pickw')) pick2(false); return; } pick2(false); goTo(b); }; $('pc2').onclick = (e) => { const b = e.target.closest('button'); if (b) { sheet('places', false); goTo(b); } };
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') pick2(false); });
-function goTo(b) { if (b.dataset.at) { const i = +b.dataset.at; return away ? fly(false, i) : choose(i); } if (b.dataset.to === 'sky') { if (!away) fly(true); } else if (away) fly(false, 0); else if (at) choose(0); }
-const wait2 = (ms) => new Promise((ok) => setTimeout(ok, ms));
-/* the other app, made to fit: this phone's notch, and its own place name opens the same two cards */
-function fit2() { try { const d = frame2.contentDocument, e = d.documentElement; if (!d.getElementById('place')) return false; const c = getComputedStyle($('inset')); e.style.setProperty('--top', `calc(${c.paddingTop} + 12px)`); e.style.setProperty('--bot', c.paddingBottom); return d; } catch { return false; } }
-function hook2() { const d = fit2(); if (!d || d.getElementById('two2css')) return; const st = d.createElement('style'), h = d.getElementById('place'); st.id = 'two2css'; st.textContent = '#place{pointer-events:auto!important;cursor:pointer;padding:12px 14px 2px 0;margin:-12px 0 -2px!important;-webkit-tap-highlight-color:transparent}#place::after{content:"";width:8px;height:8px;margin:-4px 0 0 2px;border:solid currentColor;border-width:0 2.4px 2.4px 0;transform:rotate(45deg);flex:none}.up #place,.zoomed #place,.film #place{pointer-events:none!important}'; d.head.append(st); h.setAttribute('role', 'button'); h.tabIndex = 0; h.onclick = () => pick2(true); h.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick2(true); } }; frame2.contentWindow.dispatchEvent(new Event('resize')); }
-addEventListener('resize', () => { if (away) fit2(); });
-/* Big Sky is made ready quietly behind Home a few seconds after the app opens, and then stays, asleep, so the trip is only the clouds.
-   If this phone ever runs out of room doing that, it stops doing it ahead of time and builds Big Sky only when asked. */
-const ready2 = () => { try { const l = frame2?.contentDocument.getElementById('load'); return !!l && (l.hidden || l.classList.contains('off')) && !!frame2.contentWindow.wd3; } catch { return false; } };
-const dead2 = () => { if (!frame2) return false; try { const D = frame2.contentDocument; return D.readyState === 'complete' && D.URL !== 'about:blank' && !D.getElementById('load'); } catch { return true; } };
-function park2(on) { const w = frame2?.contentWindow; if (on) frame2.dataset.parked = 1; else delete frame2.dataset.parked; try { if (ready2()) w.wd3.park?.(on); w.wdAlive?.(); } catch {} world?.park?.(!on); }
-function make2(gently) {
-  if (frame2) return; frame2 = document.createElement('iframe'); frame2.id = 'sky2'; frame2.title = 'Big Sky weather'; frame2.setAttribute('allow', 'autoplay'); frame2.inert = true; frame2.dataset.parked = 1; if (gently) frame2.dataset.quiet = 1; frame2.onload = hook2; seen2(); frame2.src = SKY2.url; $('app').after(frame2);
-  const f = frame2, t = setInterval(() => { if (frame2 !== f) return clearInterval(t); if (!ready2()) return; clearInterval(t); hook2(); if (!away) { try { const D = frame2.contentDocument; D.getElementById('still2')?.remove(); D.getElementById('still2c')?.remove(); } catch {} park2(true); world?.park?.(false); stills2(); return; }
-    const D = frame2.contentDocument, im = D.getElementById('still2'); if (!im) return; park2(false); setTimeout(() => { im.style.opacity = 0; setTimeout(() => { im.remove(); D.getElementById('still2c')?.remove(); }, 650); }, 120); }, 80);
+/* ---------- two places ----------
+   Tap the place name (or open Places) and pick a picture. The other place is the other app itself, opened inside this one, so it always has everything that app has.
+   The same code runs in both apps: whichever one was opened is the host, the one inside it is the guest. */
+function twoPlaces(o) {
+  const $ = (id) => document.getElementById(id), wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), calm = matchMedia('(prefers-reduced-motion: reduce)'), H = $('place'), esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  let framed = true; try { framed = window.top !== window; } catch {}
+  const tapName = (f) => { H.setAttribute('role', 'button'); H.tabIndex = 0; H.setAttribute('aria-haspopup', 'dialog'); H.onclick = f; H.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }; document.documentElement.classList.add('two2'); };
+  if (framed) { /* the guest: its place name opens the host's cards, and it keeps clear of the host's notch */
+    try { const h = window.parent; if (h.wdPick) { tapName(() => h.wdPick(true)); const inset = () => { const [a, b] = h.wdInset(); for (const [k, v] of [['--sat', a], ['--sab', b]]) document.documentElement.style.setProperty(k, v); }; inset(); addEventListener('resize', inset); window.wdGuest = true; } } catch {}
+    return { cards() {}, away: () => false, framed };
+  }
+  const { self: me, other: you, store } = o, box = o.app; let trip = 0, away = false, F2 = null, wx = null, wxT = 0, still = null;
+  if (!o.on()) { /* no place chosen yet */ }
+  const say = (d) => d ? o.word(d.current.weather_code, d.current.is_day) : '', deg = (d) => d ? Math.round(d.current.temperature_2m) : null;
+  function html() { const t = !away && o.at() === 0 ? o.temp() ?? deg(wx?.[0]) : deg(wx?.[0]), c = (k, on, n, w, d) => `<button data-to="${k}" aria-pressed="${on}"><img src="place-${k}.jpg" alt=""><span><b>${esc(n)}<small>${w || '&nbsp;'}</small></b><em>${d == null ? '' : d + '°'}</em></span></button>`; return c(me.key, !away && o.at() === 0, me.name(), say(wx?.[0]), t) + c(you.key, away, you.name, say(wx?.[1]), deg(wx?.[1])); }
+  function cards() { const on = o.on(); document.documentElement.classList.toggle('two2', on); $('pc2').hidden = !on; if (!on) return; $('pc2').innerHTML = $('pc').innerHTML = html(); $('pmore').innerHTML = o.places().map((p, i) => i ? `<button data-at="${i}">${esc(p.name)}</button>` : '').join('');
+    if (Date.now() - wxT > 6e5) { wxT = Date.now(); const q = [me.spot(), you], c = new AbortController(), t = setTimeout(() => c.abort(), 15e3); fetch(`https://api.open-meteo.com/v1/forecast?latitude=${q.map((x) => x.lat)}&longitude=${q.map((x) => x.lon)}&current=temperature_2m,weather_code,is_day&temperature_unit=fahrenheit&timezone=auto`, { signal: c.signal }).then((r) => r.ok ? r.json() : Promise.reject()).then((d) => { wx = d; cards(); }).catch(() => { wxT = 0; }).finally(() => clearTimeout(t)); } }
+  function pick(on) { if (on && (trip || !o.on())) return; if (on) { o.stop(); cards(); if (!away) { if (dead()) drop(); make(true); if (!ready()) loadStill(); } } $('pickw').classList.toggle('on', on); H.setAttribute('aria-expanded', on); if (on) $('pc').querySelector('[aria-pressed=false]')?.focus({ preventScroll: true }); }
+  tapName(() => pick(true)); window.wdPick = pick; window.wdInset = () => { const c = getComputedStyle($('inset')); return [c.paddingTop, c.paddingBottom]; };
+  $('pickw').onclick = (e) => { const b = e.target.closest('button'); if (!b) { if (e.target === $('pickw')) pick(false); return; } pick(false); goTo(b); }; $('pc2').onclick = (e) => { const b = e.target.closest('button'); if (b) { o.shut(); goTo(b); } };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') pick(false); });
+  function goTo(b) { if (b.dataset.at) { const i = +b.dataset.at; return away ? fly(false, i) : o.choose(i); } if (b.dataset.to === you.key) { if (!away) fly(true); } else if (away) fly(false, 0); else if (o.at()) o.choose(0); }
+  /* an older saved copy of the Big Sky app doesn't know it can be a guest: fit it from out here */
+  function fitOld() { try { const w = F2.contentWindow, d = F2.contentDocument, h = d.getElementById('place'); if (w.wdGuest || !h) return; const [a, b] = window.wdInset(); d.documentElement.style.setProperty('--top', `calc(${a} + 12px)`); d.documentElement.style.setProperty('--bot', b); if (d.getElementById('two2css')) return; const st = d.createElement('style'); st.id = 'two2css'; st.textContent = '#place{pointer-events:auto!important;cursor:pointer}#place::after{content:"";width:8px;height:8px;margin:-4px 0 0 2px;border:solid currentColor;border-width:0 2.4px 2.4px 0;transform:rotate(45deg);flex:none}'; d.head.append(st); h.onclick = () => pick(true); w.dispatchEvent(new Event('resize')); } catch {} }
+  const ready = () => { try { const w = F2?.contentWindow; if (!w?.wd3) return false; if (w.wdReady) return w.wdReady(); const l = F2.contentDocument.getElementById('load'); return !!l && (l.hidden || l.classList.contains('off')); } catch { return false; } };
+  const dead = () => { if (!F2) return false; try { const D = F2.contentDocument; return D.readyState === 'complete' && D.URL !== 'about:blank' && !D.getElementById('temp'); } catch { return true; } };
+  /* one sleeps while the other is on screen: a sleeping scene doesn't move and gives back most of its memory */
+  function park(on) { const w = F2?.contentWindow; if (on) F2.dataset.parked = 1; else delete F2.dataset.parked; try { if (ready()) w.wd3.park?.(on); w.wdAlive?.(); } catch {} o.world()?.park?.(!on); }
+  const clean = () => { try { const D = F2.contentDocument; D.getElementById('still2')?.remove(); D.getElementById('still2c')?.remove(); } catch {} };
+  /* it is made ready quietly behind this one, and then stays, asleep, so the trip is only the clouds */
+  function make(gently) {
+    if (F2) return; F2 = document.createElement('iframe'); F2.id = 'sky2'; F2.title = you.name + ' weather'; F2.setAttribute('allow', 'autoplay'); F2.inert = true; F2.dataset.parked = 1; if (gently) F2.dataset.quiet = 1; F2.onload = fitOld; seenIt(); you.seed?.(); F2.src = you.url; box.after(F2);
+    const f = F2, t = setInterval(() => { if (F2 !== f) return clearInterval(t); if (!ready()) return; clearInterval(t); fitOld(); if (!away) { clean(); park(true); o.world()?.park?.(false); takeStills(); return; }
+      const im = F2.contentDocument.getElementById('still2'); if (!im) return; park(false); setTimeout(() => { im.style.opacity = 0; setTimeout(clean, 650); }, 120); }, 80);
+  }
+  function drop() { if (!F2) return; try { F2.contentWindow.wd3?.dispose?.(); } catch {} F2.remove(); F2 = null; }
+  /* the clouds are the way in, so it doesn't play its own opening on top of them */
+  function seenIt() { try { const p = you.pre; if (JSON.parse(localStorage.getItem(p + 'open')) !== 'always') localStorage.setItem(p + 'opened', JSON.stringify(new Date().toDateString())); } catch {} }
+  /* While it sleeps it takes a few small pictures of itself through the day. If the next trip starts before it is ready, you land on the one nearest this hour, and it turns into the real thing as soon as that's up. */
+  const hourThere = () => { const [h, m] = new Date().toLocaleTimeString('en-GB', { timeZone: you.tz, hour: '2-digit', minute: '2-digit' }).split(':'); return (+h % 24) + m / 60; }, BOX = 'places-still', at1 = (i) => `/still/${you.key}/${i}`, size = () => innerWidth + 'x' + innerHeight;
+  async function takeStills() { try { const k = size(), was = store.get('still2'); if (was && was.k === k && Date.now() - was.t < 9e6) return; const w = F2.contentWindow; let sun = null; for (let n = 0; n < 40 && !sun; n++) { sun = w.wdSun?.(); if (!sun) await wait(500); } if (!sun) return; const [a, b] = sun, L = [2, a - .1, a + 1.2, a + 2.4, 12.5, b - 2, b - .9, b + .1, b + 1.1, 21.5], c = await caches.open(BOX), done = [];
+    for (const h of L) { let p = null; for (let n = 0; n < 150 && !p; n++) { await wait(300); if (!F2 || F2.contentWindow !== w) return; if (!trip && !away && !document.hidden && !o.hold()) p = w.wdShot(h); } if (!p) return; const x = await p; if (x) { await c.put(at1(done.length), new Response(x, { headers: { 'Content-Type': x.type } })); done.push(h); } } store.set('still2', { k, t: Date.now(), h: done }); } catch {} }
+  async function loadStill() { still = null; try { const was = store.get('still2'), now = hourThere(); if (!was || was.k !== size() || Date.now() - was.t > 2592e5) return; const far = (h) => { const d = Math.abs(h - now); return Math.min(d, 24 - d); }, i = was.h.reduce((m, h, j) => far(h) < far(was.h[m]) ? j : m, 0), q = await (await caches.open(BOX)).match(at1(i)); if (!q) return; const u = URL.createObjectURL(await q.blob()), im = new Image(); im.src = u; await im.decode(); still = u; } catch {} }
+  function land() { try { const D = F2.contentDocument, w = D.getElementById('world'); if (!still || !w || !D.getElementById('temp').textContent) return false; const im = D.createElement('img'), c = D.createElement('style'), s = F2.contentWindow.getComputedStyle(w); im.id = 'still2'; im.alt = ''; im.src = still; im.style.cssText = `position:absolute;left:${s.left};top:${s.top};width:${s.width};height:${s.height};display:block;pointer-events:none;transition:opacity .6s`; c.id = 'still2c'; c.textContent = '#load{display:none!important}'; D.head.append(c); w.after(im); return true; } catch { return false; } }
+  { /* it steps aside while a film or a day is playing or a finger is moving the scene. If this device ever runs out of room doing this, it stops doing it ahead of time and builds the other place only when asked */
+    const bad = store.get('pre') || { n: 0, t: 0 }, off = bad.n > 1 && Date.now() - bad.t < 6048e5; let down = false, last = 0; for (const t of ['pointerdown', 'pointerup', 'pointercancel']) document.addEventListener(t, () => { down = t === 'pointerdown'; last = Date.now(); }, { capture: true, passive: true });
+    const hold = () => o.hold() || down || Date.now() - last < 350, t = setInterval(() => {
+      if (F2) { if (ready()) return clearInterval(t); if (F2.dataset.quiet) F2.dataset.quiet = $('pickw').classList.contains('on') || !hold() ? 1 : 'hold'; return; }
+      if (off) return clearInterval(t); if (!o.ready() || !o.on() || document.hidden || trip) return;
+      store.set('pre', { n: bad.n > 1 ? 1 : bad.n + 1, t: Date.now() }); const fine = () => store.set('pre', { n: 0, t: 0 }); setTimeout(fine, 25e3); document.addEventListener('visibilitychange', () => { if (document.hidden) fine(); }, { once: true }); make(true);
+    }, 120); }
+  { let s = 7; const q = () => (s = s * 16807 % 2147483647) / 2147483647; $('cloud2').innerHTML = Array.from({ length: 34 }, () => { const w = 34 + q() * 30; return `<i style="width:${w}%;height:${w * .62}%;left:${q() * 92 - 8}%;top:${q() * 96 - 14}%"></i>`; }).join(''); }
+  const setAway = (v) => { away = v; o.setAway(v); };
+  async function fly(out, i = 0) {
+    if (trip) return; trip = 1; const F = $('cloud2'), T1 = $('cloudt'), still0 = calm.matches, d = out ? -1 : 1, hr = new Date().getHours(), nt = wx?.[0] ? !wx[0].current.is_day : hr < 7 || hr > 18, go2 = (el, k, ms, ease) => el.animate(k, { duration: still0 ? 160 : ms, easing: ease, fill: 'forwards' });
+    F.classList.toggle('nt', nt); T1.classList.toggle('nt', nt); T1.textContent = out ? 'Flying to ' + you.name : me.back; F.style.visibility = 'visible';
+    if (out) { o.leave(); box.classList.add('fly'); o.world()?.start(); }
+    const from = out ? $('world') : F2, a = still0 ? null : from?.animate([{ transform: 'none' }, { transform: `scale(1.3) translate(${d * 6}%,2%)` }], { duration: 480, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' });
+    go2(F, [{ opacity: 0, transform: `translateX(${-d * 24}%) scale(.94)` }, { opacity: 1, transform: `translateX(${-d * 4}%)` }], 430, 'ease-in'); await wait(still0 ? 170 : 440);
+    /* fully inside the cloud now: change places */
+    const slow = setTimeout(() => { T1.classList.add('on'); if (!still0) F.animate([{ transform: `translateX(${-d * 4}%)` }, { transform: `translateX(${d * 8}%)` }], { duration: 9000, easing: 'ease-out', fill: 'forwards' }); }, 450); let ok = true;
+    if (out) {
+      setAway(true); o.alive(); seenIt(); if (!F2) make(false); if (still) F2.dataset.quiet = 1; else delete F2.dataset.quiet; let early = false;
+      const t0 = Date.now(); while (!ready()) { if (!F2 || dead() || Date.now() - t0 > 25e3) { ok = false; break; } if (still && Date.now() - t0 > 60 && land()) { early = true; break; } await wait(40); }
+      if (ok) { fitOld(); if (!early) park(false); F2.inert = false; F2.classList.add('on'); } else { drop(); setAway(false); }
+    } else { setAway(false); F2.classList.remove('on'); F2.inert = true; park(true); o.home(i); }
+    clearTimeout(slow); a?.cancel(); o.alive(); T1.classList.remove('on'); const to = away ? F2 : $('world'); await wait(40);
+    if (!still0) to.animate([{ transform: `scale(1.22) translate(${-d * 4}%,-2%)` }, { transform: 'none' }], { duration: 850, easing: 'cubic-bezier(.15,.7,.2,1)' });
+    box.classList.remove('fly'); go2(F, [{ opacity: 1, transform: `translateX(${d * 2}%)` }, { opacity: 0, transform: `translateX(${d * 26}%) scale(1.14)` }], 620, 'cubic-bezier(.3,.2,.6,1)'); await wait(still0 ? 170 : 630); for (const x of F.getAnimations()) x.cancel(); F.style.visibility = ''; trip = 0; cards();
+    if (away) F2.contentWindow.focus(); else if (!ok) { const t = $('tip2'); t.textContent = `Couldn’t reach ${you.name}. Check your signal.`; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 4000); }
+  }
+  /* come back after a few minutes and it's the home place again */
+  { let left = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { left = Date.now(); return; } if (!left || Date.now() - left < 3e5 || trip) return; pick(false); if (away) { setAway(false); F2.classList.remove('on'); F2.inert = true; park(true); o.alive(); } o.home(0); }); }
+  addEventListener('resize', () => { if (away) fitOld(); });
+  cards(); return { cards, away: () => away, framed };
 }
-/* While Big Sky sleeps it takes a few small pictures of itself through the day. If the next trip starts before it is ready, you land on the one nearest this hour, and it turns into the real thing as soon as that's up. */
-const skyHour = () => { const [h, m] = new Date().toLocaleTimeString('en-GB', { timeZone: 'America/Denver', hour: '2-digit', minute: '2-digit' }).split(':'); return (+h % 24) + m / 60; }, STILL = 'places-still'; let still2 = null, stillT = 0;
-async function stills2() { try { const k = innerWidth + 'x' + innerHeight, was = store.get('still'); if (was && was.k === k && Date.now() - was.t < 9e6) return; const w = frame2.contentWindow, sun = w.wdSun?.(); if (!sun) return; const [a, b] = sun, L = [2, a - .1, a + 1.2, a + 2.4, 12.5, b - 2, b - .9, b + .1, b + 1.1, 21.5], c = await caches.open(STILL), done = [];
-  for (const h of L) { let p = null; for (let n = 0; n < 150 && !p; n++) { await wait2(300); if (!frame2 || frame2.contentWindow !== w) return; if (!trip2 && !away && !document.hidden) p = w.wdShot(h); } if (!p) return; const x = await p; if (x) { await c.put(`/still/${done.length}`, new Response(x, { headers: { 'Content-Type': 'image/jpeg' } })); done.push(h); } } store.set('still', { k, t: Date.now(), h: done }); } catch {} }
-async function still1() { still2 = null; try { const was = store.get('still'), now = skyHour(); if (!was || was.k !== innerWidth + 'x' + innerHeight || Date.now() - was.t > 2592e5) return; const far = (h) => { const d = Math.abs(h - now); return Math.min(d, 24 - d); }, i = was.h.reduce((m, h, j) => far(h) < far(was.h[m]) ? j : m, 0), q = await (await caches.open(STILL)).match('/still/' + i); if (!q) return; const u = URL.createObjectURL(await q.blob()), im = new Image(); im.src = u; await im.decode(); still2 = u; } catch {} }
-function land2() { try { const D = frame2.contentDocument, st = D.getElementById('stage'); if (!still2 || !st || !D.getElementById('temp').textContent) return false; const im = D.createElement('img'), c = D.createElement('style'); im.id = 'still2'; im.alt = ''; im.src = still2; im.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;transition:opacity .6s'; c.id = 'still2c'; c.textContent = '#load{display:none!important}'; D.head.append(c); st.querySelector('#world').after(im); return true; } catch { return false; } }
-/* the clouds are the way in, so Big Sky doesn't play its own opening on top of them */
-function seen2() { try { if (JSON.parse(localStorage.getItem('bs.open')) !== 'always') localStorage.setItem('bs.opened', JSON.stringify(new Date().toDateString())); } catch {} }
-function drop2() { if (!frame2) return; try { frame2.contentWindow.wd3?.dispose(); } catch {} frame2.remove(); frame2 = null; }
-{ const bad = store.get('pre') || { n: 0, t: 0 }, off = bad.n > 1 && Date.now() - bad.t < 6048e5; let down = false, last = 0; for (const t of ['pointerdown', 'pointerup', 'pointercancel']) document.addEventListener(t, (e) => { down = t === 'pointerdown'; last = Date.now(); }, { capture: true, passive: true });
-  /* it steps aside while the opening plays, a day is playing or a finger is moving the block */
-  const hold = () => opening || waiting || counting || playing || wk || down || Date.now() - last < 350;
-  const t = setInterval(() => {
-    if (frame2) { if (ready2()) return clearInterval(t); if (frame2.dataset.quiet) frame2.dataset.quiet = $('pickw').classList.contains('on') || !hold() ? 1 : 'hold'; return; }
-    if (off || SAMPLE) return clearInterval(t); if (!world || !places.length || document.hidden || trip2 || (!W && performance.now() < 4000)) return;
-    store.set('pre', { n: bad.n > 1 ? 1 : bad.n + 1, t: Date.now() }); const fine = () => store.set('pre', { n: 0, t: 0 }); setTimeout(fine, 25e3); document.addEventListener('visibilitychange', () => { if (document.hidden) fine(); }, { once: true }); make2(true);
-  }, 120); }
-{ let s = 7; const q = () => (s = s * 16807 % 2147483647) / 2147483647; $('cloud2').innerHTML = Array.from({ length: 34 }, () => { const w = 34 + q() * 30; return `<i style="width:${w}%;height:${w * .62}%;left:${q() * 92 - 8}%;top:${q() * 96 - 14}%"></i>`; }).join(''); }
-async function fly(out, i = 0) {
-  if (trip2) return; trip2 = 1; const F = $('cloud2'), T1 = $('cloudt'), calm = quietMo.matches, d = out ? -1 : 1, hr = new Date().getHours(), nt = two?.[0] ? !two[0].current.is_day : hr < 7 || hr > 18, go2 = (el, k, ms, ease) => el.animate(k, { duration: calm ? 160 : ms, easing: ease, fill: 'forwards' });
-  F.classList.toggle('nt', nt); T1.classList.toggle('nt', nt); T1.textContent = out ? 'Flying to Big Sky' : 'Flying home'; F.style.visibility = 'visible';
-  if (out) { if (view !== 'today') go('today'); if (zoomed) zoomOut(); vd = 0; pv = null; scrub = null; if (W) drawToday(); $('app').classList.add('fly'); world?.start(); }
-  const from = out ? $('world') : frame2, a = calm ? null : from?.animate([{ transform: 'none' }, { transform: `scale(1.3) translate(${d * 6}%,2%)` }], { duration: 480, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' });
-  go2(F, [{ opacity: 0, transform: `translateX(${-d * 24}%) scale(.94)` }, { opacity: 1, transform: `translateX(${-d * 4}%)` }], 430, 'ease-in'); await wait2(calm ? 170 : 440);
-  /* fully inside the cloud now: change places */
-  const slow = setTimeout(() => { T1.classList.add('on'); if (!calm) F.animate([{ transform: `translateX(${-d * 4}%)` }, { transform: `translateX(${d * 8}%)` }], { duration: 9000, easing: 'ease-out', fill: 'forwards' }); }, 450); let ok = true;
-  if (out) {
-    away = true; alive(); seen2(); if (!frame2) make2(false); if (still2) frame2.dataset.quiet = 1; else delete frame2.dataset.quiet; let early = false;
-    const t0 = Date.now(); while (!ready2()) { if (!frame2 || Date.now() - t0 > 25e3) { ok = false; break; } let dead = false; try { const D2 = frame2.contentDocument; dead = D2.readyState === 'complete' && D2.URL !== 'about:blank' && !D2.getElementById('load'); } catch { dead = true; } if (dead) { ok = false; break; } if (still2 && Date.now() - t0 > 60 && land2()) { early = true; break; } await wait2(40); }
-    if (ok) { hook2(); fit2(); if (!early) park2(false); frame2.inert = false; frame2.classList.add('on'); } else { drop2(); away = false; }
-  } else { away = false; frame2.classList.remove('on'); frame2.inert = true; park2(true); if (at !== i) choose(i); else { load(); if (W) drawToday(); } }
-  clearTimeout(slow); a?.cancel(); alive(); T1.classList.remove('on'); const to = away ? frame2 : $('world'); await wait2(40);
-  if (!calm) to.animate([{ transform: `scale(1.22) translate(${-d * 4}%,-2%)` }, { transform: 'none' }], { duration: 850, easing: 'cubic-bezier(.15,.7,.2,1)' });
-  $('app').classList.remove('fly'); go2(F, [{ opacity: 1, transform: `translateX(${d * 2}%)` }, { opacity: 0, transform: `translateX(${d * 26}%) scale(1.14)` }], 620, 'cubic-bezier(.3,.2,.6,1)'); await wait2(calm ? 170 : 630); for (const x of F.getAnimations()) x.cancel(); F.style.visibility = ''; trip2 = 0;
-  if (away) frame2.contentWindow.focus(); else if (!ok) { const t = $('tip'); t.textContent = 'Couldn’t reach Big Sky. Check your signal.'; t.style.right = '16px'; t.style.top = '58%'; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 4000); }
-}
-/* come back after a few minutes and it's home again */
-{ let left = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { left = Date.now(); return; } if (!left || Date.now() - left < 3e5 || trip2) return; pick2(false); if (away) { away = false; frame2.classList.remove('on'); frame2.inert = true; park2(true); alive(); } if (at) choose(0); else if (W) load(); }); }
-drawCards();
+const TWO = twoPlaces({ store, app: $('app'), world: () => world, word, at: () => at, places: () => places, on: () => !!places.length && !SAMPLE, stop: () => stopDay(), shut: () => sheet('places', false), temp: () => W && fresh() ? curT() : null, choose, alive,
+  self: { key: 'home', name: () => places[0].name, spot: () => places[0], back: 'Flying home' }, other: { key: 'sky', name: 'Big Sky', lat: 45.29, lon: -111.42, url: '/Big-Sky/', tz: 'America/Denver', pre: 'bs.' },
+  ready: () => !!world && (!!W || performance.now() > 4000), hold: () => opening || waiting || counting || !!playing || !!wk, setAway(v) { away = v; }, home(i) { if (at !== i) choose(i); else { load(); if (W) drawToday(); } },
+  leave() { if (view !== 'today') go('today'); if (zoomed) zoomOut(); vd = 0; pv = null; scrub = null; if (W) drawToday(); } }), drawCards = () => TWO.cards();
+/* what the app around this one needs when it is the guest: is it up, pictures of it through the day, when the sun rises and sets */
+let up2 = false; window.wdReady = () => up2; window.wdAlive = () => alive(); window.wdShot = (h) => { if (!world || !W || !parked() || !world.rested()) return null; scene(h, false); const p = world.shot(1.25); scene(W.h, true); return p; }; window.wdSun = () => W ? W.sun[D0()] : null;
 $('pin').onclick = () => { drawPlaces(); say(''); $('found').innerHTML = ''; sheet('places', true); $('pdone').focus(); };
 $('pdone').onclick = () => { sheet('places', false); $('pin').focus(); };
 $('alert').onclick = () => { $('atitle').textContent = alerts[0].event; $('atext').textContent = alerts.map((a) => [a.headline, a.description, a.instruction].filter(Boolean).join('\n\n')).join('\n\n\n'); sheet('asheet', true); $('adone').focus(); };
@@ -1723,10 +1741,10 @@ $('rplay').onclick = () => play(!$('rplay').dataset.on);
 $('rs').oninput = (e) => { play(false); frame(+e.target.value); };
 
 /* open instantly from the saved copy, then move to a newer version as soon as it's here: right away if nothing has been touched yet, or with one tap */
-const VER = 42;
+const VER = 43;
 if (!SAMPLE && 'serviceWorker' in navigator && location.protocol === 'https:') {
   const born = Date.now(); let ready = 0, asking = false, touched = false;
-  const busy = () => away || skyUp || counting || opening || playing || wk || pv || zoomed || scrub != null || all('.sheet').some((x) => !x.hidden);
+  const busy = () => away || (guest && !parked()) || skyUp || counting || opening || playing || wk || pv || zoomed || scrub != null || all('.sheet').some((x) => !x.hidden);
   const swap = () => { try { sessionStorage.setItem('wx.moved', ready); } catch {} location.reload(); };
   const tried = () => { try { return +sessionStorage.getItem('wx.moved') === ready; } catch { return true; } };
   const offer = () => { clearTimeout(noteT); $('note').textContent = 'New version ready. Tap to update.'; $('note').hidden = false; };
