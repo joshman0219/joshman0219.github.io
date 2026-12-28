@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#101b3f">
 <link rel="apple-touch-icon" sizes="180x180" href="airport-icon-180.png">
 <link rel="icon" href="airport-icon.png">
-<link rel="modulepreload" href="world.js?v=38"><link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="world.js?v=39"><link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600&display=swap">
 <style>
 :root{--k:1;color-scheme:dark;--ink:#101b3f;--soft:#d5dcf2;--g:22px;--top:calc(env(safe-area-inset-top) + 10px)}
@@ -84,6 +84,17 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 .flat .now,.flat .dock{text-shadow:0 1px 12px rgba(16,27,63,.38)}
 .tr{display:flex;align-items:flex-end;gap:13px}#feel{font-size:calc(17px*var(--k));font-weight:500;line-height:1.36;padding-bottom:13px;white-space:nowrap}.now{position:relative;z-index:2;padding:var(--top) var(--g) 0}
 .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.fly #one>.now,.fly #dock,.fly #nav{opacity:0!important;transition:opacity .3s}.fly{pointer-events:none}
+.two2 #place{pointer-events:auto;cursor:pointer;padding:12px 14px 2px 0;margin:-12px 0 -2px;-webkit-tap-highlight-color:transparent}.two2 #place::after{content:"";display:inline-block;width:8px;height:8px;margin:0 3px 4px 9px;border:solid currentColor;border-width:0 2.4px 2.4px 0;transform:rotate(45deg)}
+#sky2{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:20;visibility:hidden;background:#8dc4ef}#sky2.on{visibility:visible}
+#cloud2{position:fixed;inset:-10% -60%;z-index:22;pointer-events:none;opacity:0;visibility:hidden;--f:255,255,255}#cloud2.nt{--f:128,143,192}#cloud2 i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgb(var(--f)) 0,rgba(var(--f),.93) 38%,rgba(var(--f),0) 100%)}
+#cloudt{position:fixed;z-index:23;left:0;right:0;top:46%;text-align:center;color:var(--ink);font-size:calc(20px*var(--k));font-weight:600;opacity:0;pointer-events:none;transition:opacity .4s}#cloudt.on{opacity:1}#cloudt.nt{color:#fff}
+#pickw{position:fixed;inset:0;z-index:24;background:rgba(10,18,46,.5);opacity:0;visibility:hidden;transition:opacity .22s,visibility 0s .22s}#pickw.on{opacity:1;visibility:visible;transition:opacity .22s}
+#pickw>div{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 62px);max-width:440px;background:#fff;color:var(--ink);border-radius:26px;padding:12px;box-shadow:0 18px 44px rgba(10,18,46,.45);transform:scale(.88) translateY(-14px);transform-origin:14% 0;transition:transform .26s cubic-bezier(.2,.9,.3,1.15);max-height:calc(100% - 90px - env(safe-area-inset-top));overflow-y:auto}#pickw.on>div{transform:none}
+.cards2{display:flex;gap:12px}.cards2 button{flex:1;min-width:0;text-align:left;border-radius:18px;overflow:hidden;background:#e9f1fb;color:inherit;display:block;padding:0}.cards2 button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.cards2 img{display:block;width:100%;height:clamp(120px,42vw,176px);object-fit:cover;object-position:50% 45%}.cards2 span{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:9px 12px 11px;font-weight:600;font-size:calc(17px*min(var(--k),1.12));line-height:1.2}.cards2 small{display:block;font-weight:400;font-size:.84em;margin-top:2px}.cards2 em{font-style:normal;font-size:1.5em;flex:none}
+#pmore button{display:block;width:100%;text-align:left;padding:13px 6px 12px;font-size:17px;font-weight:500;color:inherit;border-top:1px solid #d6e0ef}#pmore:not(:empty){margin-top:12px}
+#places .cards2{margin:2px 0 18px}#places .cards2 button{background:#26376f;color:#fff}#places .cards2 button[aria-pressed=true]{box-shadow:0 0 0 3px #ffc163}#places .cards2 img{height:112px}
 .head b{display:block;font-size:calc(20px*var(--k));font-weight:500;line-height:1.2}
 #stamp{display:block;font-size:calc(14px*var(--k));line-height:1.3;opacity:.92}
 .tools svg{flex:none}.tools{flex:none;display:flex;align-items:center;margin-top:-6px}
@@ -311,7 +322,7 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 </style>
 <div class="sheet" id="places" role="dialog" aria-modal="true" aria-label="Places" hidden>
 <header><h1 id="ptitle">Places</h1><button id="pdone">Done</button></header>
-<form id="find"><input id="q" aria-label="City or ZIP code" placeholder="City or ZIP code" autocomplete="off" enterkeyhint="search"><button class="btn">Search</button></form>
+<div class="cards2" id="pc2" hidden></div><form id="find"><input id="q" aria-label="City or ZIP code" placeholder="City or ZIP code" autocomplete="off" enterkeyhint="search"><button class="btn">Search</button></form>
 <button class="btn q" id="here">Use where I am now</button>
 <p id="msg" role="status"></p><div id="found"></div><div id="saved"></div>
 <div class="xtra" id="xtra"><h2>Extras</h2>
@@ -367,6 +378,7 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 <div class="sheet" id="asheet" role="dialog" aria-modal="true" aria-label="Weather alert" hidden><header><h1 id="atitle"></h1><button id="adone">Done</button></header><p id="atext"></p></div>
 </div>
 
+<div id="inset" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)"></div><div id="cloud2" aria-hidden="true"></div><div id="cloudt" role="status"></div><div id="pickw" role="dialog" aria-label="Choose a place"><div><div class="cards2" id="pc"></div><div id="pmore"></div></div></div>
 <script>
 {
 const $ = (id) => document.getElementById(id), all = (s, r = document) => [...r.querySelectorAll(s)];
@@ -449,7 +461,7 @@ const pick = (T, h) => { let k = 0; while (k < T.length - 2 && h >= T[k + 1][0])
 }
 
 /* ---------- places and data ---------- */
-let places = SAMPLE ? [SAMPLE.place] : store.get('places') || [], at = Math.min(store.get('at') || 0, Math.max(0, places.length - 1));
+let places = SAMPLE ? [SAMPLE.place] : store.get('places') || [], at = 0; /* it always opens at home */
 let W = null, scrub = null, openHour = -1, openDay = 0, selDay = 0, err = '', alerts = [], usual = null, seq = 0, aqi = SAMPLE ? 27 : null;
 const key = (p) => p.lat.toFixed(2) + ',' + p.lon.toFixed(2);
 const getJSON = async (u) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 15000); try { const r = await fetch(u, { signal: c.signal }); if (!r.ok) throw Error(r.status); return await r.json(); } finally { clearTimeout(t); } };
@@ -1211,7 +1223,7 @@ $('back').onclick = leave;
 /* ---------- the block: load it, size it, turn it, and let it rest when it's out of sight ---------- */
 const quietMo = matchMedia('(prefers-reduced-motion: reduce)');
 let seen = true;
-const alive = () => { snd?.live(view === 'today' && !document.hidden); if (!world || waiting) return; if ((view === 'today' || isPad) && seen && !document.hidden && all('.sheet').every((x) => x.hidden)) world.start(); else world.stop(); };
+let away = false; const alive = () => { snd?.live(view === 'today' && !document.hidden && !away); if (!world || waiting) return; if ((view === 'today' || isPad) && seen && !document.hidden && !away && all('.sheet').every((x) => x.hidden)) world.start(); else world.stop(); };
 /* how big the block is: 1.22 runs past the sides of the screen, 1 fits inside it. Add ?size=small or ?size=big to the address to compare. */
 const SIZE = { small: 1, big: 1.22 }[new URLSearchParams(location.search).get('size')] || 1.22;
 document.documentElement.classList.toggle('wide', SIZE > 1);
@@ -1236,9 +1248,9 @@ function openShow() { if (!world) return; waiting = false; opening = true; store
 $('app').addEventListener('pointerdown', (e) => { if (!opening && !waiting) return; e.stopPropagation(); e.preventDefault(); if (opening) world?.skip(); else { waiting = false; reveal(); world?.intro(); alive(); } }, true);
 document.addEventListener('keydown', (e) => { if (opening && ['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); world?.skip(); } });
 if (due()) { waiting = true; $('app').classList.add('opening', 'hush'); setTimeout(() => { if (waiting) { reveal(); world?.intro(); alive(); } }, 9e3); }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { leftAt = Date.now(); return; } if (world && !opening && view === 'today' && !vd && !pv && all('.sheet').every((x) => x.hidden) && due() && (how === 'day' || Date.now() - leftAt > 6e4)) openShow(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { leftAt = Date.now(); return; } if (world && !away && !opening && view === 'today' && !vd && !pv && all('.sheet').every((x) => x.hidden) && due() && (how === 'day' || Date.now() - leftAt > 6e4)) openShow(); });
 const flat = () => { world = null; reveal(); $('app').classList.add('flat'); $('two').style.background = 'var(--ground)'; for (const v of ['--tf', '--bf', '--bi', '--tp', '--bp', '--rule']) $('app').style.removeProperty(v); if (W) drawToday(); else scene(12, 1); };
-import('./world.js?v=38').then((m) => { world = m.createWorld($('world')); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); world.onpong((n) => { if (!document.hidden) snd?.hit(n); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (!waiting) { world.intro(); alive(); return; } const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
+import('./world.js?v=39').then((m) => { world = m.createWorld($('world')); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); world.onpong((n) => { if (!document.hidden) snd?.hit(n); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (!waiting) { world.intro(); alive(); return; } const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
 /* touch: one finger turns the block; pinch or double tap zooms in, then one finger moves around and a twist turns it */
 let zoomed = false;
 function zoomUi(on) {
@@ -1298,8 +1310,8 @@ function starsTonight() {
 }
 const Sky = { on: false }, WAY = ['North', 'Northeast', 'East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest'], wayOf = (az) => WAY[Math.round(((az % 360) + 360) % 360 / 45) % 8].toLowerCase();
 let setStars = () => {}, lookSky = () => {};
-import('./sky.js?v=38').then(async (K) => {
-  const D = await K.load('sky.json?v=38'), cv = $('sk'), g = cv.getContext('2d'), N = D.m.length, PI = Math.PI; let k = 0, k1 = 0, raf = 0, az = K.AZ0, alt = 0, altTo = .7, azTo = null, vx = 0, vy = 0, last = 0, held = false, E = null, pl = [], plAt = 0, opa = 0, drawnKey = '', n = 0;
+import('./sky.js?v=39').then(async (K) => {
+  const D = await K.load('sky.json?v=39'), cv = $('sk'), g = cv.getContext('2d'), N = D.m.length, PI = Math.PI; let k = 0, k1 = 0, raf = 0, az = K.AZ0, alt = 0, altTo = .7, azTo = null, vx = 0, vy = 0, last = 0, held = false, E = null, pl = [], plAt = 0, opa = 0, drawnKey = '', n = 0;
   /* soft round glows, drawn once and stamped */
   const dot = (stops) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); stops.forEach(([a, b]) => q.addColorStop(a, b)); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return c; }, rgbA = (c, a) => `rgba(${c.map((v) => R(v * 255)).join()},${a})`;
   const TINT = [[.74, .84, 1], [1, .98, .95], [1, .86, .70]], spr = TINT.map((c) => dot([[0, '#fff'], [.16, rgbA(c.map((v) => v * .5 + .5), .95)], [.34, rgbA(c, .30)], [1, rgbA(c, 0)]])), fog = [[.46, .56, .92], [.80, .72, .82], [1, .82, .66]].map((c) => dot([[0, rgbA(c, 1)], [.5, rgbA(c, .38)], [1, rgbA(c, 0)]])), hue1 = Array.from({ length: N }, (_, i) => D.c[i * 3] < .95 ? 0 : D.c[i * 3 + 2] > .84 ? 1 : 2), css1 = TINT.map((c) => rgbA(c, 1));
@@ -1458,7 +1470,7 @@ function newYearShow() {
   const go2 = () => countTo(Date.now() + 10400, (n) => { world?.fest({ theme: 'gold', text: '', drop: 1 - n / 10, fire: .12 }); }, () => { preview(0, 1, .02); cheer(y); }); if (quietMo.matches) go2(); else clear0 = setTimeout(go2, 1500);
 }
 const say = (t) => { $('msg').textContent = t; };
-import('./extras.js?v=38').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
+import('./extras.js?v=39').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
 /* phones only let sound start from a touch, so when it's on, the first touch wakes it */
 let armed = false; function armSound() { if (armed || !X) return; armed = true; const f = () => { if (!store.get('sound')) return; if (!snd) { try { snd = X.sound(); } catch { return; } snd.set(air2); snd.live(view === 'today' && !document.hidden); snd.on(true); } snd.wake(); }; for (const t of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(t, f, { passive: true }); }
 let big = !!store.get('big'); const drawBig = () => { document.documentElement.classList.toggle('xl', big); all('#xtext button').forEach((b) => b.setAttribute('aria-checked', !!+b.dataset.s === big)); }; drawBig();
@@ -1506,9 +1518,10 @@ $('xplay').onclick = () => { sheet('places', false); vd = 0; pv = null; scrub = 
 function drawPlaces() {
   drawExtras();
   $('ptitle').textContent = places.length ? 'Places' : 'Where should the weather be for?'; $('pdone').hidden = !places.length;
+  drawCards();
   $('saved').innerHTML = places.map((p, i) => `<div class="row"><button data-go="${i}">${esc(p.name)}${p.area ? `<small>${esc(p.area)}${p.z && !p.area.includes(p.z) ? ' ' + esc(p.z) : ''}</small>` : ''}</button>${places.length > 1 ? `<button class="x" data-x="${i}" aria-label="Remove ${esc(p.name)}">Remove</button>` : ''}</div>`).join('');
 }
-function choose(i) { at = i; store.set('at', at); W = null; usual = null; aqi = null; alerts = []; err = ''; scrub = null; vd = 0; pv = null; openDay = selDay = 0; openHour = -1; drawAlert(); sheet('places', false); go('today'); drawToday(); load(); }
+function choose(i) { at = i; drawCards(); store.set('at', at); W = null; usual = null; aqi = null; alerts = []; err = ''; scrub = null; vd = 0; pv = null; openDay = selDay = 0; openHour = -1; drawAlert(); sheet('places', false); go('today'); drawToday(); load(); }
 function add(p) { if (!places.length) p = { ...p, area: p.name === 'Here' ? '' : p.name, name: 'Home' }; const j = places.findIndex((q) => key(q) === key(p)); if (j >= 0) { if (p.z && !places[j].z) { places[j].z = p.z; if (places[j].name === 'Home') places[j].area = p.name; store.set('places', places); } return choose(j); } places.push(p); store.set('places', places); $('found').innerHTML = ''; $('q').value = ''; say(''); choose(places.length - 1); }
 async function zip(z) { const r = await getJSON('https://api.zippopotam.us/us/' + z), q = r.places[0], p = { lat: +q.latitude, lon: +q.longitude }, P = await near(p).catch(() => null); return { name: P?.city || q['place name'], area: q['state abbreviation'] + ' ' + z, ...p, z }; }
 /* Home sits in the middle of its ZIP code: the one in the link, or the one it was first set up with */
@@ -1541,6 +1554,46 @@ $('here').onclick = () => {
   say('Finding you…');
   navigator.geolocation.getCurrentPosition((p) => add({ name: 'Here', area: 'Current location', lat: +p.coords.latitude.toFixed(3), lon: +p.coords.longitude.toFixed(3) }), () => say('Your phone didn’t share its location. Type a city or ZIP code instead.'), { timeout: 12000, maximumAge: 6e5 });
 };
+/* ---------- two places: Atlanta and Big Sky ----------
+   Tap the place name (or open Places) and pick a picture. The other place is the Big Sky app itself, opened inside this one, so it always has everything that app has.
+   Clouds cover the trip while it gets ready, and it is taken down again on the way home so the phone only carries one extra scene at a time. */
+const SKY2 = { url: '/Big-Sky/', lat: 45.29, lon: -111.42 }; let trip2 = 0, frame2 = null, awayAt = 0, two = null, twoT = 0;
+const say2 = (d) => d ? word(d.current.weather_code, d.current.is_day) : '';
+function cardsHTML() { const p = places[0], h = two?.[0], b = two?.[1], ht = at === 0 && W && !away && fresh() ? curT() : h ? R(h.current.temperature_2m) : null, c = (k, on, n, w, t) => `<button data-to="${k}" aria-pressed="${on}"><img src="place-${k}.jpg" alt=""><span><b>${n}<small>${w || '&nbsp;'}</small></b><em>${t == null ? '' : t + '°'}</em></span></button>`; return p ? c('home', !away && at === 0, esc(p.name), say2(h), ht) + c('sky', away, 'Big Sky', say2(b), b ? R(b.current.temperature_2m) : null) : ''; }
+function drawCards() { const on = !!places.length && !SAMPLE; $('app').classList.toggle('two2', on); $('pc2').hidden = !on; if (!on) return; $('pc2').innerHTML = $('pc').innerHTML = cardsHTML(); $('pmore').innerHTML = places.map((p, i) => i ? `<button data-at="${i}">${esc(p.name)}</button>` : '').join(''); if (Date.now() - twoT > 6e5) { twoT = Date.now(); const q = [places[0], SKY2]; getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${q.map((x) => x.lat)}&longitude=${q.map((x) => x.lon)}&current=temperature_2m,weather_code,is_day&temperature_unit=fahrenheit&timezone=auto`).then((d) => { two = d; drawCards(); }).catch(() => { twoT = 0; }); } }
+function pick2(on) { if (on && (trip2 || SAMPLE || !places.length)) return; if (on) { stopDay(); drawCards(); } $('pickw').classList.toggle('on', on); $('place').setAttribute('aria-expanded', on); if (on) $('pc').querySelector('[aria-pressed=false]')?.focus({ preventScroll: true }); }
+$('place').setAttribute('role', 'button'); $('place').tabIndex = 0; $('place').setAttribute('aria-haspopup', 'dialog'); $('place').onclick = () => pick2(true); $('place').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick2(true); } };
+$('pickw').onclick = (e) => { const b = e.target.closest('button'); if (!b) { if (e.target === $('pickw')) pick2(false); return; } pick2(false); goTo(b); }; $('pc2').onclick = (e) => { const b = e.target.closest('button'); if (b) { sheet('places', false); goTo(b); } };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') pick2(false); });
+function goTo(b) { if (b.dataset.at) { const i = +b.dataset.at; return away ? fly(false, i) : choose(i); } if (b.dataset.to === 'sky') { if (!away) fly(true); } else if (away) fly(false, 0); else if (at) choose(0); }
+const wait2 = (ms) => new Promise((ok) => setTimeout(ok, ms));
+/* the other app, made to fit: this phone's notch, and its own place name opens the same two cards */
+function fit2() { try { const d = frame2.contentDocument, e = d.documentElement; if (!d.getElementById('place')) return false; const c = getComputedStyle($('inset')); e.style.setProperty('--top', `calc(${c.paddingTop} + 12px)`); e.style.setProperty('--bot', c.paddingBottom); return d; } catch { return false; } }
+function hook2() { const d = fit2(); if (!d || d.getElementById('two2css')) return; const st = d.createElement('style'), h = d.getElementById('place'); st.id = 'two2css'; st.textContent = '#place{pointer-events:auto!important;cursor:pointer;padding:12px 14px 2px 0;margin:-12px 0 -2px!important;-webkit-tap-highlight-color:transparent}#place::after{content:"";width:8px;height:8px;margin:-4px 0 0 2px;border:solid currentColor;border-width:0 2.4px 2.4px 0;transform:rotate(45deg);flex:none}.up #place,.zoomed #place,.film #place{pointer-events:none!important}'; d.head.append(st); h.setAttribute('role', 'button'); h.tabIndex = 0; h.onclick = () => pick2(true); h.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick2(true); } }; frame2.contentWindow.dispatchEvent(new Event('resize')); }
+addEventListener('resize', () => { if (away) fit2(); });
+function drop2() { if (!frame2) return; try { frame2.contentWindow.wd3?.dispose(); } catch {} frame2.remove(); frame2 = null; }
+{ let s = 7; const q = () => (s = s * 16807 % 2147483647) / 2147483647; $('cloud2').innerHTML = Array.from({ length: 34 }, () => { const w = 34 + q() * 30; return `<i style="width:${w}%;height:${w * .62}%;left:${q() * 92 - 8}%;top:${q() * 96 - 14}%"></i>`; }).join(''); }
+async function fly(out, i = 0) {
+  if (trip2) return; trip2 = 1; const F = $('cloud2'), T1 = $('cloudt'), calm = quietMo.matches, d = out ? -1 : 1, hr = new Date().getHours(), nt = two?.[0] ? !two[0].current.is_day : hr < 7 || hr > 18, go2 = (el, k, ms, ease) => el.animate(k, { duration: calm ? 200 : ms, easing: ease, fill: 'forwards' });
+  F.classList.toggle('nt', nt); T1.classList.toggle('nt', nt); T1.textContent = out ? 'Flying to Big Sky' : 'Flying home'; F.style.visibility = 'visible'; if (out) { if (view !== 'today') go('today'); if (zoomed) zoomOut(); vd = 0; pv = null; scrub = null; if (W) drawToday(); $('app').classList.add('fly'); world?.start(); }
+  const from = out ? $('world') : frame2, a = calm ? null : from?.animate([{ transform: 'none' }, { transform: `scale(1.45) translate(${d * 8}%,3%)` }], { duration: 1000, easing: 'cubic-bezier(.6,0,.9,.6)', fill: 'forwards' });
+  const f1 = go2(F, [{ opacity: 0, transform: `translateX(${-d * 30}%) scale(.92)` }, { opacity: 1, transform: `translateX(${-d * 6}%)` }], 900, 'ease-in'); await wait2(calm ? 220 : 920);
+  /* fully inside the cloud now: change places */
+  const f2 = calm ? null : F.animate([{ transform: `translateX(${-d * 6}%)` }, { transform: `translateX(${d * 8}%)` }], { duration: 9000, easing: 'ease-out', fill: 'forwards' }), slow = setTimeout(() => T1.classList.add('on'), 900); let ok = true;
+  if (out) {
+    away = true; awayAt = Date.now(); alive(); try { const how2 = JSON.parse(localStorage.getItem('bs.open')); if (how2 !== 'always') localStorage.setItem('bs.opened', JSON.stringify(new Date().toDateString())); } catch {}
+    frame2 = document.createElement('iframe'); frame2.id = 'sky2'; frame2.title = 'Big Sky weather'; frame2.setAttribute('allow', 'autoplay'); frame2.onload = hook2; frame2.src = SKY2.url; $('app').after(frame2);
+    const t0 = Date.now(); ok = false; while (Date.now() - t0 < 25e3) { await wait2(120); if (!frame2) break; try { const D2 = frame2.contentDocument, l = D2?.getElementById('load'); if (l) hook2(); if (l && (l.hidden || l.classList.contains('off'))) { ok = true; break; } if (D2 && D2.readyState === 'complete' && D2.URL !== 'about:blank' && !l) break; } catch { break; } }
+    if (ok) { await wait2(500); frame2.classList.add('on'); } else { drop2(); away = false; }
+  } else { drop2(); away = false; if (at !== i) choose(i); else { load(); if (W) drawToday(); } }
+  clearTimeout(slow); a?.cancel(); alive(); T1.classList.remove('on'); const to = away ? frame2 : $('world'); if (!away) await wait2(150);
+  if (!calm) to.animate([{ transform: `scale(1.4) translate(${-d * 6}%,-3%)` }, { transform: 'none' }], { duration: 1500, easing: 'cubic-bezier(.15,.7,.2,1)' });
+  go2(F, [{ opacity: 1, transform: `translateX(${d * 4}%)` }, { opacity: 0, transform: `translateX(${d * 34}%) scale(1.22)` }], 1150, 'cubic-bezier(.3,.2,.6,1)'); await wait2(calm ? 220 : 1000); $('app').classList.remove('fly'); await wait2(200); for (const x of F.getAnimations()) x.cancel(); F.style.visibility = ''; trip2 = 0;
+  if (away) frame2.contentWindow.focus(); else if (!ok) { const t = $('tip'); t.textContent = 'Couldn’t reach Big Sky. Check your signal.'; t.style.right = '16px'; t.style.top = '58%'; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 4000); }
+}
+/* come back after a few minutes and it's home again */
+{ let left = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { left = Date.now(); return; } if (!left || Date.now() - left < 3e5 || trip2) return; pick2(false); if (away) { drop2(); away = false; alive(); } if (at) choose(0); else if (W) load(); }); }
+drawCards();
 $('pin').onclick = () => { drawPlaces(); say(''); $('found').innerHTML = ''; sheet('places', true); $('pdone').focus(); };
 $('pdone').onclick = () => { sheet('places', false); $('pin').focus(); };
 $('alert').onclick = () => { $('atitle').textContent = alerts[0].event; $('atext').textContent = alerts.map((a) => [a.headline, a.description, a.instruction].filter(Boolean).join('\n\n')).join('\n\n\n'); sheet('asheet', true); $('adone').focus(); };
@@ -1644,10 +1697,10 @@ $('rplay').onclick = () => play(!$('rplay').dataset.on);
 $('rs').oninput = (e) => { play(false); frame(+e.target.value); };
 
 /* open instantly from the saved copy, then move to a newer version as soon as it's here: right away if nothing has been touched yet, or with one tap */
-const VER = 38;
+const VER = 39;
 if (!SAMPLE && 'serviceWorker' in navigator && location.protocol === 'https:') {
   const born = Date.now(); let ready = 0, asking = false, touched = false;
-  const busy = () => skyUp || counting || opening || playing || wk || pv || zoomed || scrub != null || all('.sheet').some((x) => !x.hidden);
+  const busy = () => away || skyUp || counting || opening || playing || wk || pv || zoomed || scrub != null || all('.sheet').some((x) => !x.hidden);
   const swap = () => { try { sessionStorage.setItem('wx.moved', ready); } catch {} location.reload(); };
   const tried = () => { try { return +sessionStorage.getItem('wx.moved') === ready; } catch { return true; } };
   const offer = () => { clearTimeout(noteT); $('note').textContent = 'New version ready. Tap to update.'; $('note').hidden = false; };
