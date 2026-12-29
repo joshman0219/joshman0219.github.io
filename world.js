@@ -749,7 +749,7 @@ function theTwo() {
     g.add(p); ppl.push({ p, head, cap, bangs, legs, fits, hipM, ...o });
   };
   person({ h: .395, w: .135, z: -.15, k: 1.045, out: -1, skin: '#eebf9d', cheek: '#ecb093', hair: '#4a3022', brow: '#3e281c', eyes: '#6f4522', scarf: '#8e96a1', wear: hisFit });
-  person({ h: .362, w: .118, z: .155, k: .895, out: 1, long: true, skin: '#f2c8a8', cheek: '#f3b8a3', hair: '#59392a', brow: '#4a2f22', eyes: '#5d9168', scarf: '#22242a', brim: '#30333b', pom: '#3a3d46', wear: herFit });
+  person({ h: .362, w: .118, z: .155, k: .895, out: 1, long: true, skin: '#f2c8a8', cheek: '#f3b8a3', hair: '#35211a', brow: '#2b1a14', eyes: '#5d9168', scarf: '#22242a', brim: '#30333b', pom: '#3a3d46', wear: herFit });
   /* reach a hand to a point, bending the arm a little if it is near */
 const qa = new T.Quaternion(), qb = new T.Quaternion(), eu = new T.Euler();
   const reach = (q, i, arm, [x, y, z], w = 1, rx = 0, rz = 0) => { const a = q.fits[i].arms[arm]; qb.setFromEuler(eu.set(rx, 0, rz)); if (w <= 0) { a.quaternion.copy(qb); a.scale.set(1, 1, 1); return; } v.set(x, y - q.p.position.y, z - q.z).divideScalar(q.k).sub(a.position); const d = v.length(); qa.setFromUnitVectors(Y0, v.normalize()); a.quaternion.copy(qb).slerp(qa, w); a.scale.set(1, lerp(1, clamp(d / AL, .72, 1.12), w), 1); };
