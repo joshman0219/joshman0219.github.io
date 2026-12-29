@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#101b3f">
 <link rel="apple-touch-icon" sizes="180x180" href="airport-icon-180.png">
 <link rel="icon" href="airport-icon.png">
-<link rel="modulepreload" href="world.js?v=57"><link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="world.js?v=58"><link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600&display=swap">
 <style>
 :root{--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--k:1;color-scheme:dark;--ink:#101b3f;--soft:#d5dcf2;--g:22px;--top:calc(var(--sat) + 10px)}
@@ -1252,7 +1252,7 @@ document.addEventListener('keydown', (e) => { if (opening && ['Escape', 'Enter',
 if (due()) { waiting = true; $('app').classList.add('opening', 'hush'); setTimeout(() => { if (waiting) { reveal(); world?.intro(); alive(); } }, 9e3); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { leftAt = Date.now(); return; } if (world && !away && !opening && view === 'today' && !vd && !pv && all('.sheet').every((x) => x.hidden) && due() && (how === 'day' || Date.now() - leftAt > 6e4)) openShow(); });
 const flat = () => { world = null; reveal(); $('app').classList.add('flat'); $('two').style.background = 'var(--ground)'; for (const v of ['--tf', '--bf', '--bi', '--tp', '--bp', '--rule']) $('app').style.removeProperty(v); if (W) drawToday(); else scene(12, 1); };
-import('./world.js?v=57').then(async (m) => { world = await m.createWorld($('world'), { gentle: () => { try { return window.frameElement?.dataset.quiet || ''; } catch { return ''; } } }); window.wd3 = world; world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); world.onpong((n) => { if (!document.hidden) snd?.hit(n); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (guest) { reveal(); await world.warm(); up2 = true; alive(); return; } if (!waiting) { world.intro(); alive(); return; } await world.warm(); const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
+import('./world.js?v=58').then(async (m) => { world = await m.createWorld($('world'), { gentle: () => { try { return window.frameElement?.dataset.quiet || ''; } catch { return ''; } } }); window.wd3 = world; world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); world.onpong((n) => { if (!document.hidden) snd?.hit(n); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (guest) { reveal(); await world.warm(); up2 = true; alive(); return; } if (!waiting) { world.intro(); alive(); return; } await world.warm(); const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
 /* touch: one finger turns the block; pinch or double tap zooms in, then one finger moves around and a twist turns it */
 let zoomed = false;
 function zoomUi(on) {
@@ -1312,8 +1312,8 @@ function starsTonight() {
 }
 const Sky = { on: false }, WAY = ['North', 'Northeast', 'East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest'], wayOf = (az) => WAY[Math.round(((az % 360) + 360) % 360 / 45) % 8].toLowerCase();
 let setStars = () => {}, lookSky = () => {};
-import('./sky.js?v=57').then(async (K) => {
-  const D = await K.load('sky.json?v=57'), cv = $('sk'), g = cv.getContext('2d'), N = D.m.length, PI = Math.PI; let k = 0, k1 = 0, raf = 0, az = K.AZ0, alt = 0, altTo = .7, azTo = null, vx = 0, vy = 0, last = 0, held = false, E = null, pl = [], plAt = 0, opa = 0, drawnKey = '', n = 0;
+import('./sky.js?v=58').then(async (K) => {
+  const D = await K.load('sky.json?v=58'), cv = $('sk'), g = cv.getContext('2d'), N = D.m.length, PI = Math.PI; let k = 0, k1 = 0, raf = 0, az = K.AZ0, alt = 0, altTo = .7, azTo = null, vx = 0, vy = 0, last = 0, held = false, E = null, pl = [], plAt = 0, opa = 0, drawnKey = '', n = 0;
   /* soft round glows, drawn once and stamped */
   const dot = (stops) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); stops.forEach(([a, b]) => q.addColorStop(a, b)); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return c; }, rgbA = (c, a) => `rgba(${c.map((v) => R(v * 255)).join()},${a})`;
   const TINT = [[.74, .84, 1], [1, .98, .95], [1, .86, .70]], spr = TINT.map((c) => dot([[0, '#fff'], [.16, rgbA(c.map((v) => v * .5 + .5), .95)], [.34, rgbA(c, .30)], [1, rgbA(c, 0)]])), fog = [[.46, .56, .92], [.80, .72, .82], [1, .82, .66]].map((c) => dot([[0, rgbA(c, 1)], [.5, rgbA(c, .38)], [1, rgbA(c, 0)]])), hue1 = Array.from({ length: N }, (_, i) => D.c[i * 3] < .95 ? 0 : D.c[i * 3 + 2] > .84 ? 1 : 2), css1 = TINT.map((c) => rgbA(c, 1));
@@ -1472,7 +1472,7 @@ function newYearShow() {
   const go2 = () => countTo(Date.now() + 10400, (n) => { world?.fest({ theme: 'gold', text: '', drop: 1 - n / 10, fire: .12 }); }, () => { preview(0, 1, .02); cheer(y); }); if (quietMo.matches) go2(); else clear0 = setTimeout(go2, 1500);
 }
 const say = (t) => { $('msg').textContent = t; };
-import('./extras.js?v=57').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
+import('./extras.js?v=58').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
 /* phones only let sound start from a touch, so when it's on, the first touch wakes it */
 let armed = false; function armSound() { if (armed || !X) return; armed = true; const f = () => { if (!store.get('sound')) return; if (!snd) { try { snd = X.sound(); } catch { return; } snd.set(air2); snd.live(view === 'today' && !document.hidden); snd.on(true); } snd.wake(); }; for (const t of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(t, f, { passive: true }); }
 let big = !!store.get('big'); const drawBig = () => { document.documentElement.classList.toggle('xl', big); all('#xtext button').forEach((b) => b.setAttribute('aria-checked', !!+b.dataset.s === big)); }; drawBig();
@@ -1574,7 +1574,7 @@ function twoPlaces(o) {
   function cards() { const on = o.on(); document.documentElement.classList.toggle('two2', on); $('pc2').hidden = !on; if (!on) return; $('pc2').innerHTML = $('pc').innerHTML = html(); $('pmore').innerHTML = o.places().map((p, i) => i ? `<button data-at="${i}">${esc(p.name)}</button>` : '').join('');
     if (Date.now() - wxT > 6e5) { wxT = Date.now(); const q = [me.spot(), ...o.others], c = new AbortController(), t = setTimeout(() => c.abort(), 15e3); fetch(`https://api.open-meteo.com/v1/forecast?latitude=${q.map((x) => x.lat)}&longitude=${q.map((x) => x.lon)}&current=temperature_2m,weather_code,is_day&temperature_unit=fahrenheit&timezone=auto`, { signal: c.signal }).then((r) => r.ok ? r.json() : Promise.reject()).then((d) => { wx = d; cards(); }).catch(() => { wxT = 0; }).finally(() => clearTimeout(t)); } }
   function pick(on) { if (on && (trip || !o.on())) return; if (on) { o.stop(); cards(); for (const g of all2) { if (g === away) continue; if (dead(g)) drop(g); if (!ready(g)) loadStill(g); } if (!away && !all2.some((g) => g.F2)) make(first(), true); } $('pickw').classList.toggle('on', on); tint(); H.setAttribute('aria-expanded', on); if (on) $('pc').querySelector('[aria-pressed=false]')?.focus({ preventScroll: true }); }
-  tapName(() => pick(true)); window.wdPick = pick; const spare = () => { const d = screen.height - innerHeight; return matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches && innerWidth === screen.width && innerHeight > innerWidth && d > 12 && d < 100 ? d : 0; }, reach = () => document.documentElement.style.setProperty('--xt', spare() + 'px'); reach(); addEventListener('resize', reach); window.wdInset = () => { const c = getComputedStyle($('inset')); return [c.paddingTop, `${(parseFloat(c.paddingBottom) || 0) + spare()}px`]; };
+  tapName(() => pick(true)); window.wdPick = pick; const spare = () => { const d = screen.height - innerHeight; return matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches && innerWidth === screen.width && innerHeight > innerWidth && d > 12 && d < 100 ? d : 0; }, reach = () => document.documentElement.style.setProperty('--xt', spare() + 'px'); reach(); addEventListener('resize', () => { reach(); grow(); }); const grow = () => { /* while another place is on screen, its frame may run past the short page the phone gives us, right to the bottom of the glass */ const x = away ? spare() : 0, A = box.style, H9 = document.documentElement.style; if (x) { A.position = 'absolute'; A.inset = '0 0 auto 0'; A.height = innerHeight + 'px'; A.overflow = 'visible'; H9.height = H9.minHeight = screen.height + 'px'; if (scrollY) scrollTo(0, 0); } else if (A.position) { A.position = A.inset = A.height = A.overflow = H9.height = H9.minHeight = ''; } }; window.wdInset = () => { const c = getComputedStyle($('inset')); return [c.paddingTop, `${(parseFloat(c.paddingBottom) || 0) + spare()}px`]; };
   $('pickw').onclick = (e) => { const b = e.target.closest('button'); if (!b) { if (e.target === $('pickw')) pick(false); return; } pick(false); goTo(b); }; $('pc2').onclick = (e) => { const b = e.target.closest('button'); if (b) { o.shut(); goTo(b); } };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') pick(false); });
   const first = () => of(store.get('went')) || all2[0]; /* the one visited last is made ready first */
@@ -1606,7 +1606,7 @@ function twoPlaces(o) {
     const stir = () => { try { return !!away?.F2.contentWindow.wd3.moving?.(); } catch { return false; } }, hold = () => o.hold() || down || Date.now() - last < 350 || stir(), name = (g) => g.i ? 'pre.' + g.you.key : 'pre', bad = {}, off = {}; for (const g of all2) { const b = bad[g.i] = store.get(name(g)) || { n: 0, t: 0 }; off[g.i] = b.n > 1 && Date.now() - b.t < 6048e5; }
     /* one after the other: the next is begun only when the one before is up and asleep. The small pictures come last */
     const t = setInterval(async () => {
-      if (busy) { const F2 = busy.F2; if (!F2 || ready(busy)) { busy = null; idle = 0; } else { if (F2.dataset.quiet) F2.dataset.quiet = $('pickw').classList.contains('on') || !(hold() || trip) ? 1 : 'hold'; return; } }
+      if (busy) { const F2 = busy.F2; if (!F2 || ready(busy)) { const q = busy; if (F2 && !trip && away !== q && !store.get(sk(q)) && !q.pic) { q.pic = 1; await takeStills(q); } busy = null; idle = 0; } else { if (F2.dataset.quiet) F2.dataset.quiet = $('pickw').classList.contains('on') || !(hold() || trip) ? 1 : 'hold'; return; } }
       if (pics || !o.on() || document.hidden || trip || (!away && !o.ready()) || hold()) { idle = 0; return; } if (++idle < 6) return; const L = [first(), ...all2.filter((g) => g !== first())], g = L.find((g) => !g.F2 && !off[g.i]);
       if (!g) { clearInterval(t); pics = 1; for (const q of L) if (q.F2) await takeStills(q); return; }
       store.set(name(g), { n: bad[g.i].n > 1 ? 1 : bad[g.i].n + 1, t: Date.now() }); const fine = () => store.set(name(g), { n: 0, t: 0 }); setTimeout(fine, 25e3); document.addEventListener('visibilitychange', () => { if (document.hidden) fine(); }, { once: true }); busy = g; make(g, true);
@@ -1616,7 +1616,7 @@ function twoPlaces(o) {
   { let s = 7; const q = () => (s = s * 16807 % 2147483647) / 2147483647; $('cloud2').innerHTML = Array.from({ length: 34 }, () => { const w = 34 + q() * 30; return `<i style="width:${w}%;height:${w * .62}%;left:${q() * 92 - 8}%;top:${q() * 96 - 14}%"></i>`; }).join(''); }
   /* on some phones a strip of the page shows below everything: it takes the color of whatever is above it */
   const rgb3 = (c) => (String(c).match(/[\d.]+/g) || []).slice(0, 3).map(Number); function tint(c) { let k = c || ''; if (!k && away) { try { k = getComputedStyle(away.F2.contentDocument.documentElement).backgroundColor; } catch {} if (/, 0\)$/.test(k)) k = ''; } if ($('pickw').classList.contains('on')) { const q = rgb3(k || o.base()); if (q.length === 3) k = `rgb(${q.map((v, i) => Math.round((v + [10, 18, 46][i]) / 2))})`; } o.edge(k); } setInterval(() => { if (away && !trip) tint(); }, 700);
-  const setAway = (g) => { away = g; o.setAway(!!g); };
+  const setAway = (g) => { away = g; o.setAway(!!g); grow(); };
   async function fly(g, i = 0) { /* to one of the others, or home when g is null. It can go straight from one other place to another */
     if (trip) return; trip = 1; const was = away, out = !!g, ord = (q) => q ? q.i + 1 : 0; const F = $('cloud2'), T1 = $('cloudt'), still0 = calm.matches, d = ord(g) > ord(was) ? -1 : 1, hr = new Date().getHours(), nt = wx?.[0] ? !wx[0].current.is_day : hr < 7 || hr > 18, go2 = (el, k, ms, ease) => el.animate(k, { duration: still0 ? 160 : ms, easing: ease, fill: 'forwards' });
     F.classList.toggle('nt', nt); T1.classList.toggle('nt', nt); T1.textContent = out ? 'Flying to ' + g.you.name : me.back; F.style.visibility = 'visible'; tint(nt ? 'rgb(128,143,192)' : '#fff');
@@ -1750,7 +1750,7 @@ $('rplay').onclick = () => play(!$('rplay').dataset.on);
 $('rs').oninput = (e) => { play(false); frame(+e.target.value); };
 
 /* open instantly from the saved copy, then move to a newer version as soon as it's here: right away if nothing has been touched yet, or with one tap */
-const VER = 57;
+const VER = 58;
 if (!SAMPLE && 'serviceWorker' in navigator && location.protocol === 'https:') {
   const born = Date.now(); let ready = 0, asking = false, touched = false;
   const busy = () => away || (guest && !parked()) || skyUp || counting || opening || playing || wk || pv || zoomed || scrub != null || all('.sheet').some((x) => !x.hidden);
