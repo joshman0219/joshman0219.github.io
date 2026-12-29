@@ -1,18 +1,18 @@
 /* Opens the app from its saved copy at once, then checks for a newer one in the background. */
-const C = 'weather-v53';
-const SHELL = ['./', 'airport-icon.png', 'airport-icon-180.png', 'place-home.jpg', 'place-sky.jpg', 'world.js?v=53', 'extras.js?v=53', 'sky.js?v=53', 'sky.json?v=53', 'vendor/three.module.min.js', 'vendor/RoundedBoxGeometry.js', 'vendor/BufferGeometryUtils.js', 'vendor/leaflet.js', 'vendor/leaflet.css'];
+const C = 'weather-v54';
+const SHELL = ['./', 'airport-icon.png', 'airport-icon-180.png', 'place-home.jpg', 'place-sky.jpg', 'place-memphis.jpg', 'memphis/', 'memphis/world.js?v=54', 'world.js?v=54', 'extras.js?v=54', 'sky.js?v=54', 'sky.json?v=54', 'vendor/three.module.min.js', 'vendor/RoundedBoxGeometry.js', 'vendor/BufferGeometryUtils.js', 'vendor/leaflet.js', 'vendor/leaflet.css'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('weather') && k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.pathname.endsWith('/sw.js') || u.pathname.startsWith('/Big-Sky/')) return; /* Big Sky keeps its own saved copy */
   if (u.origin === location.origin) {
-    const page = e.request.mode === 'navigate'; if (page && !['/', '/index.html'].includes(u.pathname)) return;
-    const key = page ? './' : e.request;
+    const page = e.request.mode === 'navigate'; const mem = u.pathname === '/memphis/'; if (page && !mem && !['/', '/index.html'].includes(u.pathname)) return;
+    const key = mem ? 'memphis/' : page ? './' : e.request;
     e.respondWith(caches.open(C).then(async (c) => {
       const old = await c.match(key);
-      const fresh = fetch(page ? './' : e.request, { cache: 'no-cache' }).then(async (r) => {
+      const fresh = fetch(mem ? 'memphis/' : page ? './' : e.request, { cache: 'no-cache' }).then(async (r) => {
         if (r.ok) {
-          if (page && old) { const [a, b] = await Promise.all([old.clone().text(), r.clone().text()]); if (a !== b) (await self.clients.matchAll()).forEach((w) => w.postMessage('new-version')); }
+          if (page && !mem && old) { const [a, b] = await Promise.all([old.clone().text(), r.clone().text()]); if (a !== b) (await self.clients.matchAll()).forEach((w) => w.postMessage('new-version')); }
           await c.put(key, r.clone());
         }
         return r;
