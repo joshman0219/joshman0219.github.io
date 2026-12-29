@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#101b3f">
 <link rel="apple-touch-icon" sizes="180x180" href="airport-icon-180.png">
 <link rel="icon" href="airport-icon.png">
-<link rel="modulepreload" href="world.js?v=60"><link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="world.js?v=61"><link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600&display=swap">
 <style>
 :root{--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--k:1;color-scheme:dark;--ink:#101b3f;--soft:#d5dcf2;--g:22px;--top:calc(var(--sat) + 10px)}
@@ -1252,7 +1252,7 @@ document.addEventListener('keydown', (e) => { if (opening && ['Escape', 'Enter',
 if (due()) { waiting = true; $('app').classList.add('opening', 'hush'); setTimeout(() => { if (waiting) { reveal(); world?.intro(); alive(); } }, 9e3); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { leftAt = Date.now(); return; } if (world && !away && !opening && view === 'today' && !vd && !pv && all('.sheet').every((x) => x.hidden) && due() && (how === 'day' || Date.now() - leftAt > 6e4)) openShow(); });
 const flat = () => { world = null; reveal(); $('app').classList.add('flat'); $('two').style.background = 'var(--ground)'; for (const v of ['--tf', '--bf', '--bi', '--tp', '--bp', '--rule']) $('app').style.removeProperty(v); if (W) drawToday(); else scene(12, 1); };
-import('./world.js?v=60').then(async (m) => { world = await m.createWorld($('world'), { gentle: () => { try { return window.frameElement?.dataset.quiet || ''; } catch { return ''; } } }); window.wd3 = world; world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); world.onpong((n) => { if (!document.hidden) snd?.hit(n); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (guest) { reveal(); await world.warm(); up2 = true; alive(); return; } if (!waiting) { world.intro(); alive(); return; } await world.warm(); const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
+import('./world.js?v=61').then(async (m) => { world = await m.createWorld($('world'), { gentle: () => { try { return window.frameElement?.dataset.quiet || ''; } catch { return ''; } } }); window.wd3 = world; world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); world.onpong((n) => { if (!document.hidden) snd?.hit(n); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (guest) { reveal(); await world.warm(); up2 = true; alive(); return; } if (!waiting) { world.intro(); alive(); return; } await world.warm(); const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
 /* touch: one finger turns the block; pinch or double tap zooms in, then one finger moves around and a twist turns it */
 let zoomed = false;
 function zoomUi(on) {
@@ -1312,8 +1312,8 @@ function starsTonight() {
 }
 const Sky = { on: false }, WAY = ['North', 'Northeast', 'East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest'], wayOf = (az) => WAY[Math.round(((az % 360) + 360) % 360 / 45) % 8].toLowerCase();
 let setStars = () => {}, lookSky = () => {};
-import('./sky.js?v=60').then(async (K) => {
-  const D = await K.load('sky.json?v=60'), cv = $('sk'), g = cv.getContext('2d'), N = D.m.length, PI = Math.PI; let k = 0, k1 = 0, raf = 0, az = K.AZ0, alt = 0, altTo = .7, azTo = null, vx = 0, vy = 0, last = 0, held = false, E = null, pl = [], plAt = 0, opa = 0, drawnKey = '', n = 0;
+import('./sky.js?v=61').then(async (K) => {
+  const D = await K.load('sky.json?v=61'), cv = $('sk'), g = cv.getContext('2d'), N = D.m.length, PI = Math.PI; let k = 0, k1 = 0, raf = 0, az = K.AZ0, alt = 0, altTo = .7, azTo = null, vx = 0, vy = 0, last = 0, held = false, E = null, pl = [], plAt = 0, opa = 0, drawnKey = '', n = 0;
   /* soft round glows, drawn once and stamped */
   const dot = (stops) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); stops.forEach(([a, b]) => q.addColorStop(a, b)); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return c; }, rgbA = (c, a) => `rgba(${c.map((v) => R(v * 255)).join()},${a})`;
   const TINT = [[.74, .84, 1], [1, .98, .95], [1, .86, .70]], spr = TINT.map((c) => dot([[0, '#fff'], [.16, rgbA(c.map((v) => v * .5 + .5), .95)], [.34, rgbA(c, .30)], [1, rgbA(c, 0)]])), fog = [[.46, .56, .92], [.80, .72, .82], [1, .82, .66]].map((c) => dot([[0, rgbA(c, 1)], [.5, rgbA(c, .38)], [1, rgbA(c, 0)]])), hue1 = Array.from({ length: N }, (_, i) => D.c[i * 3] < .95 ? 0 : D.c[i * 3 + 2] > .84 ? 1 : 2), css1 = TINT.map((c) => rgbA(c, 1));
@@ -1472,7 +1472,7 @@ function newYearShow() {
   const go2 = () => countTo(Date.now() + 10400, (n) => { world?.fest({ theme: 'gold', text: '', drop: 1 - n / 10, fire: .12 }); }, () => { preview(0, 1, .02); cheer(y); }); if (quietMo.matches) go2(); else clear0 = setTimeout(go2, 1500);
 }
 const say = (t) => { $('msg').textContent = t; };
-import('./extras.js?v=60').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
+import('./extras.js?v=61').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
 /* phones only let sound start from a touch, so when it's on, the first touch wakes it */
 let armed = false; function armSound() { if (armed || !X) return; armed = true; const f = () => { if (!store.get('sound')) return; if (!snd) { try { snd = X.sound(); } catch { return; } snd.set(air2); snd.live(view === 'today' && !document.hidden); snd.on(true); } snd.wake(); }; for (const t of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(t, f, { passive: true }); }
 let big = !!store.get('big'); const drawBig = () => { document.documentElement.classList.toggle('xl', big); all('#xtext button').forEach((b) => b.setAttribute('aria-checked', !!+b.dataset.s === big)); }; drawBig();
@@ -1573,16 +1573,16 @@ function twoPlaces(o) {
   function html() { const t = !away && o.at() === 0 ? o.temp() ?? deg(wx?.[0]) : deg(wx?.[0]), c = (k, on, n, w, d) => `<button data-to="${k}" aria-pressed="${on}"><img src="place-${k}.jpg" alt=""><span><b>${esc(n)}<small>${w || '&nbsp;'}</small></b><em>${d == null ? '' : d + '°'}</em></span></button>`; return c(me.key, !away && o.at() === 0, me.name(), say(wx?.[0]), t) + all2.map((g) => c(g.you.key, away === g, g.you.name, say(wx?.[g.i + 1]), deg(wx?.[g.i + 1]))).join(''); }
   function cards() { const on = o.on(); document.documentElement.classList.toggle('two2', on); $('pc2').hidden = !on; if (!on) return; $('pc2').innerHTML = $('pc').innerHTML = html(); $('pmore').innerHTML = o.places().map((p, i) => i ? `<button data-at="${i}">${esc(p.name)}</button>` : '').join('');
     if (Date.now() - wxT > 6e5) { wxT = Date.now(); const q = [me.spot(), ...o.others], c = new AbortController(), t = setTimeout(() => c.abort(), 15e3); fetch(`https://api.open-meteo.com/v1/forecast?latitude=${q.map((x) => x.lat)}&longitude=${q.map((x) => x.lon)}&current=temperature_2m,weather_code,is_day&temperature_unit=fahrenheit&timezone=auto`, { signal: c.signal }).then((r) => r.ok ? r.json() : Promise.reject()).then((d) => { wx = d; cards(); }).catch(() => { wxT = 0; }).finally(() => clearTimeout(t)); } }
-  function pick(on) { if (on && (trip || !o.on())) return; if (on) { o.stop(); cards(); for (const g of all2) { if (g === away) continue; if (dead(g)) drop(g); if (!ready(g)) loadStill(g); } if (!away && !all2.some((g) => g.F2)) make(first(), true); } $('pickw').classList.toggle('on', on); tint(); H.setAttribute('aria-expanded', on); if (on) $('pc').querySelector('[aria-pressed=false]')?.focus({ preventScroll: true }); }
+  function pick(on) { if (on && (trip || !o.on())) return; if (on) { o.stop(); cards(); for (const g of all2) { if (g === away) continue; if (dead(g)) drop(g); if (!ready(g) && !g.you.live) loadStill(g); } if (!away && !all2.some((g) => g.F2)) make(first(), true); } $('pickw').classList.toggle('on', on); tint(); H.setAttribute('aria-expanded', on); if (on) $('pc').querySelector('[aria-pressed=false]')?.focus({ preventScroll: true }); }
   tapName(() => pick(true)); window.wdPick = pick; const spare = () => { const d = screen.height - innerHeight; return matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches && innerWidth === screen.width && innerHeight > innerWidth && d > 12 && d < 100 ? d : 0; }, reach = () => document.documentElement.style.setProperty('--xt', spare() + 'px'); reach(); addEventListener('resize', () => { reach(); grow(); }); const grow = () => { /* while another place is on screen, its frame may run past the short page the phone gives us, right to the bottom of the glass */ const x = away ? spare() : 0, A = box.style, H9 = document.documentElement.style; if (x) { A.position = 'absolute'; A.inset = '0 0 auto 0'; A.height = innerHeight + 'px'; A.overflow = 'visible'; H9.height = H9.minHeight = screen.height + 'px'; if (scrollY) scrollTo(0, 0); } else if (A.position) { A.position = A.inset = A.height = A.overflow = H9.height = H9.minHeight = ''; } }; window.wdInset = () => { const c = getComputedStyle($('inset')); return [c.paddingTop, `${(parseFloat(c.paddingBottom) || 0) + spare()}px`]; };
   $('pickw').onclick = (e) => { const b = e.target.closest('button'); if (!b) { if (e.target === $('pickw')) pick(false); return; } pick(false); goTo(b); }; $('pc2').onclick = (e) => { const b = e.target.closest('button'); if (b) { o.shut(); goTo(b); } };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') pick(false); });
-  const first = () => of(store.get('went')) || all2[0]; /* the one visited last is made ready first */
+  const first = () => all2.find((g) => g.you.live) || all2[0]; /* the one that takes longest is made ready first */
   function goTo(b) { if (b.dataset.at) { const i = +b.dataset.at; return away ? fly(null, i) : o.choose(i); } const g = of(b.dataset.to); if (g) { if (g !== away) fly(g); } else if (away) fly(null, 0); else if (o.at()) o.choose(0); }
   /* an older saved copy of the Big Sky app doesn't know it can be a guest: fit it from out here */
   function fitOld(g) { const F2 = g.F2; try { const w = F2.contentWindow, d = F2.contentDocument, h = d.getElementById('place'); if (w.wdGuest || !h) return; const [a, b] = window.wdInset(); d.documentElement.style.setProperty('--top', `calc(${a} + 12px)`); d.documentElement.style.setProperty('--bot', b); if (d.getElementById('two2css')) return; const st = d.createElement('style'); st.id = 'two2css'; st.textContent = '#place{pointer-events:auto!important;cursor:pointer}#place::after{content:"";width:8px;height:8px;margin:-4px 0 0 2px;border:solid currentColor;border-width:0 2.4px 2.4px 0;transform:rotate(45deg);flex:none}'; d.head.append(st); h.onclick = () => pick(true); w.dispatchEvent(new Event('resize')); } catch {} }
   const ready = (g) => { const F2 = g.F2; try { const w = F2?.contentWindow; if (!w?.wd3) return false; if (w.wdReady) return w.wdReady(); const l = F2.contentDocument.getElementById('load'); return !!l && (l.hidden || l.classList.contains('off')); } catch { return false; } };
-  const lost = (g) => { try { const w = g.F2.contentWindow; return !!w.wd3 && w.document.getElementById('world').getContext('webgl2')?.isContextLost() === true; } catch { return false; } };
+  const lost = (g) => { try { const w = g.F2.contentWindow; return !!w.wdLost || !!w.wd3 && w.document.getElementById('world').getContext('webgl2')?.isContextLost() === true; } catch { return false; } };
   const dead = (g) => { const F2 = g.F2; if (!F2) return false; if (lost(g)) return true; try { const D = F2.contentDocument; return D.readyState === 'complete' && D.URL !== 'about:blank' && !D.getElementById('temp'); } catch { return true; } };
   /* one sleeps while the other is on screen: a sleeping scene doesn't move and gives back most of its memory */
   function park(g, on) { const F2 = g.F2, w = F2?.contentWindow; if (!F2) return; if (on) F2.dataset.parked = 1; else delete F2.dataset.parked; try { if (ready(g)) w.wd3.park?.(on); w.wdAlive?.(); } catch {} o.world()?.park?.(!!away); }
@@ -1607,9 +1607,9 @@ function twoPlaces(o) {
     const stir = () => { try { return !!away?.F2.contentWindow.wd3.moving?.(); } catch { return false; } }, hold = () => o.hold() || down || Date.now() - last < 350 || stir(), name = (g) => g.you.key === you0 ? 'pre' : 'pre.' + g.you.key, bad = {}, off = {}; for (const g of all2) { const b = bad[g.i] = store.get(name(g)) || { n: 0, t: 0 }; off[g.i] = b.n > 1 && Date.now() - b.t < 6048e5; }
     /* one after the other: the next is begun only when the one before is up and asleep. The small pictures come last */
     const t = setInterval(async () => {
-      if (busy) { const F2 = busy.F2; if (!F2 || ready(busy)) { const q = busy; if (F2 && !trip && away !== q && !store.get(sk(q)) && !q.pic) { q.pic = 1; await takeStills(q); } busy = null; idle = 0; } else { if (F2.dataset.quiet) F2.dataset.quiet = $('pickw').classList.contains('on') || !(hold() || trip) ? 1 : 'hold'; return; } }
+      if (busy) { const F2 = busy.F2; if (!F2 || ready(busy)) { busy = null; idle = 0; } else { if (F2.dataset.quiet && away !== busy) F2.dataset.quiet = $('pickw').classList.contains('on') || !(hold() || trip) ? 1 : 'hold'; return; } }
       if (pics || !o.on() || document.hidden || trip || (!away && !o.ready()) || hold()) { idle = 0; return; } if (++idle < 6) return; const L = [first(), ...all2.filter((g) => g !== first())], g = lean() && L.some((q) => q.F2) ? null : L.find((g) => !g.F2 && !off[g.i]);
-      if (!g) { clearInterval(t); pics = 1; for (const q of L) if (q.F2) await takeStills(q); return; }
+      if (!g) { clearInterval(t); pics = 1; for (const q of L) if (q.F2 && !q.you.live) await takeStills(q); return; }
       store.set(name(g), { n: bad[g.i].n > 1 ? 1 : bad[g.i].n + 1, t: Date.now() }); const fine = () => store.set(name(g), { n: 0, t: 0 }); setTimeout(fine, 25e3); document.addEventListener('visibilitychange', () => { if (document.hidden) fine(); }, { once: true }); busy = g; make(g, true);
     }, 120); }
   /* tell the sleeping one when to sit still: while anything here is moving, it does nothing at all */
@@ -1632,7 +1632,7 @@ function twoPlaces(o) {
     /* fully inside the cloud now: change places */
     const bar = $('cloudb'), fill = bar.firstElementChild; bar.classList.toggle('nt', nt); fill.style.transform = 'translateX(-100%)'; const slow2 = setTimeout(() => bar.classList.add('on'), 1300), slow3 = setInterval(() => { let x = 0; try { x = g?.F2?.contentWindow.wdPct?.() || 0; } catch {} fill.style.transform = `translateX(${-100 + 100 * Math.max(.04, x)}%)`; }, 200), slow4 = setTimeout(() => { if (!was && out) o.world()?.park?.(true); }, 1300); const slow = setTimeout(() => { F.classList.add('full'); tint(nt ? 'rgb(74,87,138)' : 'rgb(203,222,242)'); T1.classList.add('on'); if (!still0) F.animate([{ transform: `translateX(${-d * 4}%)` }, { transform: `translateX(${d * 8}%)` }], { duration: 7000, easing: 'ease-in-out', iterations: Infinity, direction: 'alternate' }); }, 450); let ok = true;
     if (out) {
-      store.set('went', g.you.key); if (lean()) lighten(g); seenIt(g); if (dead(g)) drop(g); if (!g.F2) make(g, false); const F2 = g.F2; setAway(g); if (was) { was.F2.classList.remove('on'); was.F2.inert = true; park(was, true); } o.alive(); if (g.still) F2.dataset.quiet = 1; else delete F2.dataset.quiet; let early = false;
+      store.set('went', g.you.key); if (lean()) lighten(g); seenIt(g); if (dead(g)) drop(g); if (!g.F2) make(g, false); const F2 = g.F2; setAway(g); if (was) { was.F2.classList.remove('on'); was.F2.inert = true; park(was, true); } o.alive(); delete F2.dataset.quiet; let early = false;
       /* if it stumbles on the way (a dropped request, a page the phone threw out), start it again behind the clouds. Home is the very last resort */
       const t0 = Date.now(); let t1 = t0, tries = 0, ill = 0, pct = 0; while (!ready(g) || lost(g)) { ill = !g.F2 || dead(g) ? ill + 1 : 0; try { const x = g.F2.contentWindow.wdPct?.() || 0; if (x > pct + .004) { pct = x; t1 = Date.now(); } } catch {}
         if (ill > 6 || Date.now() - t1 > 25e3) { if (++tries > 4) { ok = false; break; } drop(g); await wait(180 + 420 * (tries - 1)); if (tries === 2) lighten(g); make(g, false); delete g.F2.dataset.quiet; ill = pct = 0; t1 = Date.now(); continue; }
@@ -1644,6 +1644,8 @@ function twoPlaces(o) {
     box.classList.remove('fly'); go2(F, [{ opacity: 1, transform: `translateX(${d * 2}%)` }, { opacity: 0, transform: `translateX(${d * 26}%) scale(1.14)` }], 620, 'cubic-bezier(.3,.2,.6,1)'); tint(); await wait(still0 ? 170 : 630); for (const x of F.getAnimations()) x.cancel(); F.style.visibility = ''; F.classList.remove('full'); trip = 0; tint(); cards();
     if (away) { const { F2, you } = away; F2.contentWindow.focus(); if (!F2.contentDocument.getElementById('still2')) you.landed?.(F2.contentWindow); } else if (!ok) { const t = $('tip2'); t.textContent = `Couldn’t reach ${g.you.name}. Check your signal.`; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 4000); }
   }
+  /* if the phone takes the picture away while you are there (it does that when it runs short of room), fly back in instead of leaving it frozen */
+  { let ill = 0, back = 0; setInterval(() => { const g = away; if (!g || trip || document.hidden || !(lost(g) || dead(g))) { ill = 0; return; } if (++ill < 3) return; ill = 0; if (Date.now() - back < 2e4) return; back = Date.now(); store.set('lean', Date.now()); drop(g); lighten(g); setAway(null); o.world()?.park?.(true); fly(g); }, 400); }
   /* come back after a few minutes and it's the home place again */
   { let left = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { left = Date.now(); return; } if (!left || Date.now() - left < 3e5 || trip) return; pick(false); if (away) { const g = away; setAway(null); g.F2.classList.remove('on'); g.F2.inert = true; park(g, true); o.alive(); } o.home(0); }); }
   addEventListener('resize', () => { if (away) fitOld(away); });
@@ -1651,7 +1653,7 @@ function twoPlaces(o) {
 }
 window.wdForecast = (p, old) => forecast(p, old); /* the other places can use this one's weather sources and its backup */
 const TWO = twoPlaces({ store, app: $('app'), world: () => world, word, at: () => at, places: () => places, on: () => !!places.length && !SAMPLE, stop: () => stopDay(), shut: () => sheet('places', false), temp: () => W && fresh() ? curT() : null, choose, alive, base: () => low, edge(c) { if (edgeC !== c) { edgeC = c; edge(); } },
-  self: { key: 'home', name: () => places[0].name, spot: () => places[0], back: 'Flying home' }, others: [{ key: 'sky', name: 'Big Sky', lat: 45.29, lon: -111.42, url: '/Big-Sky/', tz: 'America/Denver', pre: 'bs.' }, { key: 'memphis', name: 'Memphis', lat: 35.12, lon: -89.88, url: '/memphis/', tz: 'America/Chicago', pre: 'mem.', landed: (w) => setTimeout(() => w.wdHello?.(), 400) }],
+  self: { key: 'home', name: () => places[0].name, spot: () => places[0], back: 'Flying home' }, others: [{ key: 'sky', name: 'Big Sky', lat: 45.29, lon: -111.42, url: '/Big-Sky/', tz: 'America/Denver', pre: 'bs.' }, { key: 'memphis', name: 'Memphis', lat: 35.12, lon: -89.88, url: '/memphis/', tz: 'America/Chicago', pre: 'mem.', live: 1, landed: (w) => setTimeout(() => w.wdHello?.(), 400) }],
   ready: () => !!world && (!!W || performance.now() > 4000), hold: () => opening || waiting || counting || !!playing || !!wk, setAway(v) { away = v; }, home(i) { if (at !== i) choose(i); else { load(); if (W) drawToday(); } },
   leave() { if (view !== 'today') go('today'); if (zoomed) zoomOut(); vd = 0; pv = null; scrub = null; if (W) drawToday(); } }), drawCards = () => TWO.cards();
 /* what the app around this one needs when it is the guest: is it up, pictures of it through the day, when the sun rises and sets */
@@ -1759,7 +1761,7 @@ $('rplay').onclick = () => play(!$('rplay').dataset.on);
 $('rs').oninput = (e) => { play(false); frame(+e.target.value); };
 
 /* open instantly from the saved copy, then move to a newer version as soon as it's here: right away if nothing has been touched yet, or with one tap */
-const VER = 60;
+const VER = 61;
 if (!SAMPLE && 'serviceWorker' in navigator && location.protocol === 'https:') {
   const born = Date.now(); let ready = 0, asking = false, touched = false;
   const busy = () => away || TWO.busy() || (guest && !parked()) || skyUp || counting || opening || playing || wk || pv || zoomed || scrub != null || all('.sheet').some((x) => !x.hidden);
