@@ -123,21 +123,27 @@ async function pictureOf(set, pic) {
 const mix = (list, t) => { const q = Math.min(list.length - 1.0001, Math.max(0, t * (list.length - 1))), i = Math.floor(q), f = q - i, n = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16)), a = n(list[i]), b = n(list[i + 1]); return "#" + a.map((v, k) => Math.round(v + (b[k] - v) * f).toString(16).padStart(2, "0")).join("") }
 const ramp = (list, t) => { const q = Math.min(list.length - 1.0001, Math.max(0, t * (list.length - 1))), i = Math.floor(q); return list[i] + (list[i + 1] - list[i]) * (q - i) }
 // the ground: the sky of the hour, the model, and shade where the words stand
-async function groundOf(d, f, plain) {
+// It is drawn once and kept, so that after a tap the phone only opens one finished picture
+async function groundOf(d, f) {
+  const to = fileOf(`ground${VERSION}-${f[0]}-${d.light.pic}-${d.light.sky}.png`); if (files.fileExists(to)) { const i = files.readImage(to); if (i) return i }
+  const [i, whole] = await drawGround(d, f); if (whole) try { files.write(to, Data.fromPNG(i)) } catch (e) { console.error("keep: " + e) }
+  return i
+}
+async function drawGround(d, f) {
+  let whole = true
   const [W, H] = SIZES[f], c = new DrawContext(), S = SKIES[d.light.sky], sky = [S[0], S[0], S[1], S[2]]; c.size = new Size(W, H); c.opaque = true; c.respectScreenScale = true
   const box = (x, y, w, h, hex, a = 1) => { if (a <= 0) return; c.setFillColor(C(hex, a)); c.fillRect(new Rect(x, y, w, h)) }
   for (let y = 0; y < H; y++) box(0, y, W, 1, mix(sky, y / H))
   if (d.light.sky === "night") { let s = 41; const r = () => (s = s * 16807 % 2147483647) / 2147483647; c.setFillColor(C("#FFFFFF", .7)); for (let i = 0; i < 34; i++) { const x = r() * W, y = r() * .6 * H, q = .5 + r() * .7; c.fillEllipse(new Rect(x - q, y - q, 2 * q, 2 * q)) } }
-  if (plain) { box(0, 0, W, H, NAVY, .45); return c.getImage() }
   try {
     if (f === "large") { const r = d.p.ratio, w = Math.min(276, 242 * r); c.drawImageInRect(await pictureOf("", d.light.pic), new Rect(W - w - 6, 30 + (242 - w / r) / 2, w, w / r)) }
     else { const im = await pictureOf(f[0], d.light.pic), k = Math.max(W / im.size.width, H / im.size.height), w = im.size.width * k, h = im.size.height * k; c.drawImageInRect(im, new Rect((W - w) / 2, (H - h) / 2, w, h)) }
-  } catch (e) { console.error("picture: " + e) }
+  } catch (e) { whole = false; console.error("picture: " + e) }
   const up = (h, a) => { for (let y = 0; y < h; y++) box(0, H - h + y, W, 1, NAVY, ramp([0, .55, a], y / h)) }
   if (f === "small") { for (let y = 0; y < 76; y++) box(0, y, W, 1, NAVY, .42 * (1 - y / 76)); up(84, .96) }
   if (f === "medium") { for (let x = 0; x < W; x++) box(x, 0, 1, H, NAVY, ramp([.7, .5, .05, 0], x / W)); up(84, .55) }
   if (f === "large") up(160, .95)
-  return c.getImage()
+  return [c.getImage(), whole]
 }
 const symbol = (name, size, hex, weight = "semibold") => { const s = SFSymbol.named(name); s.applyFont(weight === "bold" ? Font.boldSystemFont(size) : Font.semiboldSystemFont(size)); return s.image }
 const icon = (row, name, size, hex, box = size * 1.3) => { const i = row.addImage(symbol(name, size * 2, hex)); i.tintColor = C(hex); i.imageSize = new Size(box, box); return i }
@@ -160,31 +166,10 @@ function lines(box, d, size, icons) {
 // A button. The phone takes a tap only where something is drawn, so each one has a ground of its own and a fixed size
 const press = (box, id, title, w, h, draw) => { const s = box.addStack(); s.layoutHorizontally(); s.centerAlignContent(); s.size = new Size(w, h); s.cornerRadius = h / 2; s.backgroundColor = C(INK, .2); s.addSpacer(); draw(s); s.addSpacer(); s.setAction(title, { id }); return s }
 const WIDE = { atl: 3.7, memphis: 4.25, sky: 3.65 }
-const cityButton = (box, d, size, h) => press(box, "menu", d.p.name + ", choose a place", Math.round(WIDE[d.p.id] * size + (size < 15 ? 34 : 40)), h, s => { say(s, d.p.name, size); s.addSpacer(4); icon(s, "chevron.down", size - 3, INK, size - 1) })
+const cityButton = (box, d, size, h) => press(box, "next", d.p.name + ", next place", Math.round(WIDE[d.p.id] * size + (size < 15 ? 34 : 40)), h, s => { say(s, d.p.name, size); s.addSpacer(4); icon(s, "chevron.right", size - 3, INK, size - 2) })
 function head(box, d, size) {
   const r = line2(box, 0), can = !!r.setAction; if (can && !d.fixed) cityButton(r, d, size, 34); else say(r, d.p.name, size)
   r.addSpacer(); if (can) press(r, "refresh", "Refresh", 34, 34, s => icon(s, "arrow.clockwise", 14, INK, 17))
-}
-// The menu: the three places, each a button. A widget has no pull-down of its own, so the whole widget turns into one
-async function menu(ctx, f) {
-  const now = facts(ctx), w = new ListWidget(), [W] = SIZES[f], season = seasonOf(partsOf(dayOf(ctx.now, "America/New_York")).month)
-  w.backgroundColor = C(SKIES[now.light.sky][0]); w.backgroundImage = await groundOf(now, f, true)
-  const list = await Promise.all(PLACES.map(async (p, i) => { let pic = null; try { pic = await pictureOf("t", `${p.id}-${season}`) } catch (e) { console.error("picture: " + e) } return { i, pic, on: i === ctx.state.at, d: facts({ ...ctx, state: { ...ctx.state, at: i } }) } }))
-  const tile = (box, x, w, h, up) => { const s = box.addStack(); up ? s.layoutVertically() : s.layoutHorizontally(); s.centerAlignContent(); s.size = new Size(w, h); s.cornerRadius = 16; s.backgroundColor = C(INK, x.on ? .32 : .15); s.setAction(x.d.p.name + (x.on ? ", showing now" : ""), { id: "go-" + x.i }); return s }
-  const pic = (box, x, n) => { if (!x.pic) return; const g = box.addImage(x.pic); g.imageSize = new Size(n, n) }
-  if (f === "medium") {
-    w.setPadding(14, 14, 14, 14); const r = line2(w, 8)
-    for (const x of list) { const s = tile(r, x, 98, 130, true), mid = g => { const q = line2(s, 4); q.addSpacer(); g(q); q.addSpacer() }; s.addSpacer(); mid(q => pic(q, x, 68)); s.addSpacer(3); mid(q => { say(q, x.d.p.name, 15); if (x.on) icon(q, "checkmark", 12, INK, 13) }); mid(q => say(q, x.d.temp, 15, { a: .85 })); s.addSpacer() }
-  } else {
-    const big = f === "large", h = big ? 102 : 42, n = big ? 90 : 35
-    w.setPadding(big ? 16 : 12, big ? 16 : 11, big ? 16 : 12, big ? 16 : 11)
-    list.forEach((x, i) => {
-      if (i) w.addSpacer(big ? 10 : 6); const s = tile(w, x, W - (big ? 34 : 24), h); s.addSpacer(big ? 10 : 5); pic(s, x, n); s.addSpacer(big ? 14 : 4)
-      if (big) { const q = s.addStack(); q.layoutVertically(); const a = line2(q, 7); say(a, x.d.p.name, 20); if (x.on) icon(a, "checkmark", 15, INK, 17); q.addSpacer(3); say(q, SAYS[x.d.kind], 15, { weight: "regular", a: .85 }) } else say(s, x.d.p.name, 13)
-      s.addSpacer(); say(s, big ? x.d.temp : x.d.temp.slice(0, -1), big ? 28 : 13, big ? { weight: "bold" } : { a: .85 }); s.addSpacer(big ? 16 : 9)
-    })
-  }
-  return w
 }
 async function build(ctx, f, tap) {
   const d = facts(ctx), w = new ListWidget(); if (tap) w.url = tap // with no link, a tap runs the script in the app, which shows the site itself
@@ -207,21 +192,21 @@ async function build(ctx, f, tap) {
   }
   return w
 }
-// The phone runs a tap in the app and draws in the widget, and the two do not share the cache folder. So what both need stands in the documents folder. Only a tap writes the city and the menu
-const SHARED = n => files.joinPath(files.documentsDirectory(), n), CITY = SHARED("weather-city.txt"), MENU = SHARED("weather-menu.txt"), TAP = SHARED("weather-tap.txt"), OPEN = 6e4
+// The phone runs a tap in the app and draws in the widget, and the two do not share the cache folder. So what both need stands in the documents folder. Only a tap writes the city
+const SHARED = n => files.joinPath(files.documentsDirectory(), n), CITY = SHARED("weather-city.txt"), TAP = SHARED("weather-tap.txt"), AFTER = [2, 0, 1] // Atlanta, Big Sky, Memphis, and Atlanta again
 const readNum = f => { try { return files.fileExists(f) ? +files.readString(f) || 0 : 0 } catch (e) { return 0 } }, cityNow = () => readNum(CITY) % 3
 const write = (f, x) => { try { files.writeString(f, String(x)) } catch (e) { console.error("save: " + e) } }
 async function run(tap) {
   const inApp = !args.widgetAction && !config.runsInWidget && !config.runsInAccessoryWidget, f = config.widgetFamily || "large", want = String(args.widgetParameter || "").trim().toLowerCase()
   const p = PLACES.find(q => q.name.toLowerCase() === want), save = SHARED("weather-forecast.json"); let s = {}; try { s = JSON.parse(files.readString(save)) || {} } catch (e) {}
-  const act = args.widgetAction?.id || "", go = /^go-[012]$/.test(act) ? +act[3] : act === "next" ? (cityNow() + 1) % 3 : -1
+  const act = args.widgetAction?.id || "", go = /^go-[012]$/.test(act) ? +act[3] : act === "next" || act === "menu" ? AFTER[cityNow()] : -1
   if (act) write(TAP, Date.now())
-  if (go >= 0) { write(CITY, go); write(MENU, 0) } else if (act === "menu") write(MENU, Date.now())
-  if (act && act !== "refresh" && s.wx) { write(fileOf("state.json"), JSON.stringify({ last: PLACES[cityNow()].id })); return Script.setWidget(new ListWidget()) }
+  if (go >= 0) write(CITY, go)
+  if (go >= 0 && s.wx) { write(fileOf("state.json"), JSON.stringify({ last: PLACES[cityNow()].id })); return Script.setWidget(new ListWidget()) }
   const ctx = { state: { at: cityNow(), wx: s.wx || null }, now: Date.now(), locale: "en-US", timeZone: "America/New_York", units: { temperature: "fahrenheit", hours: 12 }, settings: { option: p ? p.name : "" }, family: f }
   const last = () => write(fileOf("state.json"), JSON.stringify({ last: PLACES[placeOf(ctx).i].id })); if (!inApp) last() // the city that a tap on the model opens
-  const age = ctx.state.wx ? ctx.now - ctx.state.wx[0].at : 1e12, open = () => !p && Date.now() - readNum(MENU) < OPEN, tapped = !act && Date.now() - readNum(TAP) < 15e3 // right after a tap: draw at once with the forecast on hand, and fetch a new one a little later
-  if (age > 36e5 * 2 || act === "refresh" || (age > 12 * 6e4 && !act && !open() && !tapped)) { try { await load(ctx); ctx.now = Date.now(); write(save, JSON.stringify({ wx: ctx.state.wx })) } catch (e) { console.error("forecast: " + e) } }
+  const age = ctx.state.wx ? ctx.now - ctx.state.wx[0].at : 1e12, tapped = !act && Date.now() - readNum(TAP) < 15e3 // right after a tap: draw at once with the forecast on hand, and fetch a new one a little later
+  if (age > 36e5 * 2 || act === "refresh" || (age > 12 * 6e4 && !act && !tapped)) { try { await load(ctx); ctx.now = Date.now(); write(save, JSON.stringify({ wx: ctx.state.wx })) } catch (e) { console.error("forecast: " + e) } }
   if (inApp) {
     const a = new Alert(); a.title = "Your weather widget is ready"; a.message = "Try the tap first. It should open your Weather app, full screen."; a.addAction("Try the tap"); a.addAction("Try it through Shortcuts"); a.addAction("See the small widget"); a.addAction("See the medium widget"); a.addAction("See the large widget"); a.addCancelAction("Done")
     const i = await a.presentSheet(); if (i < 0) return
@@ -229,17 +214,10 @@ async function run(tap) {
     const g = ["small", "medium", "large"][i - 2], w = await build(ctx, g, tap); return g === "small" ? w.presentSmall() : g === "medium" ? w.presentMedium() : w.presentLarge()
   }
   ctx.state.at = cityNow(); if (!p) last() // a tap may have come while the forecast loaded
-  if (SIZES[f] && open()) { const w = await menu(ctx, f); w.refreshAfterDate = new Date(readNum(MENU) + OPEN + 1000); return Script.setWidget(w) }
   const w = await build(ctx, f, tap), next = timeline(ctx).map(x => x.at)[0] || 1e15
   w.refreshAfterDate = new Date(Math.min(next, ctx.now + (tapped && age > 12 * 6e4 ? 1 : 15) * 6e4)); Script.setWidget(w)
   if (!act && !tapped && SIZES[f] && !p) await ahead(ctx, f)
 }
-// The pictures of the other places and of the menu, fetched ahead, so that a tap waits for no download
-async function ahead(ctx, f) {
-  const m = partsOf(dayOf(ctx.now, "America/New_York")).month, season = seasonOf(m), set = f === "large" ? "" : f[0]
-  for (const [a, b] of [...PLACES.map((q, i) => [set, facts({ ...ctx, state: { ...ctx.state, at: i } }).light.pic]), ...PLACES.map(q => ["t", `${q.id}-${season}`])]) {
-    const to = picFile(a, b); if (files.fileExists(to)) continue
-    try { const r = new Request(picUrl(a, b)); r.timeoutInterval = 8; const x = await r.load(); if (r.response?.statusCode === 200) files.write(to, x) } catch (e) { return }
-  }
-}
+// The finished pictures of the other places, made ahead, so that a tap waits for no download and no drawing
+async function ahead(ctx, f) { for (let at = 0; at < 3; at++) await groundOf(facts({ ...ctx, state: { ...ctx.state, at } }), f) }
 return run // weather-widget-end
