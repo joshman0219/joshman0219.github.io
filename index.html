@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#101b3f">
 <link rel="apple-touch-icon" sizes="180x180" href="airport-icon-180.png">
 <link rel="icon" href="airport-icon.png">
-<link rel="modulepreload" href="world.js?v=73"><link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="world.js?v=74"><link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600&display=swap">
 <style>
 :root{--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--k:1;color-scheme:dark;--ink:#101b3f;--soft:#d5dcf2;--g:22px;--top:calc(var(--sat) + 10px)}
@@ -189,6 +189,7 @@ iframe.sky2{position:absolute;top:0;left:0;width:100%;height:calc(100% + var(--x
 <div class="tools"><button id="radar" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 12L18.500 5.500M20.500 9A9 9 0 1 1 15 3.500M16 12a4 4 0 1 1-4-4"/></svg>Radar</button><button class="pin" id="pin" aria-label="Places"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.500"/></svg></button><button id="yard" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.800 16.200A7 7 0 1 0 6.900 12.300L10.900 16.300Q12.400 17.100 13.800 16.200Z"/><path d="M8.300 14.300L4 18.600"/><circle cx="19" cy="18.500" r="2" fill="currentColor" stroke="none"/></svg>Backyard</button><button id="skyb" data-new hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10.500 3Q11.600 10.400 19 11.500 11.600 12.600 10.500 20 9.400 12.600 2 11.500 9.400 10.400 10.500 3ZM19 2.500Q19.400 5.100 22 5.500 19.400 5.900 19 8.500 18.600 5.900 16 5.500 18.600 5.100 19 2.500Z"/></svg>Stars</button></div></div>
 <div class="tr"><div id="temp"></div><span id="feel"></span></div><p id="line">Getting your forecast…</p>
 <button id="walk" hidden></button>
+<button id="gtk" hidden></button>
 <button id="alert" hidden></button>
 </div>
 <div class="dock" id="dock" hidden>
@@ -203,7 +204,7 @@ iframe.sky2{position:absolute;top:0;left:0;width:100%;height:calc(100% + var(--x
 <div id="note" role="status" hidden></div>
 <div id="ztop" inert><b id="ztime"></b><span id="ztemp"></span></div>
 <div id="zbar" inert><button id="zplay"></button><button id="znext" hidden></button><button id="zout">Zoom out</button></div></div>
-<div class="pane" id="two"><header><h2 id="story"></h2><button id="up" aria-label="Back up"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></header><div id="strip"></div><div class="facts" id="facts"></div></div></div>
+<div class="pane" id="two"><header><h2 id="story"></h2><button id="up" aria-label="Back up"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></header><div id="strip"></div><div class="facts" id="facts"></div><button class="pbtn" id="gtk2">Shabbos, house watch, trips</button></div></div>
 </section>
 
 <style>
@@ -333,6 +334,7 @@ iframe.sky2{position:absolute;top:0;left:0;width:100%;height:calc(100% + var(--x
 <div class="seg" id="xopen" role="radiogroup" aria-label="Play the opening"><button role="radio" data-o="day">Once a day</button><button role="radio" data-o="always">Every time</button><button role="radio" data-o="never">Never</button></div>
 <button class="btn q" id="xplay">Play it now</button></div>
 <div class="xtra" id="xsize" data-new><h2>Text size</h2><div class="seg" id="xtext" role="radiogroup" aria-label="Text size" style="grid-template-columns:1fr 1fr"><button role="radio" data-s="0">Regular</button><button role="radio" data-s="1">Extra large</button></div></div>
+<div class="xtra" id="xgtk"><h2>Good to know</h2><button class="btn q" data-g="open">Shabbos times and house watch</button><button class="btn q" data-g="trip">Plan a trip</button><button class="btn q" data-g="dates">Family dates</button></div>
 <div class="xtra" id="xspec"><h2>Special days</h2><p>The block dresses up on these days. They stay saved in this copy of the app through every update.</p><div id="xdays"></div>
 <form id="dform"><select id="dkind" class="w" aria-label="What to celebrate"><option value="love">Anniversary</option><option value="party">Birthday</option><option value="kid">Our daughter’s birthday</option></select><input id="dname" class="w" aria-label="Whose birthday" placeholder="Whose birthday?" autocomplete="off" maxlength="18" hidden><select id="dmon" aria-label="Month"></select><select id="dday" aria-label="Day"></select><select id="dyear" class="w" aria-label="Year she was born" hidden></select><p id="derr" class="w" role="alert"></p><button class="btn w">Add this day</button></form>
 <div id="carry"><h3>Use them on another copy</h3><p>Safari, your Home Screen icon and another phone each keep their own days. Your link carries them across. Anyone who has the link can see the dates in it.</p>
@@ -381,6 +383,7 @@ iframe.sky2{position:absolute;top:0;left:0;width:100%;height:calc(100% + var(--x
 </div>
 
 <div id="inset" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)"></div><div id="cloud2" aria-hidden="true"></div><div id="cloudt" role="status"></div><div id="cloudb" aria-hidden="true"><i></i></div><div id="tip2" role="status"></div><div id="pickw" role="dialog" aria-label="Choose a place"><div><div class="cards2 n3" id="pc"></div><div id="pmore"></div></div></div>
+<script src="plus.js?v=74"></script>
 <script>
 {
 const $ = (id) => document.getElementById(id), all = (s, r = document) => [...r.querySelectorAll(s)];
@@ -871,6 +874,11 @@ function hourStory() {
   return { on: false, s: s < W.n ? s : null, text: d >= W.D0 + 8 ? 'Dry all week.' : d - 1 <= W.D0 ? (W.h < 19 ? 'Dry for the rest of today.' : 'Rain possible tomorrow.') : `Dry through ${d - 1 === W.D0 + 1 ? 'tomorrow' : wd(parse(W.daily.time[d - 1]))}.` };
 }
 
+/* what the three places share: Shabbos times, the house watch, the graph, the calendar and trips */
+const PL = window.PLUS && !SAMPLE ? PLUS.make({ place: 'atl', W: () => W, lat: () => places[at].lat, lon: () => places[at].lon, tz: () => W?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone, name: () => (places[at].area || '').split(',')[0].replace(/ [A-Z]{2}$/, '') || places[at].name, home: () => at === 0, code, prob, wet, wetKind, KW, svg, icon, dayInfo, clock, wd, curT: () => fresh() ? curT() : R(H('temperature_2m', W.N)), usual: () => usual, redraw: () => { if (W) render(); }, openHour: (i) => { openHour = i; drawHourly(); }, hush: () => setTimeout(() => { alive(); edge(); }, 0) }) : null;
+$('gtk2').onclick = () => PL?.open(); $('gtk2').hidden = !PL; $('xgtk').hidden = !PL; $('xgtk').onclick = (e) => { const g = e.target.closest('button')?.dataset.g; if (!g || !PL) return; sheet('places', false); g === 'open' ? W && PL.open() : g === 'trip' ? window.PLUSTRIP?.() : PL.dates(); };
+if (PL) { $('month').classList.add('pm'); $('mnote').insertAdjacentHTML('afterend', '<div class="pag" id="pag"></div>'); $('pag').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.fam) return PL.dates(); if (b.dataset.g) return PL.open(); if (b.dataset.n) { selDay = +b.dataset.n; drawMonth(); $('month').scrollTo({ top: 0, behavior: quietMo.matches ? 'auto' : 'smooth' }); } }; }
+
 /* ---------- drawing ---------- */
 function render() { drawToday(); if (!W) return; armNewYear(); drawHourly(); drawWeek(); drawMonth(); }
 /* which day the block is showing: 0 is today */
@@ -888,7 +896,7 @@ function drawToday() {
   const p = places[at];
   txt('place', vd && W ? wd(dayMs()) : p ? p.name : 'Weather');
   if (W && pv && scrub != null) return drawPv(); if (W && wk) return drawWk();
-  if (!W) { $('dock').hidden = true; $('two').hidden = true; $('radar').hidden = true; drawWalk(); feel(); txt('line', p ? err || 'Getting your forecast…' : 'Add a place to see its weather.'); txt('temp', ''); scene(12, 1); return; }
+  if (!W) { $('dock').hidden = true; $('two').hidden = true; $('radar').hidden = true; drawWalk(); feel(); txt('line', p ? err || 'Getting your forecast…' : 'Add a place to see its weather.'); txt('temp', ''); $('gtk').hidden = true; scene(12, 1); return; }
   const live = scrub == null, h = live ? W.h : scrub, i = H0() + Math.floor(Math.min(h, 23.99));
   const g = new Date(W.got + W.utc_offset_seconds * 1000), stamp = clock(g.getUTCHours() + g.getUTCMinutes() / 60, 1);
   txt('stamp', vd ? `${MO[new Date(dayMs()).getUTCMonth()]} ${new Date(dayMs()).getUTCDate()} forecast` : SAMPLE ? 'Preview, saved ' + stamp : err ? err : (p.area ? p.area.replace(/, [A-Z]{2}$/, '') + (p.z && !p.area.includes(p.z) ? ' ' + p.z : '') + ', ' : '') + (p.z ? '' : 'updated ') + stamp);
@@ -917,7 +925,7 @@ function drawToday() {
   else if (nx != null) { const d = Math.floor(nx / 24) - W.D0; nt = d === 0 || (d === 1 && nx % 24 < 5) ? (nx % 24 ? clock(nx % 24) : 'Midnight') : d === 1 ? 'Tomorrow' : d < 7 ? wd(parse(W.daily.time[W.D0 + d])) : MO[new Date(parse(W.daily.time[W.D0 + d])).getUTCMonth()].slice(0, 3) + ' ' + new Date(parse(W.daily.time[W.D0 + d])).getUTCDate(); }
   const sunNext = W.h < sr ? ['Sunrise', sr] : W.h < ss ? ['Sunset', ss] : ['Sunrise', (W.sun[W.D0 + 1] || W.sun[W.D0])[0]];
   const kw = story.k ? KW[story.k] : 'Rain';
-  const ws = walkSay(D0()), bo = ws && ws.fact; drawWalk(D0());
+  const ws = walkSay(D0()), bo = ws && ws.fact; drawWalk(D0()); PL?.pill(live && !vd && !playing && !(alerts.length && innerHeight < 800)); if (!$('gtk').hidden && innerHeight < 700) $('walk').hidden = true;
   clearTimeout(factT); const facts = () => {
     const D = W.daily, d = D0(), gust = R(D.wind_gusts_10m_max[d] ?? 0), uvs = Array.from({ length: 24 }, (_, j) => H('uv_index', H0() + j)).filter((x) => x != null), uv = R(Math.max(0, ...uvs)), uvSay = uvs.length ? `${uv}, ${uv < 3 ? 'low' : uv < 6 ? 'moderate' : uv < 8 ? 'high' : 'very high'}` : '–', sunT = (x) => clock(x, 1);
     const wind = R(live ? W.current.wind_speed_10m : lerpH('wind_speed_10m', h));
@@ -1008,14 +1016,14 @@ const FEASTS = [
   { id: 'purim', name: 'Purim', label: 'Happy Purim!', yard: 'purim', sub: 'Crowns for all three of you, and hamantaschen', on: (m, d) => /^Adar( II)?$/.test(m) && d === 14 },
   { id: 'pesach', name: 'Passover', label: 'Happy Passover!', yard: 'seder', sub: 'A seder table under the lights', on: (m, d) => /^Nis/.test(m) && d > 14 && d < 23 }
 ];
-const feastOf = (ms) => { const [m, d] = hebDay(ms); return FEASTS.find((f) => f.on(m, d, ms)); }, restDay = (ms) => { const [m, d] = hebDay(ms); return /^Tish/.test(m) ? [1, 2, 10, 15, 16, 22, 23].includes(d) : /^Nis/.test(m) && [15, 16, 21, 22].includes(d); };
+const feastOf = (ms) => { const [m, d] = hebDay(ms); return FEASTS.find((f) => f.on(m, d, ms)); }, restDay = (ms) => { const [m, d] = hebDay(ms); return /^Tish/.test(m) ? [1, 2, 10, 15, 16, 22, 23].includes(d) : /^Nis/.test(m) ? [15, 16, 21, 22].includes(d) : /^Siv/.test(m) && [6, 7].includes(d); };
 /* candles are lit 18 minutes before sunset, or after dark when the day itself is already a holiday or Shabbat */
 function lighting(ms, ss) { const w = new Date(ms).getUTCDay(); return w === 5 ? ss - .3 : !restDay(ms + DAY) ? null : w === 6 || restDay(ms) ? ss + .75 : ss - .3; }
 function tradition(h, ss) {
   if (!W) return { candles: false, yard: '', feast: null, label: '' }; const t = dayMs(), at0 = lighting(t, ss), lit = at0 != null && h >= at0, a = feastOf(t), z = feastOf(t + DAY), now = h >= (at0 ?? ss) ? z : a, [m, d] = hebDay(t);
   return { candles: lit, yard: (z || a)?.yard || (/^Tish/.test(m) && d > 11 && d < 15 ? 'sukkah' : ''), feast: now, label: now ? now.id === 'sukkot' && hebDay(h >= ss - .3 ? t + DAY : t)[1] > 21 ? 'Chag sameach!' : now.label : lit && new Date(t).getUTCDay() === 5 ? 'Shabbat shalom' : '' };
 }
-const lightFact = (ms, ss, h = 0) => { const c = lighting(ms, ss); return c != null && c < ss && h < c ? [['Candle lighting', clock(Math.floor(c * 60) / 60, 1)]] : []; };
+const lightFact = (ms, ss, h = 0) => { const c = lighting(ms, ss); const q = c != null && c < ss && h < c && window.PLUS ? PLUS.light(Math.round(ms / DAY), places[at].lat, places[at].lon) : null; return q ? [['Candle lighting', PLUS.time(q.t, W.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone, -1)]] : []; };
 function festive(h, ss) {
   if (!W) return null; const d = new Date(dayMs()), m = d.getUTCMonth(), n = d.getUTCDate(), y = d.getUTCFullYear(), dark = h > ss + .6;
   if (pv?.storm) return null;
@@ -1043,7 +1051,7 @@ const AGES = { 1: 'First steps, holding both your hands.', 2: 'One, two, three, 
 const toYard = () => { zoomUi(true); world?.toYard(); zlabel(); };
 function walkWith(fresh) { zoomUi(true); world?.follow(9.5, fresh); zlabel(); }
 function seeAge(n) { if (pv?.age) { pv.age = n; drawToday(); world?.joy(); zlabel(); } else preview(4, 15, 11, { age: n }); }
-function drawPv() {
+function drawPv() { $('gtk').hidden = true;
   drawWalk(); feel(); $('pweek').hidden = true; const h = scrub, d = new Date(pv.ms), [sr, ss] = pv.sun, f = festive(h, ss), date = `${MO[d.getUTCMonth()]} ${d.getUTCDate()}`, F = (t) => R(t) + '°', x = X && moonFacts(null);
   $('place').textContent = pv.storm ? 'Severe weather' : pv.fun ? FUN[pv.fun].name : pv.age ? ageName(pv.age) : f?.label || date; $('stamp').textContent = pv.storm ? 'Preview, not a real warning' : pv.age ? 'A look ahead' : pv.fun ? 'Preview' : `Preview of ${date}`; $('temp').textContent = pv.known || pv.fun ? F(pvT(h)) : ''; $('line').textContent = pv.storm ? 'This is how the sky looks during a storm or tornado warning.' : pv.fun ? FUN[pv.fun].line : pv.age ? AGES[pv.age] : pv.known ? 'Usual weather for the date.' : 'A look ahead.';
   $('time').textContent = playing ? clock(Math.floor(h * 2) / 2, 1) : clock(h, h % 1 ? 1 : 0); $('back').hidden = !!playing; $('back').textContent = 'Today'; $('back').setAttribute('aria-label', 'Back to today'); $('chance').textContent = pv.storm ? 'Storms' : 'Preview'; $('dock').hidden = false; $('two').hidden = false; $('radar').hidden = true; $('alert').hidden = true;
@@ -1141,7 +1149,7 @@ function drawAlert() {
 }
 
 function drawHourly() {
-  const n = W.N, story = rainStory(), t = [], end = Math.min(n + 48, W.n);
+  const n = W.N, story = rainStory(), t = [], end = PL ? PL.last() : Math.min(n + 48, W.n);
   for (let i = n; i < n + 24 && i < W.n; i++) t.push(H('temperature_2m', i));
   let rain = 0, snow = 0; for (let i = n; i < n + 24 && i < W.n; i++) { if (wet(i)) rain += H('precipitation', i) ?? 0; snow += H('snowfall', i) ?? 0; }
   const hi = R(Math.max(...t, curT())), lo = R(Math.min(...t, curT()));
@@ -1157,11 +1165,11 @@ function drawHourly() {
   let s = '';
   for (let i = n; i < end; i++) {
     const h = i % 24, c = i === n ? nowCode() : code(i), T = i === n && fresh() ? curT() : R(H('temperature_2m', i)), pr = prob(i), d = lightAt(i);
-    if (h === 0 && i > n) s += `<div class="dayhead">${wd(parse(W.daily.time[i / 24]))}</div>`;
+    if (h === 0 && i > n) s += PL ? PL.dayRow(i) : `<div class="dayhead">${wd(parse(W.daily.time[i / 24]))}</div>`;
     const v = (x, u = '') => x == null ? 'n/a' : R(x) + u;
-    s += `<button class="hr" data-i="${i}" aria-expanded="${openHour === i}" style="${paint(T)}"><span><b>${i === n ? 'Now' : clock(h)}</b>${svg(icon(c, d))}<span>${word(c, d)}</span><em>${pr >= 10 ? pr + '%' : ''}</em><strong>${T}°</strong></span>${openHour === i ? `<small><span>Feels like<b>${v(H('apparent_temperature', i), '°')}</b></span><span>Rain chance<b>${pr}%</b></span><span>Wind<b>${v(H('wind_speed_10m', i), ' mph')}</b></span><span>Humidity<b>${v(H('relative_humidity_2m', i), '%')}</b></span><span>UV<b>${v(H('uv_index', i))}</b></span></small>` : ''}</button>`;
+    s += `<button class="hr" data-i="${i}" aria-expanded="${openHour === i}" style="${paint(T)}"><span><b>${i === n ? 'Now' : clock(h)}</b>${svg(icon(c, d))}<span>${word(c, d)}</span><em>${pr >= 10 ? pr + '%' : ''}</em><strong>${T}°</strong></span>${openHour === i ? `<small><span>Feels like<b>${v(H('apparent_temperature', i), '°')}</b></span><span>Rain chance<b>${pr}%</b></span><span>Wind<b>${v(H('wind_speed_10m', i), ' mph')}</b></span><span>Humidity<b>${v(H('relative_humidity_2m', i), '%')}</b></span><span>UV<b>${v(H('uv_index', i))}</b></span></small>` : ''}</button>` + (PL ? PL.sunRow(i) : '');
   }
-  $('hours').innerHTML = s;
+  $('hours').innerHTML = s; if (PL) { all('#hourly>.pgraph,#hourly>.pchips').forEach((x) => x.remove()); $('hh').insertAdjacentHTML('afterend', PL.topBlock()); PL.hook($('hourly')); }
 }
 
 function dayInfo(d) {
@@ -1182,7 +1190,7 @@ function dayInfo(d) {
 function drawWeek() {
   $('days').innerHTML = W.daily.time.slice(W.D0, W.D0 + 7).map((t, n) => {
     const d = W.D0 + n, x = dayInfo(d), T = [8, 13, 18, 22].map((h) => H('temperature_2m', d * 24 + h));
-    return `<div class="band${n === openDay ? ' open' : ''}" style="${paint(x.hi)}"><button data-d="${n}" aria-expanded="${n === openDay}"><b>${n ? wd(parse(t)) : 'Today'}</b><span>${x.isWet ? `${x.word} ${x.p}%` : x.word}</span><strong>${x.hi}°</strong></button><div${n === openDay ? '' : ' inert'}>${RIDGE}<div class="big"><b>${x.hi}°</b><span>High<br>Low ${x.lo}°<br>${x.p >= 10 ? `${KW[x.k]} ${x.p}%` : 'Dry'}</span></div><p class="say">${x.say}</p><div class="parts">${['Morning', 'Midday', 'Evening', 'Night'].map((l, i) => `<span>${l}<b>${R(T[i])}°</b></span>`).join('')}</div>${n ? `<button class="see" data-see="${n}">See it on the block</button>` : `<div class="two2"><button class="see" data-see="0">See the block</button><button class="see" data-week="1">${PLAY}Play the week</button></div>`}</div></div>`;
+    return `<div class="band${PL ? ' pw' : ''}${n === openDay ? ' open' : ''}" style="${paint(x.hi)}"><button data-d="${n}" aria-expanded="${n === openDay}">${PL ? PL.row(d, x) : `<b>${n ? wd(parse(t)) : 'Today'}</b><span>${x.isWet ? `${x.word} ${x.p}%` : x.word}</span><strong>${x.hi}°</strong>`}</button><div${n === openDay ? '' : ' inert'}>${RIDGE}<div class="big"><b>${x.hi}°</b><span>High<br>Low ${x.lo}°<br>${PL && PL.spells(d) || (x.p >= 10 ? `${KW[x.k]} ${x.p}%` : 'Dry')}</span></div><p class="say">${x.say}</p><div class="parts">${['Morning', 'Midday', 'Evening', 'Night'].map((l, i) => `<span>${l}<b>${R(T[i])}°</b></span>`).join('')}</div>${n ? `<button class="see" data-see="${n}">See it on the block</button>` : `<div class="two2"><button class="see" data-see="0">See the block</button><button class="see" data-week="1">${PLAY}Play the week</button></div>`}</div></div>`;
   }).join('');
 }
 
@@ -1199,8 +1207,8 @@ function drawMonth() {
   if (!W) return;
   const M = monthDays(), x = M[selDay] || M[0], v = (t) => t == null ? '–' : t + '°', lastFc = [...M].reverse().find((d) => d.fc);
   $('sel').style.cssText = x.css;
-  $('sel').innerHTML = `${RIDGE}<h1>${x.title}</h1><div class="big"><b>${v(x.hi)}</b><div><h2>${x.word}</h2>Low ${v(x.lo)}<br>${x.line}</div></div>`;
-  $('grid').innerHTML = '<i></i>'.repeat(new Date(M[0].ms).getUTCDay()) + M.map((d) => `<button data-n="${d.n}" aria-pressed="${d.n === x.n}" aria-label="${d.title}, ${d.word}, high ${v(d.hi)}" style="${d.css}${d.n === x.n ? ';box-shadow:inset 0 0 0 3px currentColor' : ''}">${d.num}<b>${v(d.hi)}</b>${d.fc && d.p >= 40 ? svg(d.k === 'ice' ? 'rain' : d.k, 17) : ''}</button>`).join('');
+  $('sel').innerHTML = `${RIDGE}<h1>${x.title}</h1><div class="big"><b>${v(x.hi)}</b><div><h2>${x.word}</h2>Low ${v(x.lo)}<br>${x.line}</div></div>${PL ? PL.selected(x) : ''}`; if (PL) $('pag').innerHTML = PL.agenda(M);
+  $('grid').innerHTML = '<i></i>'.repeat(new Date(M[0].ms).getUTCDay()) + M.map((d) => PL ? PL.cell(d, d.n === x.n) : `<button data-n="${d.n}" aria-pressed="${d.n === x.n}" aria-label="${d.title}, ${d.word}, high ${v(d.hi)}" style="${d.css}${d.n === x.n ? ';box-shadow:inset 0 0 0 3px currentColor' : ''}">${d.num}<b>${v(d.hi)}</b>${d.fc && d.p >= 40 ? svg(d.k === 'ice' ? 'rain' : d.k, 17) : ''}</button>`).join('');
   $('mnote').textContent = `Forecast through ${lastFc ? lastFc.md : 'today'}, and the later days can still change. Darker days show what’s usual for the date, from the last 5 years.`;
 }
 
@@ -1225,11 +1233,11 @@ $('back').onclick = leave;
 /* ---------- the block: load it, size it, turn it, and let it rest when it's out of sight ---------- */
 const quietMo = matchMedia('(prefers-reduced-motion: reduce)');
 let seen = true;
-let away = false; const guest = (() => { try { return window.top !== window; } catch { return true; } })(), parked = () => { try { return guest && !!window.frameElement?.dataset.parked; } catch { return false; } }; const alive = () => { snd?.live(view === 'today' && !document.hidden && !away && !parked()); if (!world || waiting) return; if ((view === 'today' || isPad) && seen && !document.hidden && !away && !parked() && all('.sheet').every((x) => x.hidden)) world.start(); else world.stop(); };
+let away = false; const guest = (() => { try { return window.top !== window; } catch { return true; } })(), parked = () => { try { return guest && !!window.frameElement?.dataset.parked; } catch { return false; } }; const alive = () => { snd?.live(view === 'today' && !document.hidden && !away && !parked()); if (!world || waiting) return; if ((view === 'today' || isPad) && seen && !document.hidden && !away && !parked() && all('.sheet').every((x) => x.hidden) && !window.PLUS?.shown) world.start(); else world.stop(); };
 /* how big the block is: 1.22 runs past the sides of the screen, 1 fits inside it. Add ?size=small or ?size=big to the address to compare. */
 const SIZE = { small: 1, big: 1.22 }[new URLSearchParams(location.search).get('size')] || 1.22;
 document.documentElement.classList.toggle('wide', SIZE > 1);
-const lastLine = () => $($('walk').hidden ? 'line' : 'walk');
+const lastLine = () => $(!$('gtk').hidden ? 'gtk' : $('walk').hidden ? 'line' : 'walk');
 /* a screen this big gets the iPad layout; no phone reaches it, even on its side */
 let isPad = false; function shape() { const w = innerWidth, h = innerHeight, c = $('app').classList; isPad = w >= 700 && h >= 560 && !c.contains('flat'); c.toggle('pad', isPad); c.toggle('port', isPad && !(w >= 1000 && w > h * 1.05)); c.toggle('viewing', isPad && view !== 'today'); if (isPad) $('today').hidden = false; }
 addEventListener('resize', () => { shape(); go(view); fit(); });
@@ -1237,10 +1245,10 @@ function fit() {
   const a = $('one').getBoundingClientRect(); if (!a.height) return; { const l = lastLine().getBoundingClientRect(), t = $('temp').getBoundingClientRect(), g = l.bottom - a.top, v = $('dock').hidden ? a.height * .72 : $('dock').getBoundingClientRect().top - a.top; sky3 = { w: a.width, e: t.top - a.top + 28, d: Math.max(t.top - a.top + 34, l.top - a.top - 34), c: g + (v - g) * .1, b: g + (v - g) * .48 }; } $('app').style.setProperty('--navh', $('nav').offsetHeight + 'px');
   const top = ($('alert').hidden ? lastLine().getBoundingClientRect().top + 62 : $('alert').getBoundingClientRect().bottom) - a.top, bot = $('dock').hidden ? 250 : a.bottom - $('dock').getBoundingClientRect().top;
   if (isPad) { const tb = $('pin').getBoundingClientRect().bottom - a.top, al = $('alert').hidden ? 0 : 34; const c = $('app').classList, full = $('world'), fw = full.clientWidth, fh = full.clientHeight, off = c.contains('up') ? 0 : c.contains('port') ? (c.contains('viewing') ? 0 : .05) : .08; world?.resize(fw, fh, tb + 26 + al + peachRoom, bot - 40 + fh - a.height, 1.04, a.width, a.width * (.5 + off)); }
-  else if (SIZE > 1) { const lh = lastLine().getBoundingClientRect(), up = $('walk').hidden ? 0 : 9; world?.resize(a.width, a.height, ($('alert').hidden ? (lh.height ? lh.bottom - up : lh.top + 27) : $('alert').getBoundingClientRect().bottom) - a.top + 8 + peachRoom, bot - 44, SIZE); }
+  else if (SIZE > 1) { const lh = lastLine().getBoundingClientRect(), up = $('gtk').hidden && !$('walk').hidden ? 9 : 0; world?.resize(a.width, a.height, ($('alert').hidden ? (lh.height ? lh.bottom - up : lh.top + 27) : $('alert').getBoundingClientRect().bottom) - a.top + 8 + peachRoom, bot - 44, SIZE); }
   else world?.resize(a.width, a.height, top + 6, bot);
 }
-{ const o = new ResizeObserver(fit); o.observe($('one')); if (SIZE > 1) { o.observe($('line')); o.observe($('walk')); } } document.fonts?.ready.then(fit);
+{ const o = new ResizeObserver(fit); o.observe($('one')); if (SIZE > 1) { o.observe($('line')); o.observe($('walk')); o.observe($('gtk')); } } document.fonts?.ready.then(fit);
 new IntersectionObserver((e) => { seen = e[0].isIntersecting; alive(); }, { root: $('snap'), threshold: .02 }).observe($('world'));
 let opening = false, waiting = false, counting = false, how = store.get('open') || 'day', leftAt = 0; const dayKey = () => new Date().toDateString();
 const due = () => !guest && !quietMo.matches && danger() < 2 && !counting && how !== 'never' && (places.length > 0 || /^#(\d{5}$|my=)/.test(location.hash)) && (how === 'always' || store.get('opened') !== dayKey());
@@ -1252,7 +1260,7 @@ document.addEventListener('keydown', (e) => { if (opening && ['Escape', 'Enter',
 if (due()) { waiting = true; $('app').classList.add('opening', 'hush'); setTimeout(() => { if (waiting) { reveal(); world?.intro(); alive(); } }, 9e3); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { leftAt = Date.now(); return; } if (world && !away && !opening && view === 'today' && !vd && !pv && all('.sheet').every((x) => x.hidden) && due() && (how === 'day' || Date.now() - leftAt > 6e4)) openShow(); });
 const flat = () => { world = null; reveal(); $('app').classList.add('flat'); $('two').style.background = 'var(--ground)'; for (const v of ['--tf', '--bf', '--bi', '--tp', '--bp', '--rule']) $('app').style.removeProperty(v); if (W) drawToday(); else scene(12, 1); };
-import('./world.js?v=73').then(async (m) => { world = await m.createWorld($('world'), { gentle: () => { try { return window.frameElement?.dataset.quiet || ''; } catch { return ''; } } }); window.wd3 = world; world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); world.onpong((n) => { if (!document.hidden) snd?.hit(n); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (guest) { reveal(); await world.warm(); up2 = true; alive(); return; } if (!waiting) { world.intro(); alive(); return; } await world.warm(); const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
+import('./world.js?v=74').then(async (m) => { world = await m.createWorld($('world'), { gentle: () => { try { return window.frameElement?.dataset.quiet || ''; } catch { return ''; } } }); window.wd3 = world; world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); world.onpong((n) => { if (!document.hidden) snd?.hit(n); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (guest) { reveal(); await world.warm(); up2 = true; alive(); return; } if (!waiting) { world.intro(); alive(); return; } await world.warm(); const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
 /* touch: one finger turns the block; pinch or double tap zooms in, then one finger moves around and a twist turns it */
 let zoomed = false;
 function zoomUi(on) {
@@ -1312,8 +1320,8 @@ function starsTonight() {
 }
 const Sky = { on: false }, WAY = ['North', 'Northeast', 'East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest'], wayOf = (az) => WAY[Math.round(((az % 360) + 360) % 360 / 45) % 8].toLowerCase();
 let setStars = () => {}, lookSky = () => {};
-import('./sky.js?v=73').then(async (K) => {
-  const D = await K.load('sky.json?v=73'), cv = $('sk'), g = cv.getContext('2d'), N = D.m.length, PI = Math.PI; let k = 0, k1 = 0, raf = 0, az = K.AZ0, alt = 0, altTo = .7, azTo = null, vx = 0, vy = 0, last = 0, held = false, E = null, pl = [], plAt = 0, opa = 0, drawnKey = '', n = 0;
+import('./sky.js?v=74').then(async (K) => {
+  const D = await K.load('sky.json?v=74'), cv = $('sk'), g = cv.getContext('2d'), N = D.m.length, PI = Math.PI; let k = 0, k1 = 0, raf = 0, az = K.AZ0, alt = 0, altTo = .7, azTo = null, vx = 0, vy = 0, last = 0, held = false, E = null, pl = [], plAt = 0, opa = 0, drawnKey = '', n = 0;
   /* soft round glows, drawn once and stamped */
   const dot = (stops) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); stops.forEach(([a, b]) => q.addColorStop(a, b)); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return c; }, rgbA = (c, a) => `rgba(${c.map((v) => R(v * 255)).join()},${a})`;
   const TINT = [[.74, .84, 1], [1, .98, .95], [1, .86, .70]], spr = TINT.map((c) => dot([[0, '#fff'], [.16, rgbA(c.map((v) => v * .5 + .5), .95)], [.34, rgbA(c, .30)], [1, rgbA(c, 0)]])), fog = [[.46, .56, .92], [.80, .72, .82], [1, .82, .66]].map((c) => dot([[0, rgbA(c, 1)], [.5, rgbA(c, .38)], [1, rgbA(c, 0)]])), hue1 = Array.from({ length: N }, (_, i) => D.c[i * 3] < .95 ? 0 : D.c[i * 3 + 2] > .84 ? 1 : 2), css1 = TINT.map((c) => rgbA(c, 1));
@@ -1384,7 +1392,7 @@ $('play').onclick = () => {
 };
 /* ---------- play the next seven days: nights go by quickly, and rain, dusk and special nights get a little longer ---------- */
 const markWk = () => [...$('wk').children].forEach((b, i) => { if (i + wk.s0 === vd) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
-function drawWk() {
+function drawWk() { $('gtk').hidden = true;
   const d = D0(), ms = dayMs(), n = new Date(ms), fz = festive(scrub, W.sun[d][1]), t = fz?.label || `${MO[n.getUTCMonth()]} ${n.getUTCDate()}`; if ($('stamp').textContent !== t) $('stamp').textContent = t; if (wk.on === vd && !wk.held) return;
   if (wk.held) {
     const i = H0() + Math.floor(Math.min(scrub, 23.99)), pr = R(lerpH('precipitation_probability', scrub) / 5) * 5, k = kind(H('weather_code', i) ?? 0) || (lerpH('temperature_2m', scrub) <= 32 ? 'snow' : 'rain'), put = (e, v) => { if ($(e).textContent !== v) $(e).textContent = v; };
@@ -1472,7 +1480,7 @@ function newYearShow() {
   const go2 = () => countTo(Date.now() + 10400, (n) => { world?.fest({ theme: 'gold', text: '', drop: 1 - n / 10, fire: .12 }); }, () => { preview(0, 1, .02); cheer(y); }); if (quietMo.matches) go2(); else clear0 = setTimeout(go2, 1500);
 }
 const say = (t) => { $('msg').textContent = t; };
-import('./extras.js?v=73').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
+import('./extras.js?v=74').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
 /* phones only let sound start from a touch, so when it's on, the first touch wakes it */
 let armed = false; function armSound() { if (armed || !X) return; armed = true; const f = () => { if (!store.get('sound')) return; if (!snd) { try { snd = X.sound(); } catch { return; } snd.set(air2); snd.live(view === 'today' && !document.hidden); snd.on(true); } snd.wake(); }; for (const t of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(t, f, { passive: true }); }
 let big = !!store.get('big'); const drawBig = () => { document.documentElement.classList.toggle('xl', big); all('#xtext button').forEach((b) => b.setAttribute('aria-checked', !!+b.dataset.s === big)); }; drawBig();
@@ -1652,8 +1660,10 @@ function twoPlaces(o) {
   cards(); return { cards, away: () => !!away, busy: () => !!trip || $('pickw').classList.contains('on'), framed, pick, on: o.on };
 }
 window.wdForecast = (p, old) => forecast(p, old); /* the other places can use this one's weather sources and its backup */
+/* trips: the same planner whichever place is on screen */
+if (window.PLUS && !guest) { PLUS.trips({ home: 'home', get list() { const p = places[0] || { lat: 33.86, lon: -84.35 }; return [{ key: 'home', name: 'Atlanta', lat: p.lat, lon: p.lon, tz: 'America/New_York', img: 'place-home.jpg' }, { key: 'memphis', name: 'Memphis', lat: 35.12, lon: -89.88, tz: 'America/Chicago', img: 'place-memphis.jpg' }, { key: 'sky', name: 'Big Sky', lat: 45.29, lon: -111.42, tz: 'America/Denver', img: 'place-sky.jpg' }]; }, svg, icon, kind, baby: () => !store.get('guest') && !bigKid(), hush: () => setTimeout(() => { alive(); edge(); }, 0) }); PLUS.tripBtn($('pickw').firstElementChild); }
 const TWO = twoPlaces({ store, app: $('app'), world: () => world, word, at: () => at, places: () => places, on: () => !!places.length && !SAMPLE, stop: () => stopDay(), shut: () => sheet('places', false), temp: () => W && fresh() ? curT() : null, choose, alive, base: () => low, edge(c) { if (edgeC !== c) { edgeC = c; edge(); } },
-  self: { key: 'home', name: () => places[0].name, spot: () => places[0], back: 'Flying home' }, others: [{ key: 'sky', name: 'Big Sky', lat: 45.29, lon: -111.42, url: '/Big-Sky/', tz: 'America/Denver', pre: 'bs.' }, { key: 'memphis', name: 'Memphis', lat: 35.12, lon: -89.88, url: '/memphis/', tz: 'America/Chicago', pre: 'mem.', live: 1, landed: (w) => setTimeout(() => w.wdHello?.(), 400) }],
+  self: { key: 'home', name: () => places[0].name, spot: () => places[0], back: 'Flying home' }, others: [{ key: 'sky', name: 'Big Sky', lat: 45.29, lon: -111.42, url: '/Big-Sky/', tz: 'America/Denver', pre: 'bs.' }, { key: 'memphis', name: 'Memphis', lat: 35.12, lon: -89.88, url: '/memphis/', tz: 'America/Chicago', pre: 'mem.', live: 1, }],
   ready: () => !!world && (!!W || performance.now() > 4000), hold: () => opening || waiting || counting || !!playing || !!wk, setAway(v) { away = v; }, home(i) { if (at !== i) choose(i); else { load(); if (W) drawToday(); } },
   leave() { if (view !== 'today') go('today'); if (zoomed) zoomOut(); vd = 0; pv = null; scrub = null; if (W) drawToday(); } }), drawCards = () => TWO.cards();
 /* what the app around this one needs when it is the guest: is it up, pictures of it through the day, when the sun rises and sets */
@@ -1761,7 +1771,7 @@ $('rplay').onclick = () => play(!$('rplay').dataset.on);
 $('rs').oninput = (e) => { play(false); frame(+e.target.value); };
 
 /* open instantly from the saved copy, then move to a newer version as soon as it's here: right away if nothing has been touched yet, or with one tap */
-const VER = 73;
+const VER = 74;
 if (!SAMPLE && 'serviceWorker' in navigator && location.protocol === 'https:') {
   const born = Date.now(); let ready = 0, asking = false, touched = false;
   const busy = () => away || TWO.busy() || (guest && !parked()) || skyUp || counting || opening || playing || wk || pv || zoomed || scrub != null || all('.sheet').some((x) => !x.hidden);
