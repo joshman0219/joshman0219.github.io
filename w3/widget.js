@@ -154,12 +154,13 @@ function lines(box, d, size, icons) {
   if (d.eve.candles) { const k = candles(size), i = b.addImage(k.image); i.imageSize = k.size; say(b, icons ? d.eve.long : d.eve.short, size, { color: "#FFE0A8" }) }
   else { if (icons) icon(b, /^Sunrise/.test(d.eve.long) ? "sunrise.fill" : "sunset.fill", 15, SUN, slot); say(b, icons ? d.eve.long : d.eve.short, size) }
 }
-const press = (box, id, title, draw) => { const s = box.addStack(); s.size = new Size(id === "next2" ? 220 : 32, 32); s.centerAlignContent(); draw(s); s.setAction?.(title, { id: id === "next2" ? "next" : id }); return s }
+// A button. The phone takes a tap only where something is drawn, so each one has a ground of its own and a fixed size
+const press = (box, id, title, w, h, draw) => { const s = box.addStack(); s.layoutHorizontally(); s.centerAlignContent(); s.size = new Size(w, h); s.cornerRadius = h / 2; s.backgroundColor = C(INK, .2); s.addSpacer(); draw(s); s.addSpacer(); s.setAction(title, { id }); return s }
+const WIDE = { atl: 3.7, memphis: 4.25, sky: 3.65 }
+const cityButton = (box, d, size, h) => press(box, "next", d.p.name + ", next place", Math.round(WIDE[d.p.id] * size + 40), h, s => { say(s, d.p.name, size); s.addSpacer(4); icon(s, "chevron.right", size - 3, INK, size - 2) })
 function head(box, d, size) {
-  const r = line2(box, 0)
-  if (d.fixed || !r.setAction) say(r, d.p.name, size)
-  else press(r, "next2", d.p.name + ", next place", s => { s.layoutHorizontally(); say(s, d.p.name, size); s.addSpacer(5); icon(s, "chevron.right", 13, INK, 14); s.addSpacer() })
-  r.addSpacer(); if (r.setAction) press(r, "refresh", "Refresh", s => { s.addSpacer(); icon(s, "arrow.clockwise", 14, INK, 18) }); else r.addSpacer(1)
+  const r = line2(box, 0), can = !!r.setAction; if (can && !d.fixed) cityButton(r, d, size, 34); else say(r, d.p.name, size)
+  r.addSpacer(); if (can) press(r, "refresh", "Refresh", 34, 34, s => icon(s, "arrow.clockwise", 14, INK, 17))
 }
 async function build(ctx, f, tap) {
   const d = facts(ctx), w = new ListWidget(); if (tap) w.url = tap // with no link, a tap runs the script in the app, which shows the site itself
@@ -171,19 +172,19 @@ async function build(ctx, f, tap) {
   }
   f = SIZES[f] ? f : "large"; w.backgroundColor = C(SKIES[d.light.sky][0]); w.backgroundImage = await groundOf(d, f)
   if (f === "small") {
-    w.setPadding(12, 20, 18, 14); const t = w.addStack(), taps = !d.fixed && t.setAction; t.layoutVertically(); const r = line2(t, 0); r.size = new Size(106, 32); say(r, d.temp, 28, { weight: "bold" }); if (taps) { r.addSpacer(5); icon(r, "chevron.right", 15, INK, 17) } r.addSpacer()
-    say(t, d.p.name, 13); if (taps) t.setAction(d.p.name + ", next place", { id: "next" }); w.addSpacer(); lines(w, d, 13, false)
+    w.setPadding(13, 18, 16, 12); const b = line2(w, 0); if (!d.fixed && b.setAction) cityButton(b, d, 13, 32); else say(b, d.p.name, 15); b.addSpacer()
+    w.addSpacer(2); say(w, d.temp, 25, { weight: "bold" }); w.addSpacer(); lines(w, d, 13, false)
   } else if (f === "medium") {
-    w.setPadding(14, 20, 18, 18); head(w, d, 15); const r = line2(w, 12); say(r, d.temp, 34, { weight: "bold" }); const q = r.addStack(); q.layoutVertically(); q.spacing = 3; for (const s of ["H " + d.hi, "L " + d.lo]) say(q, s, 13, { weight: "regular", a: .85 }); r.addSpacer()
+    w.setPadding(14, 20, 18, 16); head(w, d, 15); w.addSpacer(2); const r = line2(w, 12); say(r, d.temp, 34, { weight: "bold" }); const q = r.addStack(); q.layoutVertically(); q.spacing = 3; for (const s of ["H " + d.hi, "L " + d.lo]) say(q, s, 13, { weight: "regular", a: .85 }); r.addSpacer()
     w.addSpacer(); lines(w, d, 15, true)
   } else {
-    w.setPadding(16, 20, 18, 18); head(w, d, 17); say(w, d.temp, 48, { weight: "bold" }); say(w, SAYS[d.kind], 15); w.addSpacer(6); say(w, `H ${d.hi}  L ${d.lo}`, 15, { weight: "regular", a: .85 }); w.addSpacer(); lines(w, d, 15, true); w.addSpacer(12)
+    w.setPadding(16, 20, 18, 16); head(w, d, 17); w.addSpacer(4); say(w, d.temp, 48, { weight: "bold" }); say(w, SAYS[d.kind], 15); w.addSpacer(6); say(w, `H ${d.hi}  L ${d.lo}`, 15, { weight: "regular", a: .85 }); w.addSpacer(); lines(w, d, 15, true); w.addSpacer(12)
     const r = line2(w, 0); d.hours.forEach((h, i) => { if (i) r.addSpacer(); const q = r.addStack(); q.layoutVertically(); q.size = new Size(46, 0); q.spacing = 3; const mid = g => { const m = q.addStack(); m.layoutHorizontally(); m.addSpacer(); g(m); m.addSpacer() }; mid(m => say(m, h.t, 13, { weight: "regular", a: .85 })); mid(m => icon(m, SIGN[h.k][h.n ? 1 : 0], 15, h.k === "clear" ? SUN : INK, 22)); mid(m => say(m, h.v, 15)) })
   }
   return w
 }
 async function run(tap) {
-  const inApp = typeof config !== "undefined" && !config.runsInWidget && !config.runsInAccessoryWidget, f = config.widgetFamily || "large", want = String(args.widgetParameter || "").trim().toLowerCase()
+  const inApp = !args.widgetAction && !config.runsInWidget && !config.runsInAccessoryWidget, f = config.widgetFamily || "large", want = String(args.widgetParameter || "").trim().toLowerCase()
   const p = PLACES.find(q => q.name.toLowerCase() === want), save = fileOf("state.json"), key = "at"; let s = {}; try { s = JSON.parse(files.readString(save)) || {} } catch (e) {}
   const act = args.widgetAction?.id, ctx = { state: { at: s[key] || 0, wx: s.wx || null }, now: Date.now(), locale: "en-US", timeZone: "America/New_York", units: { temperature: "fahrenheit", hours: 12 }, settings: { option: p ? p.name : "" }, family: f }
   if (act === "next") { ctx.state.at = (ctx.state.at + 1) % 3; s[key] = ctx.state.at; try { files.writeString(save, JSON.stringify(s)) } catch (e) {} } // kept at once, before anything slow
