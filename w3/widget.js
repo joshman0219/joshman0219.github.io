@@ -192,9 +192,10 @@ async function run(tap) {
   if (age > 12 * 6e4 || act === "refresh") { try { await load(ctx); ctx.now = Date.now(); s.wx = ctx.state.wx } catch (e) { console.error("forecast: " + e) } }
   try { files.writeString(save, JSON.stringify(s)) } catch (e) {}
   if (inApp) {
-    const a = new Alert(); a.title = "Your weather widget is ready"; a.message = "Try the tap first. It should open your Weather app, full screen."; a.addAction("Try the tap"); a.addAction("See the small widget"); a.addAction("See the medium widget"); a.addAction("See the large widget"); a.addCancelAction("Done")
-    const i = await a.presentSheet(); if (i === 0) return Safari.open(tap); if (i < 0) return
-    const g = ["small", "medium", "large"][i - 1], w = await build(ctx, g, tap); return g === "small" ? w.presentSmall() : g === "medium" ? w.presentMedium() : w.presentLarge()
+    const a = new Alert(); a.title = "Your weather widget is ready"; a.message = "Try the tap first. It should open your Weather app, full screen."; a.addAction("Try the tap"); a.addAction("Try it through Shortcuts"); a.addAction("See the small widget"); a.addAction("See the medium widget"); a.addAction("See the large widget"); a.addCancelAction("Done")
+    const i = await a.presentSheet(); if (i < 0) return
+    if (i < 2) { await new Promise(ok => Timer.schedule(900, false, ok)); return Safari.open(i ? "shortcuts://run-shortcut?name=Open%20URL" : tap) } // after the menu is gone, or the phone drops it
+    const g = ["small", "medium", "large"][i - 2], w = await build(ctx, g, tap); return g === "small" ? w.presentSmall() : g === "medium" ? w.presentMedium() : w.presentLarge()
   }
   const w = await build(ctx, f, tap), next = timeline(ctx).map(x => x.at)[0] || 1e15
   w.refreshAfterDate = new Date(Math.min(next, ctx.now + 15 * 6e4)); Script.setWidget(w)
