@@ -110,7 +110,7 @@ function timeline(ctx) {
 }
 
 // ---- drawn with Scriptable
-const VERSION = 2, NAVY3 = NAVY, SIZES = { small: [162, 162], medium: [342, 162], large: [342, 358] }
+const VERSION = 3, NAVY3 = NAVY, SIZES = { small: [162, 162], medium: [342, 162], large: [342, 358] }
 const files = FileManager.local(), fileOf = n => files.joinPath(files.cacheDirectory(), "weather-" + n)
 const C = (hex, a = 1) => new Color(hex.slice(0, 7), a)
 async function fetch(url) { const r = new Request(url); r.timeoutInterval = 12; const s = await r.loadString(), k = r.response?.statusCode ?? 0; return { ok: k >= 200 && k < 300, status: k, json: async () => JSON.parse(s), text: async () => s } }
@@ -160,7 +160,7 @@ function lines(box, d, size, icons) {
 // A button. The phone takes a tap only where something is drawn, so each one has a ground of its own and a fixed size
 const press = (box, id, title, w, h, draw) => { const s = box.addStack(); s.layoutHorizontally(); s.centerAlignContent(); s.size = new Size(w, h); s.cornerRadius = h / 2; s.backgroundColor = C(INK, .2); s.addSpacer(); draw(s); s.addSpacer(); s.setAction(title, { id }); return s }
 const WIDE = { atl: 3.7, memphis: 4.25, sky: 3.65 }
-const cityButton = (box, d, size, h) => press(box, "menu", d.p.name + ", choose a place", Math.round(WIDE[d.p.id] * size + 40), h, s => { say(s, d.p.name, size); s.addSpacer(4); icon(s, "chevron.down", size - 3, INK, size - 1) })
+const cityButton = (box, d, size, h) => press(box, "menu", d.p.name + ", choose a place", Math.round(WIDE[d.p.id] * size + (size < 15 ? 34 : 40)), h, s => { say(s, d.p.name, size); s.addSpacer(4); icon(s, "chevron.down", size - 3, INK, size - 1) })
 function head(box, d, size) {
   const r = line2(box, 0), can = !!r.setAction; if (can && !d.fixed) cityButton(r, d, size, 34); else say(r, d.p.name, size)
   r.addSpacer(); if (can) press(r, "refresh", "Refresh", 34, 34, s => icon(s, "arrow.clockwise", 14, INK, 17))
@@ -196,8 +196,8 @@ async function build(ctx, f, tap) {
   }
   f = SIZES[f] ? f : "large"; w.backgroundColor = C(SKIES[d.light.sky][0]); w.backgroundImage = await groundOf(d, f)
   if (f === "small") {
-    w.setPadding(13, 18, 16, 12); const b = line2(w, 0); if (!d.fixed && b.setAction) cityButton(b, d, 13, 32); else say(b, d.p.name, 15); b.addSpacer()
-    w.addSpacer(2); say(w, d.temp, 25, { weight: "bold" }); w.addSpacer(); lines(w, d, 13, false)
+    w.setPadding(12, 16, 14, 12); const b = line2(w, 0); if (!d.fixed && b.setAction) cityButton(b, d, 13, 32); else say(b, d.p.name, 15); b.addSpacer()
+    w.addSpacer(2); say(w, d.temp, 24, { weight: "bold" }); w.addSpacer(); lines(w, d, 13, false)
   } else if (f === "medium") {
     w.setPadding(14, 20, 18, 16); head(w, d, 15); w.addSpacer(2); const r = line2(w, 12); say(r, d.temp, 34, { weight: "bold" }); const q = r.addStack(); q.layoutVertically(); q.spacing = 3; for (const s of ["H " + d.hi, "L " + d.lo]) say(q, s, 13, { weight: "regular", a: .85 }); r.addSpacer()
     w.addSpacer(); lines(w, d, 15, true)
