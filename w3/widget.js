@@ -162,7 +162,7 @@ function head(box, d, size) {
   r.addSpacer(); if (r.setAction) press(r, "refresh", "Refresh", s => { s.addSpacer(); icon(s, "arrow.clockwise", 14, INK, 18) }); else r.addSpacer(1)
 }
 async function build(ctx, f, tap) {
-  const d = facts(ctx), w = new ListWidget(); w.url = tap
+  const d = facts(ctx), w = new ListWidget(); if (tap) w.url = tap // with no link, a tap runs the script in the app, which shows the site itself
   if (/^accessory/.test(f)) {
     if (f === "accessoryRectangular") { w.addText(`${d.temp} ${d.p.name}`).font = Font.semiboldSystemFont(15); for (const s of [d.warn || d.rain, d.eve.short]) { const t = w.addText(s); t.font = Font.systemFont(15); t.lineLimit = 1; t.minimumScaleFactor = .7 } }
     else if (f === "accessoryInline") w.addText(`${d.temp} ${d.rain}`)
@@ -190,6 +190,7 @@ async function run(tap) {
   if (act === "next") { ctx.state.at = (ctx.state.at + 1) % 3; s[key] = ctx.state.at }
   const age = ctx.state.wx ? ctx.now - ctx.state.wx[0].at : 1e12
   if (age > 12 * 6e4 || act === "refresh") { try { await load(ctx); ctx.now = Date.now(); s.wx = ctx.state.wx } catch (e) { console.error("forecast: " + e) } }
+  if (!inApp) s.last = PLACES[placeOf(ctx).i].id
   try { files.writeString(save, JSON.stringify(s)) } catch (e) {}
   if (inApp) {
     const a = new Alert(); a.title = "Your weather widget is ready"; a.message = "Try the tap first. It should open your Weather app, full screen."; a.addAction("Try the tap"); a.addAction("Try it through Shortcuts"); a.addAction("See the small widget"); a.addAction("See the medium widget"); a.addAction("See the large widget"); a.addCancelAction("Done")
