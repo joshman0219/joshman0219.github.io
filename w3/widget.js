@@ -154,11 +154,11 @@ function lines(box, d, size, icons) {
   if (d.eve.candles) { const k = candles(size), i = b.addImage(k.image); i.imageSize = k.size; say(b, icons ? d.eve.long : d.eve.short, size, { color: "#FFE0A8" }) }
   else { if (icons) icon(b, /^Sunrise/.test(d.eve.long) ? "sunrise.fill" : "sunset.fill", 15, SUN, slot); say(b, icons ? d.eve.long : d.eve.short, size) }
 }
-const press = (box, id, title, draw) => { const s = box.addStack(); s.size = new Size(id === "next2" ? 0 : 32, 32); s.centerAlignContent(); draw(s); s.setAction?.(title, { id: id === "next2" ? "next" : id }); return s }
+const press = (box, id, title, draw) => { const s = box.addStack(); s.size = new Size(id === "next2" ? 220 : 32, 32); s.centerAlignContent(); draw(s); s.setAction?.(title, { id: id === "next2" ? "next" : id }); return s }
 function head(box, d, size) {
   const r = line2(box, 0)
   if (d.fixed || !r.setAction) say(r, d.p.name, size)
-  else press(r, "next2", d.p.name + ", next place", s => { s.layoutHorizontally(); say(s, d.p.name, size); s.addSpacer(5); icon(s, "chevron.right", 13, INK, 14); s.addSpacer(8) })
+  else press(r, "next2", d.p.name + ", next place", s => { s.layoutHorizontally(); say(s, d.p.name, size); s.addSpacer(5); icon(s, "chevron.right", 13, INK, 14); s.addSpacer() })
   r.addSpacer(); if (r.setAction) press(r, "refresh", "Refresh", s => { s.addSpacer(); icon(s, "arrow.clockwise", 14, INK, 18) }); else r.addSpacer(1)
 }
 async function build(ctx, f, tap) {
@@ -171,9 +171,8 @@ async function build(ctx, f, tap) {
   }
   f = SIZES[f] ? f : "large"; w.backgroundColor = C(SKIES[d.light.sky][0]); w.backgroundImage = await groundOf(d, f)
   if (f === "small") {
-    w.setPadding(12, 20, 18, 14); const r = line2(w, 0); say(r, d.temp, 28, { weight: "bold" }); r.addSpacer()
-    if (!d.fixed && r.setAction) press(r, "next", d.p.name + ", next place", s => { s.addSpacer(); icon(s, "chevron.right", 15, INK, 17) })
-    say(w, d.p.name, 13); w.addSpacer(); lines(w, d, 13, false)
+    w.setPadding(12, 20, 18, 14); const t = w.addStack(), taps = !d.fixed && t.setAction; t.layoutVertically(); const r = line2(t, 0); r.size = new Size(106, 32); say(r, d.temp, 28, { weight: "bold" }); if (taps) { r.addSpacer(5); icon(r, "chevron.right", 15, INK, 17) } r.addSpacer()
+    say(t, d.p.name, 13); if (taps) t.setAction(d.p.name + ", next place", { id: "next" }); w.addSpacer(); lines(w, d, 13, false)
   } else if (f === "medium") {
     w.setPadding(14, 20, 18, 18); head(w, d, 15); const r = line2(w, 12); say(r, d.temp, 34, { weight: "bold" }); const q = r.addStack(); q.layoutVertically(); q.spacing = 3; for (const s of ["H " + d.hi, "L " + d.lo]) say(q, s, 13, { weight: "regular", a: .85 }); r.addSpacer()
     w.addSpacer(); lines(w, d, 15, true)
@@ -185,11 +184,11 @@ async function build(ctx, f, tap) {
 }
 async function run(tap) {
   const inApp = typeof config !== "undefined" && !config.runsInWidget && !config.runsInAccessoryWidget, f = config.widgetFamily || "large", want = String(args.widgetParameter || "").trim().toLowerCase()
-  const p = PLACES.find(q => q.name.toLowerCase() === want), save = fileOf("state.json"), key = "at-" + f; let s = {}; try { s = JSON.parse(files.readString(save)) || {} } catch (e) {}
+  const p = PLACES.find(q => q.name.toLowerCase() === want), save = fileOf("state.json"), key = "at"; let s = {}; try { s = JSON.parse(files.readString(save)) || {} } catch (e) {}
   const act = args.widgetAction?.id, ctx = { state: { at: s[key] || 0, wx: s.wx || null }, now: Date.now(), locale: "en-US", timeZone: "America/New_York", units: { temperature: "fahrenheit", hours: 12 }, settings: { option: p ? p.name : "" }, family: f }
-  if (act === "next") { ctx.state.at = (ctx.state.at + 1) % 3; s[key] = ctx.state.at }
+  if (act === "next") { ctx.state.at = (ctx.state.at + 1) % 3; s[key] = ctx.state.at; try { files.writeString(save, JSON.stringify(s)) } catch (e) {} } // kept at once, before anything slow
   const age = ctx.state.wx ? ctx.now - ctx.state.wx[0].at : 1e12
-  if (age > 12 * 6e4 || act === "refresh") { try { await load(ctx); ctx.now = Date.now(); s.wx = ctx.state.wx } catch (e) { console.error("forecast: " + e) } }
+  if ((age > 12 * 6e4 && act !== "next") || !ctx.state.wx || act === "refresh") { try { await load(ctx); ctx.now = Date.now(); s.wx = ctx.state.wx } catch (e) { console.error("forecast: " + e) } }
   if (!inApp) s.last = PLACES[placeOf(ctx).i].id
   try { files.writeString(save, JSON.stringify(s)) } catch (e) {}
   if (inApp) {
