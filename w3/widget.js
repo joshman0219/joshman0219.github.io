@@ -183,11 +183,14 @@ async function build(ctx, f, tap) {
   }
   return w
 }
+// The phone runs a tap in the app and draws in the widget, and the two do not share the cache folder. So the city stands in the documents folder, which they share. Only a tap writes it
+const CITY = files.joinPath(files.documentsDirectory(), "weather-city.txt")
+const cityNow = () => { try { return files.fileExists(CITY) ? (+files.readString(CITY) || 0) % 3 : 0 } catch (e) { return 0 } }
 async function run(tap) {
   const inApp = !args.widgetAction && !config.runsInWidget && !config.runsInAccessoryWidget, f = config.widgetFamily || "large", want = String(args.widgetParameter || "").trim().toLowerCase()
-  const p = PLACES.find(q => q.name.toLowerCase() === want), save = fileOf("state.json"), key = "at"; let s = {}; try { s = JSON.parse(files.readString(save)) || {} } catch (e) {}
-  const act = args.widgetAction?.id, ctx = { state: { at: s[key] || 0, wx: s.wx || null }, now: Date.now(), locale: "en-US", timeZone: "America/New_York", units: { temperature: "fahrenheit", hours: 12 }, settings: { option: p ? p.name : "" }, family: f }
-  if (act === "next") { ctx.state.at = (ctx.state.at + 1) % 3; s[key] = ctx.state.at; try { files.writeString(save, JSON.stringify(s)) } catch (e) {} } // kept at once, before anything slow
+  const p = PLACES.find(q => q.name.toLowerCase() === want), save = fileOf("state.json"); let s = {}; try { s = JSON.parse(files.readString(save)) || {} } catch (e) {}
+  const act = args.widgetAction?.id, ctx = { state: { at: cityNow(), wx: s.wx || null }, now: Date.now(), locale: "en-US", timeZone: "America/New_York", units: { temperature: "fahrenheit", hours: 12 }, settings: { option: p ? p.name : "" }, family: f }
+  if (act === "next") { ctx.state.at = (ctx.state.at + 1) % 3; s.last = PLACES[ctx.state.at].id; try { files.writeString(CITY, String(ctx.state.at)); files.writeString(save, JSON.stringify(s)) } catch (e) { console.error("city: " + e) } } // kept at once, before anything slow
   const age = ctx.state.wx ? ctx.now - ctx.state.wx[0].at : 1e12
   if ((age > 12 * 6e4 && act !== "next") || !ctx.state.wx || act === "refresh") { try { await load(ctx); ctx.now = Date.now(); s.wx = ctx.state.wx } catch (e) { console.error("forecast: " + e) } }
   if (!inApp) s.last = PLACES[placeOf(ctx).i].id
@@ -198,6 +201,7 @@ async function run(tap) {
     if (i < 2) { await new Promise(ok => Timer.schedule(900, false, ok)); return Safari.open(i ? "shortcuts://run-shortcut?name=Open%20URL" : tap) } // after the menu is gone, or the phone drops it
     const g = ["small", "medium", "large"][i - 2], w = await build(ctx, g, tap); return g === "small" ? w.presentSmall() : g === "medium" ? w.presentMedium() : w.presentLarge()
   }
+  ctx.state.at = cityNow(); if (!p) s.last = PLACES[ctx.state.at].id // a tap may have come while the forecast loaded
   const w = await build(ctx, f, tap), next = timeline(ctx).map(x => x.at)[0] || 1e15
   w.refreshAfterDate = new Date(Math.min(next, ctx.now + 15 * 6e4)); Script.setWidget(w)
 }
