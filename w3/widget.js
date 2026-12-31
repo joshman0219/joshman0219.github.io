@@ -113,7 +113,7 @@ function timeline(ctx) {
 const VERSION = 3, NAVY3 = NAVY, SIZES = { small: [162, 162], medium: [342, 162], large: [342, 358] }
 const files = FileManager.local(), fileOf = n => files.joinPath(files.cacheDirectory(), "weather-" + n)
 const C = (hex, a = 1) => new Color(hex.slice(0, 7), a)
-async function fetch(url) { const r = new Request(url); r.timeoutInterval = /weather\.gov/.test(url) ? 5 : 12; const s = await r.loadString(), k = r.response?.statusCode ?? 0; return { ok: k >= 200 && k < 300, status: k, json: async () => JSON.parse(s), text: async () => s } }
+async function fetch(url) { const r = new Request(url); r.timeoutInterval = /weather\.gov/.test(url) ? 3 : 12; const s = await r.loadString(), k = r.response?.statusCode ?? 0; return { ok: k >= 200 && k < 300, status: k, json: async () => JSON.parse(s), text: async () => s } }
 const seasonOf = m => m === 12 || m < 3 ? "winter" : m < 6 ? "spring" : m < 9 ? "summer" : "fall"
 const picFile = (set, pic) => fileOf(`v${VERSION}-${set || "l"}-${pic}.png`), picUrl = (set, pic) => PICS + (set ? set + "/" : "") + pic + ".png?v=" + VERSION
 async function pictureOf(set, pic) {
@@ -170,10 +170,10 @@ const WIDE = { atl: 3.7, memphis: 4.25, sky: 3.65 }
 const cityButton = (box, d, size, h) => press(box, "next", d.p.name + ", next place", Math.round(WIDE[d.p.id] * size + (size < 15 ? 34 : 40)), h, s => { say(s, d.p.name, size); s.addSpacer(4); icon(s, "chevron.right", size - 3, INK, size - 2) })
 function head(box, d, size) {
   const r = line2(box, 0), can = !!r.setAction; if (can && !d.fixed) cityButton(r, d, size, 34); else say(r, d.p.name, size)
-  r.addSpacer(); if (can) press(r, "refresh", "Refresh", 34, 34, s => icon(s, d.done < 0 ? "exclamationmark.triangle.fill" : "arrow.clockwise", 14, d.done < 0 ? WARN : INK, 17))
+  r.addSpacer(); if (can && !d.rest) press(r, "refresh", "Refresh", 34, 34, s => icon(s, d.done < 0 ? "exclamationmark.triangle.fill" : "arrow.clockwise", 14, d.done < 0 ? WARN : INK, 17))
 }
 async function build(ctx, f, tap) {
-  const d = facts(ctx), w = new ListWidget(), at = ctx.state.wx?.[0].at; d.done = ctx.done || 0
+  const d = facts(ctx), w = new ListWidget(), at = ctx.state.wx?.[0].at; d.done = ctx.done || 0; d.rest = ctx.rest
   d.told = d.done < 0 ? "Couldn’t update" : at ? "Updated " + formatOf(ctx.locale, { hour: "numeric", minute: "2-digit" }).format(at).replace(/\s/g, NB) : ""; if (tap) w.url = tap // with no link, a tap runs the script in the app, which shows the site itself
   if (/^accessory/.test(f)) {
     if (f === "accessoryRectangular") { w.addText(`${d.temp} ${d.p.name}`).font = Font.semiboldSystemFont(15); for (const s of [d.warn || d.rain, d.eve.short]) { const t = w.addText(s); t.font = Font.systemFont(15); t.lineLimit = 1; t.minimumScaleFactor = .7 } }
@@ -195,7 +195,7 @@ async function build(ctx, f, tap) {
   return w
 }
 // The phone runs a tap in the app and draws in the widget, and the two do not share the cache folder. So what both need stands in the documents folder. Only a tap writes the city. SHOWN is what the widget last drew: the next tap goes on from there, and the app opens there
-const SHARED = n => files.joinPath(files.documentsDirectory(), n), CITY = SHARED("weather-city.txt"), TAP = SHARED("weather-tap.txt"), PICKED = SHARED("weather-picked.txt"), SHOWN = SHARED("weather-shown.txt"), MARK = SHARED("weather-refreshed.txt"), STAY = 18e5, AFTER = [2, 0, 1] // Atlanta, Big Sky, Memphis, and Atlanta again
+const SHARED = n => files.joinPath(files.documentsDirectory(), n), CITY = SHARED("weather-city.txt"), TAP = SHARED("weather-tap.txt"), PICKED = SHARED("weather-picked.txt"), SHOWN = SHARED("weather-shown.txt"), MARK = SHARED("weather-refreshed.txt"), STAY = 18e5, REST = 27e4, AFTER = [2, 0, 1] // Atlanta, Big Sky, Memphis, and Atlanta again
 const readNum = f => { try { return files.fileExists(f) ? +files.readString(f) || 0 : 0 } catch (e) { return 0 } }, cityNow = () => readNum(CITY) % 3, since = f => Date.now() - readNum(f)
 const write = (f, x) => { try { files.writeString(f, String(x)) } catch (e) { console.error("save: " + e) } }
 // tap: "" from the older script on the phone, which knows only the city of the last tap. "weather-open" from the newer one: Atlanta comes back half an hour after the last pick
@@ -223,9 +223,10 @@ async function run(tap, home = "") {
     const g = ["small", "medium", "large"][i - 2], w = await build(ctx, g, tap); return g === "small" ? w.presentSmall() : g === "medium" ? w.presentMedium() : w.presentLarge()
   }
   ctx.state.at = place(); if (!p) { last(); write(SHOWN, ctx.state.at) } // a tap may have come while the forecast loaded
-  const mark = readNum(MARK), away = newer && !p && ctx.state.at > 0; ctx.done = mark < 0 && Date.now() + mark < 6e4 ? -1 : 0 // only a refresh that failed leaves a sign: the phone would keep a check mark for minutes
+  const mark = readNum(MARK), away = newer && !p && ctx.state.at > 0; ctx.rest = mark > 0 && Date.now() - mark < REST // a refresh that worked takes its button away, and the next drawing brings it back. The phone draws again after about 5 minutes at the soonest
+  ctx.done = mark < 0 && Date.now() + mark < 6e4 ? -1 : 0 // only a refresh that failed leaves a sign: the phone would keep a check mark for minutes
   const w = await build(ctx, f, tap), next = timeline(ctx).map(x => x.at)[0] || 1e15
-  w.refreshAfterDate = new Date(Math.min(next, ctx.now + (ctx.done ? 5 : tapped && age > 12 * 6e4 ? 1 : away ? 30 : 15) * 6e4, away ? readNum(PICKED) + STAY + 1000 : 1e15)); Script.setWidget(w)
+  w.refreshAfterDate = new Date(ctx.rest ? mark + 3e5 : Math.min(next, ctx.now + (ctx.done ? 5 : tapped && age > 12 * 6e4 ? 1 : away ? 30 : 15) * 6e4, away ? readNum(PICKED) + STAY + 1000 : 1e15)); Script.setWidget(w)
   if (!act && !tapped && SIZES[f] && !p) await ahead(ctx, f)
 }
 // The finished pictures of the other places, made ahead, so that a tap waits for no download and no drawing
