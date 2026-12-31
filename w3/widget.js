@@ -192,18 +192,24 @@ async function build(ctx, f, tap) {
   }
   return w
 }
-// The phone runs a tap in the app and draws in the widget, and the two do not share the cache folder. So what both need stands in the documents folder. Only a tap writes the city
-const SHARED = n => files.joinPath(files.documentsDirectory(), n), CITY = SHARED("weather-city.txt"), TAP = SHARED("weather-tap.txt"), AFTER = [2, 0, 1] // Atlanta, Big Sky, Memphis, and Atlanta again
-const readNum = f => { try { return files.fileExists(f) ? +files.readString(f) || 0 : 0 } catch (e) { return 0 } }, cityNow = () => readNum(CITY) % 3
+// The phone runs a tap in the app and draws in the widget, and the two do not share the cache folder. So what both need stands in the documents folder. Only a tap writes the city. SHOWN is what the widget last drew: the next tap goes on from there, and the app opens there
+const SHARED = n => files.joinPath(files.documentsDirectory(), n), CITY = SHARED("weather-city.txt"), TAP = SHARED("weather-tap.txt"), PICKED = SHARED("weather-picked.txt"), SHOWN = SHARED("weather-shown.txt"), STAY = 36e5, AFTER = [2, 0, 1] // Atlanta, Big Sky, Memphis, and Atlanta again
+const readNum = f => { try { return files.fileExists(f) ? +files.readString(f) || 0 : 0 } catch (e) { return 0 } }, cityNow = () => readNum(CITY) % 3, since = f => Date.now() - readNum(f)
 const write = (f, x) => { try { files.writeString(f, String(x)) } catch (e) { console.error("save: " + e) } }
-async function run(tap) {
+// tap: "" from the older script on the phone, which knows only the city of the last tap. "weather-open" from the newer one: Atlanta comes back an hour after the last pick
+async function run(tap, home = "") {
+  const newer = tap === "weather-open", place = () => newer && since(PICKED) > STAY ? 0 : cityNow(), here = () => newer && files.fileExists(SHOWN) && since(PICKED) > 8e3 ? readNum(SHOWN) % 3 : place(); if (newer) tap = ""
   const inApp = !args.widgetAction && !config.runsInWidget && !config.runsInAccessoryWidget, f = config.widgetFamily || "large", want = String(args.widgetParameter || "").trim().toLowerCase()
-  const p = PLACES.find(q => q.name.toLowerCase() === want), save = SHARED("weather-forecast.json"); let s = {}; try { s = JSON.parse(files.readString(save)) || {} } catch (e) {}
-  const act = args.widgetAction?.id || "", go = /^go-[012]$/.test(act) ? +act[3] : act === "next" || act === "menu" ? AFTER[cityNow()] : -1
+  const p = PLACES.find(q => q.name.toLowerCase() === want)
+  if (inApp && newer) { // a tap on the model: the app itself, full screen, at the place on the widget
+    const id = (p || PLACES[here()]).id, page = new WebView(); page.loadURL("https://joshman0219.github.io/" + (id === "atl" ? "" : "?to=" + id) + home); return page.present(true)
+  }
+  const save = SHARED("weather-forecast.json"); let s = {}; try { s = JSON.parse(files.readString(save)) || {} } catch (e) {}
+  const act = args.widgetAction?.id || "", go = /^go-[012]$/.test(act) ? +act[3] : act === "next" || act === "menu" ? AFTER[here()] : -1
   if (act) write(TAP, Date.now())
-  if (go >= 0) write(CITY, go)
+  if (go >= 0) { write(CITY, go); write(PICKED, Date.now()) }
   if (go >= 0 && s.wx) { write(fileOf("state.json"), JSON.stringify({ last: PLACES[cityNow()].id })); return Script.setWidget(new ListWidget()) }
-  const ctx = { state: { at: cityNow(), wx: s.wx || null }, now: Date.now(), locale: "en-US", timeZone: "America/New_York", units: { temperature: "fahrenheit", hours: 12 }, settings: { option: p ? p.name : "" }, family: f }
+  const ctx = { state: { at: place(), wx: s.wx || null }, now: Date.now(), locale: "en-US", timeZone: "America/New_York", units: { temperature: "fahrenheit", hours: 12 }, settings: { option: p ? p.name : "" }, family: f }
   const last = () => write(fileOf("state.json"), JSON.stringify({ last: PLACES[placeOf(ctx).i].id })); if (!inApp) last() // the city that a tap on the model opens
   const age = ctx.state.wx ? ctx.now - ctx.state.wx[0].at : 1e12, tapped = !act && Date.now() - readNum(TAP) < 15e3 // right after a tap: draw at once with the forecast on hand, and fetch a new one a little later
   if (age > 36e5 * 2 || act === "refresh" || (age > 12 * 6e4 && !act && !tapped)) { try { await load(ctx); ctx.now = Date.now(); write(save, JSON.stringify({ wx: ctx.state.wx })) } catch (e) { console.error("forecast: " + e) } }
@@ -213,9 +219,9 @@ async function run(tap) {
     if (i < 2) { await new Promise(ok => Timer.schedule(900, false, ok)); return Safari.open(i ? "shortcuts://run-shortcut?name=Open%20URL" : tap) } // after the menu is gone, or the phone drops it
     const g = ["small", "medium", "large"][i - 2], w = await build(ctx, g, tap); return g === "small" ? w.presentSmall() : g === "medium" ? w.presentMedium() : w.presentLarge()
   }
-  ctx.state.at = cityNow(); if (!p) last() // a tap may have come while the forecast loaded
+  ctx.state.at = place(); if (!p) { last(); write(SHOWN, ctx.state.at) } // a tap may have come while the forecast loaded
   const w = await build(ctx, f, tap), next = timeline(ctx).map(x => x.at)[0] || 1e15
-  w.refreshAfterDate = new Date(Math.min(next, ctx.now + (tapped && age > 12 * 6e4 ? 1 : 15) * 6e4)); Script.setWidget(w)
+  w.refreshAfterDate = new Date(Math.min(next, ctx.now + (tapped && age > 12 * 6e4 ? 1 : 15) * 6e4, newer && ctx.state.at ? readNum(PICKED) + STAY + 1000 : 1e15)); Script.setWidget(w)
   if (!act && !tapped && SIZES[f] && !p) await ahead(ctx, f)
 }
 // The finished pictures of the other places, made ahead, so that a tap waits for no download and no drawing
