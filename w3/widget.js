@@ -170,7 +170,7 @@ const WIDE = { atl: 3.7, memphis: 4.25, sky: 3.65 }
 const cityButton = (box, d, size, h) => press(box, "next", d.p.name + ", next place", Math.round(WIDE[d.p.id] * size + (size < 15 ? 34 : 40)), h, s => { say(s, d.p.name, size); s.addSpacer(4); icon(s, "chevron.right", size - 3, INK, size - 2) })
 function head(box, d, size) {
   const r = line2(box, 0), can = !!r.setAction; if (can && !d.fixed) cityButton(r, d, size, 34); else say(r, d.p.name, size)
-  r.addSpacer(); if (can) press(r, "refresh", d.done ? "Refreshed" : "Refresh", 34, 34, s => d.done > 0 ? icon(s, "checkmark", 15, "#8CF0B0", 18) : icon(s, d.done < 0 ? "exclamationmark.triangle.fill" : "arrow.clockwise", 14, d.done < 0 ? WARN : INK, 17))
+  r.addSpacer(); if (can) press(r, "refresh", "Refresh", 34, 34, s => icon(s, d.done < 0 ? "exclamationmark.triangle.fill" : "arrow.clockwise", 14, d.done < 0 ? WARN : INK, 17))
 }
 async function build(ctx, f, tap) {
   const d = facts(ctx), w = new ListWidget(), at = ctx.state.wx?.[0].at; d.done = ctx.done || 0
@@ -223,9 +223,9 @@ async function run(tap, home = "") {
     const g = ["small", "medium", "large"][i - 2], w = await build(ctx, g, tap); return g === "small" ? w.presentSmall() : g === "medium" ? w.presentMedium() : w.presentLarge()
   }
   ctx.state.at = place(); if (!p) { last(); write(SHOWN, ctx.state.at) } // a tap may have come while the forecast loaded
-  const mark = readNum(MARK), away = newer && !p && ctx.state.at > 0; ctx.done = Date.now() - Math.abs(mark) < 6e4 ? Math.sign(mark) : 0
+  const mark = readNum(MARK), away = newer && !p && ctx.state.at > 0; ctx.done = mark < 0 && Date.now() + mark < 6e4 ? -1 : 0 // only a refresh that failed leaves a sign: the phone would keep a check mark for minutes
   const w = await build(ctx, f, tap), next = timeline(ctx).map(x => x.at)[0] || 1e15
-  w.refreshAfterDate = new Date(Math.min(next, ctx.now + (ctx.done || (tapped && age > 12 * 6e4) ? 1 : away ? 30 : 15) * 6e4, away ? readNum(PICKED) + STAY + 1000 : 1e15)); Script.setWidget(w)
+  w.refreshAfterDate = new Date(Math.min(next, ctx.now + (ctx.done ? 5 : tapped && age > 12 * 6e4 ? 1 : away ? 30 : 15) * 6e4, away ? readNum(PICKED) + STAY + 1000 : 1e15)); Script.setWidget(w)
   if (!act && !tapped && SIZES[f] && !p) await ahead(ctx, f)
 }
 // The finished pictures of the other places, made ahead, so that a tap waits for no download and no drawing
