@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#101b3f">
 <link rel="apple-touch-icon" sizes="180x180" href="airport-icon-180.png">
 <link rel="icon" href="airport-icon.png">
-<link rel="modulepreload" href="world.js?v=92"><link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="world.js?v=93"><link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600&display=swap">
 <style>
 :root{--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--k:1;color-scheme:dark;--ink:#101b3f;--soft:#d5dcf2;--g:22px;--top:calc(var(--sat) + 10px)}
@@ -340,12 +340,9 @@ iframe.sky2{position:absolute;top:0;left:0;width:100%;height:calc(100% + var(--x
 <div class="seg" id="xopen" role="radiogroup" aria-label="Play the opening"><button role="radio" data-o="day">Once a day</button><button role="radio" data-o="always">Every time</button><button role="radio" data-o="never">Never</button></div>
 <button class="btn q" id="xplay">Play it now</button></div>
 <div class="xtra" id="xsize" data-new><h2>Text size</h2><div class="seg" id="xtext" role="radiogroup" aria-label="Text size" style="grid-template-columns:1fr 1fr"><button role="radio" data-s="0">Regular</button><button role="radio" data-s="1">Extra large</button></div></div>
-<div class="xtra" id="xgtk"><h2>Good to know</h2><button class="btn q" data-g="open">Shabbos times and house watch</button><button class="btn q" data-g="trip">Plan a trip</button><button class="btn q" data-g="dates">Family dates</button></div>
-<div class="xtra" id="xspec"><h2>Special days</h2><p>The block dresses up on these days. They stay saved in this copy of the app through every update.</p><div id="xdays"></div>
-<form id="dform"><select id="dkind" class="w" aria-label="What to celebrate"><option value="love">Anniversary</option><option value="party">Birthday</option><option value="kid">Our daughter’s birthday</option></select><input id="dname" class="w" aria-label="Whose birthday" placeholder="Whose birthday?" autocomplete="off" maxlength="18" hidden><select id="dmon" aria-label="Month"></select><select id="dday" aria-label="Day"></select><select id="dyear" class="w" aria-label="Year she was born" hidden></select><p id="derr" class="w" role="alert"></p><button class="btn w">Add this day</button></form>
-<div id="carry"><h3>Use them on another copy</h3><p>Safari, your Home Screen icon and another phone each keep their own days. Your link carries them across. Anyone who has the link can see the dates in it.</p>
-<div class="two"><button class="btn q" id="lcopy">Copy my link</button><button class="btn q" id="lpaste">Paste my link</button></div>
-<input id="lbox" aria-label="Your link" autocomplete="off" autocapitalize="off" spellcheck="false" hidden><p id="lmsg" role="status"></p></div></div>
+<div class="xtra" id="xgtk"><h2>Good to know</h2><button class="btn q" data-g="open">Shabbos times and house watch</button><button class="btn q" data-g="trip">Plan a trip</button></div>
+<div class="xtra" id="xspec"><h2>Special days</h2><p>Every birthday, anniversary and family date, in one list. They’re on the 30 day calendar, and the block dresses up for birthdays and anniversaries.</p><button class="btn q" id="xdates">See or add special days</button></div>
+<div class="xtra" id="xhol"><h2>Holidays and storms</h2><p>The block changes for these by itself.</p><div id="xdays"></div></div>
 <div class="xtra" id="xgrow"><h2>Growing up</h2><p id="gsay"></p><div class="ages" id="ages"></div></div>
 <div class="xtra" id="xfun"><h2>Out in the weather</h2><p>On their own, your family heads outside when the weather is right for it.</p><div id="xouts"></div></div>
 <div class="xtra" id="xtrad"><h2>Your traditions</h2><p>These follow the Hebrew calendar, so the dates are right every year.</p><div id="xfeasts"></div></div>
@@ -390,7 +387,7 @@ iframe.sky2{position:absolute;top:0;left:0;width:100%;height:calc(100% + var(--x
 </div>
 
 <div id="inset" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)"></div><div id="cloud2" aria-hidden="true"></div><div id="cloudt" role="status"></div><div id="cloudb" aria-hidden="true"><i></i></div><div id="tip2" role="status"></div><div id="pickw" role="dialog" aria-label="Choose a place"><div><div class="cards2 n3" id="pc"></div><div id="pmore"></div></div></div>
-<script src="plus.js?v=92"></script>
+<script src="plus.js?v=93"></script>
 <script>
 {
 const $ = (id) => document.getElementById(id), all = (s, r = document) => [...r.querySelectorAll(s)];
@@ -894,8 +891,8 @@ function hourStory() {
 }
 
 /* what the three places share: Shabbos times, the house watch, the graph, the calendar and trips */
-const PL = window.PLUS && !SAMPLE ? PLUS.make({ place: 'atl', W: () => W, alerts: () => alerts, lat: () => places[at].lat, lon: () => places[at].lon, tz: () => W?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone, name: () => (places[at].area || '').split(',')[0].replace(/ [A-Z]{2}$/, '') || places[at].name, home: () => at === 0, code, prob, wet, wetKind, KW, svg, icon, dayInfo, clock, wd, curT: () => fresh() ? curT() : R(H('temperature_2m', W.N)), usual: () => usual, redraw: () => { if (W) render(); }, openHour: (i) => { openHour = i; drawHourly(); }, hush: () => setTimeout(() => { alive(); edge(); }, 0) }) : null;
-$('gtk2').onclick = () => PL?.open(); $('gtk2').hidden = !PL; $('xgtk').hidden = !PL; $('xgtk').onclick = (e) => { const g = e.target.closest('button')?.dataset.g; if (!g || !PL) return; sheet('places', false); g === 'open' ? W && PL.open() : g === 'trip' ? window.PLUSTRIP?.() : PL.dates(); };
+const PL = window.PLUS && !SAMPLE ? PLUS.make({ place: 'atl', mine: window.top !== window ? null : { age: () => ageSay(today0()), see: (m, d) => { all('.sheet').forEach((x) => { if (!x.hidden) sheet(x.id, false); }); if (W) preview(m, d, 11); }, link: (t) => { const l = unpack(t); if (!l?.d.length) return 0; takeIn(l); readDays(); return l.d.length; } }, W: () => W, alerts: () => alerts, lat: () => places[at].lat, lon: () => places[at].lon, tz: () => W?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone, name: () => (places[at].area || '').split(',')[0].replace(/ [A-Z]{2}$/, '') || places[at].name, home: () => at === 0, code, prob, wet, wetKind, KW, svg, icon, dayInfo, clock, wd, curT: () => fresh() ? curT() : R(H('temperature_2m', W.N)), usual: () => usual, redraw: () => { if (W) render(); }, openHour: (i) => { openHour = i; drawHourly(); }, hush: () => setTimeout(() => { alive(); edge(); }, 0) }) : null;
+$('gtk2').onclick = () => PL?.open(); $('gtk2').hidden = !PL; $('xdates').hidden = !PL; $('xdates').onclick = () => { sheet('places', false); PL.dates(); }; $('xgtk').hidden = !PL; $('xgtk').onclick = (e) => { const g = e.target.closest('button')?.dataset.g; if (!g || !PL) return; sheet('places', false); g === 'open' ? W && PL.open() : g === 'trip' ? window.PLUSTRIP?.() : PL.dates(); };
 if (PL) { $('month').classList.add('pm'); $('mnote').insertAdjacentHTML('afterend', '<div class="pag" id="pag"></div>'); $('pag').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.fam) return PL.dates(); if (b.dataset.g) return PL.open(); if (b.dataset.n) { selDay = +b.dataset.n; drawMonth(); $('month').scrollTo({ top: 0, behavior: quietMo.matches ? 'auto' : 'smooth' }); } }; }
 
 /* ---------- drawing ---------- */
@@ -1003,9 +1000,11 @@ function paintSky(ph, gloom, night, cl) {
 
 /* ---------- special days: what the block wears, by date ---------- */
 let days = store.get('days') || [];
+/* everyone else's birthdays and anniversaries, from the same list. They dress up the block too, but nobody's home changes for them */
+let others = []; const readDays = () => { days = store.get('days') || []; others = guest1 || SAMPLE || !window.PLUS ? [] : PLUS.family('atl').filter((x) => !x.own && x.t !== 'o').map((x) => ({ k: 'party', n: x.n || '', m: x.m, d: x.d, an: x.t === 'a', far: 1 })); drawDays(); if (W) drawToday(); }, guest1 = (() => { try { return window.top !== window; } catch { return true; } })(), onDay = (m, d) => [...days, ...others].filter((x) => x.m === m && x.d === d);
+addEventListener('wd-days', () => readDays()); setTimeout(() => readDays(), 0);
 /* the personal link: the place, to about half a mile, and the days, after the # so they are never sent to a server */
-const HAS = /#my=([\w-]+)/, pack = (o) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const myLink = () => { const p = places[0]; return `${location.origin}/#my=${pack({ p: p && [p.name, p.area || '', +p.lat.toFixed(p.z ? 4 : 2), +p.lon.toFixed(p.z ? 4 : 2), p.z || ''], d: days.map((x) => [x.k, x.n || '', x.m, x.d, x.y || 0]) })}`; };
+const HAS = /#my=([\w-]+)/;
 function unpack(text) {
   const c = (String(text).match(HAS) || [])[1]; if (!c) return null;
   try {
@@ -1023,7 +1022,7 @@ const cameIn = (l) => l.d.length ? note(l.d.length === 1 ? 'Your special day is 
 /* a Home Screen icon made from the link opens with it every time, so it is only read once, unless this copy has lost its days */
 { const l = SAMPLE ? null : unpack(location.hash); if (l) { if (!places.length && l.p) { places.push(l.p); store.set('places', places); } if (store.get('link') !== l.c || !store.get('days')) { takeIn(l); setTimeout(cameIn, 2500, l); } } }
 addEventListener('hashchange', () => { const l = unpack(location.hash); if (!l) return; takeIn(l); if (!places.length && l.p) { places.push(l.p); store.set('places', places); choose(0); } drawDays(); if (W) drawToday(); cameIn(l); });
-addEventListener('storage', (e) => { if (e.key === 'wx.days') { days = store.get('days') || []; drawDays(); if (W) drawToday(); } });
+addEventListener('storage', (e) => { if (e.key === 'wx.days' || e.key === 'fam.days') readDays(); });
 const isLove = (x) => x.k === 'love', isKid = (x) => x.k === 'kid', ord = (n) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 /* how old she is on the day being shown: whole years, then the part of a year since her birthday */
 function ageOn(ms) { const k = days.find(isKid); if (!k) return null; const d = new Date(ms), y = d.getUTCFullYear(), b = (n) => Date.UTC(n, k.m, k.d); let n = y - k.y; if (b(y) > ms) n--; return n < 0 ? 0 : n + (ms - b(k.y + n)) / (b(k.y + n + 1) - b(k.y + n)); }
@@ -1049,10 +1048,10 @@ const lightFact = (ms, ss, h = 0) => { const c = lighting(ms, ss); const q = c !
 function festive(h, ss) {
   if (!W) return null; const d = new Date(dayMs()), m = d.getUTCMonth(), n = d.getUTCDate(), y = d.getUTCFullYear(), dark = h > ss + .6;
   if (pv?.storm) return null;
-  const mine = days.filter((x) => x.m === m && x.d === n), a = mine.find(isLove) || mine[0];
+  const mine = onDay(m, n); let a = mine.find(isLove) || mine[0]; /* a holiday comes before a relative's birthday */ if (a?.far && tradition(h, ss).feast) a = null; const same = a?.far ? mine.filter((x) => x.far && x.an === a.an && x.n).map((x) => x.n) : [], who = same.length > 1 ? same.slice(0, -1).join(', ') + ' and ' + same[same.length - 1] : a?.n;
   if (m === 11 && n === 31) return { label: 'New Year’s Eve', theme: 'gold', text: '', drop: h >= 17 ? clamp((h - 23.9833) * 60) : null, fire: h < 20 ? 0 : h < 23.4 ? .16 : h < 23.98 ? .4 : .12 };
   if (m === 0 && n === 1) return { label: `Happy ${y}!`, theme: 'gold', text: `Happy New Year ${y}`, drop: h < 1 ? 1 : null, fire: h < .6 ? 1 : h < 1 ? .4 : 0 };
-  if (a) return isLove(a) ? { label: 'Happy anniversary!', theme: 'love', text: 'Happy Anniversary', drop: null, fire: dark && h < 23.2 ? .5 : 0 } : { label: `Happy ${isKid(a) && y > a.y ? ord(y - a.y) + ' ' : ''}birthday${a.n ? ', ' + a.n : ''}!`, theme: 'party', text: `Happy Birthday${a.n ? ' ' + a.n : ''}`, drop: null, fire: dark && h < 23.2 ? .22 : 0, kid: isKid(a) };
+  if (a) return isLove(a) ? { label: 'Happy anniversary!', theme: 'love', text: 'Happy Anniversary', drop: null, fire: dark && h < 23.2 ? .5 : 0 } : a.an ? { label: `Happy anniversary${who ? ', ' + who : ''}!`, theme: 'party', text: `Happy Anniversary${who ? ' ' + who : ''}`, drop: null, fire: dark && h < 23.2 ? .22 : 0 } : { label: `Happy ${isKid(a) && y > a.y ? ord(y - a.y) + ' ' : ''}birthday${who ? ', ' + who : ''}!`, theme: 'party', text: `Happy Birthday${who ? ' ' + who : ''}`, drop: null, fire: dark && h < 23.2 ? .22 : 0, kid: isKid(a) };
   if (m === 6 && n === 4) return { label: 'Happy Fourth of July!', theme: 'july', text: '', drop: null, fire: !dark || h > 23.2 ? 0 : h > 21.4 && h < 22 ? 1 : .55 };
   const o = tradition(h, ss); return !o.label ? null : o.feast?.id === 'purim' ? { label: o.label, theme: 'party', text: 'Happy Purim', drop: null, fire: 0 } : { label: o.label, theme: '', text: '', drop: null, fire: 0 };
 }
@@ -1079,7 +1078,7 @@ function gdayDraw() { const e = $('gday'), g = !pv && !vd && !wk && scrub == nul
 /* the score once a minute while the game is on, and every 12 seconds for somebody in the stadium */
 async function pollReal() { clearTimeout(realT); realT = 0; if (document.hidden || !GL9) return; const g = gameDay(); if (!g) { real = null; gdayDraw(); return; } const wait = g.t - Date.now(); if (real?.id === g.id && real.state === 'post') return; if (wait < 12e5 || !real && inGame) { const r = await GL9.score(g); if (r) { real = r; r.at = Date.now(); if (W) gdayDraw(); world?.gameFeed?.(feedGame); } } if (!realT) realT = setTimeout(pollReal, wait > 12e5 ? Math.min(wait - 11e5, 36e5) : inGame ? 8e3 : 2e4); }
 function feedGame(G) { const g = !pv && !vd && gameDay(), r = g && real?.id === g.id ? real : null; if (!r || r.state === 'pre') { G.feed(null); G.empty(false); return; } G.feed(r, r.state === 'post'); G.empty(!!(r.half && G.board()?.hold)); }
-import('./live.js?v=92').then(async (m) => { GL9 = m; if (W) gdayDraw(); dome = await m.schedule(store.get('dome')); if (dome) store.set('dome', dome); if (W) gdayDraw(); pollReal(); }).catch(() => {}); document.addEventListener('visibilitychange', () => { if (!document.hidden) pollReal(); });
+import('./live.js?v=93').then(async (m) => { GL9 = m; if (W) gdayDraw(); dome = await m.schedule(store.get('dome')); if (dome) store.set('dome', dome); if (W) gdayDraw(); pollReal(); }).catch(() => {}); document.addEventListener('visibilitychange', () => { if (!document.hidden) pollReal(); });
 const toGame = async () => { if (!world?.toGame) return; stopDay(true); zoomUi(true); inGame = 1; const g = !pv && !vd && gameDay(); let o = {}; if (g) { if (real?.id !== g.id) await Promise.race([pollReal(), new Promise((f) => setTimeout(f, 2500))]); const r = real?.id === g.id ? real : null; o = { kit: g.k, ...(r?.color ? { color: r.color } : {}), ...(g.k === 'ga' ? { away: (r?.name || g.opp).toUpperCase() } : {}) }; } if (!zoomed) { inGame = 0; return; } world.gameFeed(feedGame); world.toGame(o); pollReal(); clearInterval(gameT); gameT = setInterval(gameBug, 200); gameBug(); };
 function gameBug() { const on = world?.gameOn?.() || 0, b = on && world.board(); $('app').classList.toggle('ingame', !!on); $('zgame').hidden = !b; $('zstad').hidden = on === 1 || !!pv?.age; $('zstad').textContent = on === 2 ? 'Follow the ball' : 'Game'; if (!on) { clearInterval(gameT); gameT = inGame = 0; zlabel(); return; } if (!b) return;
   const g = !pv && !vd && gameDay(), r = g && real?.id === g.id ? real : null, go9 = r && r.state !== 'pre', /* the score and the clock are always the real ones, even while the players are still catching up */ acted = go9 && r.state === 'in' && b.after && !b.hold, s9 = go9 ? [r.us, r.them] : [b.home, b.away], t = Math.max(0, Math.ceil(go9 ? r.clk : b.clk)), q = go9 ? r.q : b.q, nth = ['', '1st', '2nd', '3rd', '4th'][b.dn] || '', put = (i, v) => { if ($(i).textContent !== v) $(i).textContent = v; }, late = go9 && r.state === 'post'; put('zna', g ? GL9.team(g).ab : 'ATL'); put('znb', g ? r?.ab || g.ab : 'VIS'); $('zgv').style.background = r?.color || ''; put('zga', g ? go9 ? String(s9[0]) : '' : String(b.home)); put('zgb', g ? go9 ? String(s9[1]) : '' : String(b.away));
@@ -1314,7 +1313,7 @@ document.addEventListener('keydown', (e) => { if (opening && ['Escape', 'Enter',
 if (due()) { waiting = true; $('app').classList.add('opening', 'hush'); setTimeout(() => { if (waiting) { reveal(); world?.intro(); alive(); } }, 9e3); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { leftAt = Date.now(); return; } if (world && !away && !opening && view === 'today' && !vd && !pv && all('.sheet').every((x) => x.hidden) && due() && (how === 'day' || Date.now() - leftAt > 6e4)) openShow(); });
 const flat = () => { world = null; reveal(); $('app').classList.add('flat'); $('two').style.background = 'var(--ground)'; for (const v of ['--tf', '--bf', '--bi', '--tp', '--bp', '--rule']) $('app').style.removeProperty(v); if (W) drawToday(); else scene(12, 1); };
-import('./world.js?v=92').then(async (m) => { world = await m.createWorld($('world'), { gentle: () => { try { return window.frameElement?.dataset.quiet || ''; } catch { return ''; } } }); window.wd3 = world; $('world').addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (guest) { window.wdLost = 1; return; } gone3 = true; bring3(); }); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); world.onpong((n) => { if (!document.hidden) snd?.hit(n); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (guest) { reveal(); await world.warm(); up2 = true; alive(); return; } if (!waiting) { world.intro(); alive(); return; } await world.warm(); const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
+import('./world.js?v=93').then(async (m) => { world = await m.createWorld($('world'), { gentle: () => { try { return window.frameElement?.dataset.quiet || ''; } catch { return ''; } } }); window.wd3 = world; $('world').addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (guest) { window.wdLost = 1; return; } gone3 = true; bring3(); }); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); world.onpong((n) => { if (!document.hidden) snd?.hit(n); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (guest) { reveal(); await world.warm(); up2 = true; alive(); return; } if (!waiting) { world.intro(); alive(); return; } await world.warm(); const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
 /* touch: one finger turns the block; pinch or double tap zooms in, then one finger moves around and a twist turns it */
 let zoomed = false;
 function zoomUi(on) {
@@ -1374,8 +1373,8 @@ function starsTonight() {
 }
 const Sky = { on: false }, WAY = ['North', 'Northeast', 'East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest'], wayOf = (az) => WAY[Math.round(((az % 360) + 360) % 360 / 45) % 8].toLowerCase();
 let setStars = () => {}, lookSky = () => {};
-import('./sky.js?v=92').then(async (K) => {
-  const D = await K.load('sky.json?v=92'), cv = $('sk'), g = cv.getContext('2d'), N = D.m.length, PI = Math.PI; let k = 0, k1 = 0, raf = 0, az = K.AZ0, alt = 0, altTo = .7, azTo = null, vx = 0, vy = 0, last = 0, held = false, E = null, pl = [], plAt = 0, opa = 0, drawnKey = '', n = 0;
+import('./sky.js?v=93').then(async (K) => {
+  const D = await K.load('sky.json?v=93'), cv = $('sk'), g = cv.getContext('2d'), N = D.m.length, PI = Math.PI; let k = 0, k1 = 0, raf = 0, az = K.AZ0, alt = 0, altTo = .7, azTo = null, vx = 0, vy = 0, last = 0, held = false, E = null, pl = [], plAt = 0, opa = 0, drawnKey = '', n = 0;
   /* soft round glows, drawn once and stamped */
   const dot = (stops) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); stops.forEach(([a, b]) => q.addColorStop(a, b)); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return c; }, rgbA = (c, a) => `rgba(${c.map((v) => R(v * 255)).join()},${a})`;
   const TINT = [[.74, .84, 1], [1, .98, .95], [1, .86, .70]], spr = TINT.map((c) => dot([[0, '#fff'], [.16, rgbA(c.map((v) => v * .5 + .5), .95)], [.34, rgbA(c, .30)], [1, rgbA(c, 0)]])), fog = [[.46, .56, .92], [.80, .72, .82], [1, .82, .66]].map((c) => dot([[0, rgbA(c, 1)], [.5, rgbA(c, .38)], [1, rgbA(c, 0)]])), hue1 = Array.from({ length: N }, (_, i) => D.c[i * 3] < .95 ? 0 : D.c[i * 3 + 2] > .84 ? 1 : 2), css1 = TINT.map((c) => rgbA(c, 1));
@@ -1460,7 +1459,7 @@ function drawWk() { $('gtk').hidden = true;
 }
 function weekPace(t) {
   const n = Math.floor(t / 24), d = W.D0 + n, h = t % 24, [sr, ss] = W.sun[d] || [7, 18], i = d * 24 + Math.floor(h), g = new Date(parse(W.daily.time[d])), m = g.getUTCMonth(), q = g.getUTCDate();
-  if (m === 11 && q === 31 && h >= 23) return 6; if (m === 0 && q === 1 && h < 1) return 7; if (m === 6 && q === 4 && h > ss + .7 && h < 23) return 2.6; if (h > ss + .6 && h < ss + 2.6 && days.some((x) => x.m === m && x.d === q)) return 2.4;
+  if (m === 11 && q === 31 && h >= 23) return 6; if (m === 0 && q === 1 && h < 1) return 7; if (m === 6 && q === 4 && h > ss + .7 && h < 23) return 2.6; if (h > ss + .6 && h < ss + 2.6 && onDay(m, q).length) return 2.4;
   if (h < sr - 1 || h > ss + 2.6) return .22; const k = wet(i) ? wetKind(i) : ''; return (k === 'storm' ? 1.6 : k ? 1.3 : 1) * (h > ss - .8 && h < ss + 1 ? 1.35 : 1);
 }
 function playWeek() {
@@ -1534,20 +1533,19 @@ function newYearShow() {
   const go2 = () => countTo(Date.now() + 10400, (n) => { world?.fest({ theme: 'gold', text: '', drop: 1 - n / 10, fire: .12 }); }, () => { preview(0, 1, .02); cheer(y); }); if (quietMo.matches) go2(); else clear0 = setTimeout(go2, 1500);
 }
 const say = (t) => { $('msg').textContent = t; };
-import('./extras.js?v=92').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
+import('./extras.js?v=93').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
 /* phones only let sound start from a touch, so when it's on, the first touch wakes it */
 let armed = false; function armSound() { if (armed || !X) return; armed = true; const f = () => { if (!store.get('sound')) return; if (!snd) { try { snd = X.sound(); } catch { return; } snd.set(air2); snd.live(view === 'today' && !document.hidden); snd.on(true); } snd.wake(); }; for (const t of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(t, f, { passive: true }); }
 let big = !!store.get('big'); const drawBig = () => { document.documentElement.classList.toggle('xl', big); all('#xtext button').forEach((b) => b.setAttribute('aria-checked', !!+b.dataset.s === big)); }; drawBig();
 $('xtext').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; big = !!+b.dataset.s; store.set('big', big ? 1 : 0); drawBig(); $('walk').dataset.k = ''; render(); fit(); };
 $('xall').onclick = () => { store.set('all3', store.get('all3') ? 0 : 1); store.set('lean', 0); drawExtras(); };
-const drawExtras = () => { $('xallr').hidden = Math.min(screen.width, screen.height) >= 600 || guest; $('xall').setAttribute('aria-checked', !!store.get('all3')); $('xsound').setAttribute('aria-checked', !!store.get('sound')); all('#xopen button').forEach((b) => { b.setAttribute('aria-checked', b.dataset.o === how); }); $('xtra').hidden = $('xspec').hidden = $('xgrow').hidden = $('xfun').hidden = $('xtrad').hidden = !places.length || $('app').classList.contains('flat'); drawDays(); };
+const drawExtras = () => { $('xallr').hidden = Math.min(screen.width, screen.height) >= 600 || guest; $('xall').setAttribute('aria-checked', !!store.get('all3')); $('xsound').setAttribute('aria-checked', !!store.get('sound')); all('#xopen button').forEach((b) => { b.setAttribute('aria-checked', b.dataset.o === how); }); $('xtra').hidden = $('xhol').hidden = $('xgrow').hidden = $('xfun').hidden = $('xtrad').hidden = !places.length || $('app').classList.contains('flat'); drawDays(); };
 /* your own days, kept on this phone, and the ones everyone gets */
 function drawDays() {
   const row = (t, sub, go, rm) => `<div class="row"><span>${t}<small>${sub}</small></span><span class="acts"><button data-see="${go}">See it</button>${rm == null ? '' : `<button class="rm" data-rm="${rm}" aria-label="Remove ${t}">Remove</button>`}</span></div>`;
-  $('xdays').innerHTML = days.map((x, i) => row(isLove(x) ? 'Anniversary' : `${esc(x.n) || (isKid(x) ? 'Our daughter' : 'Birthday')}${x.n || isKid(x) ? '’s birthday' : ''}`, isKid(x) ? `${MO[x.m]} ${x.d}, ${x.y}. ${ageSay(today0())}` : `${MO[x.m]} ${x.d}`, i, i)).join('') + row('New Year’s Eve', 'Countdown, a peach drop and fireworks', 'ny') + row('Fourth of July', 'Fireworks after dark', 'july') + row('Severe weather', 'A dark, windy sky during a real storm or tornado warning', 'storm');
-  $('lcopy').hidden = !days.length;
+  $('xdays').innerHTML = row('New Year’s Eve', 'Countdown, a peach drop and fireworks', 'ny') + row('Fourth of July', 'Fireworks after dark', 'july') + row('Severe weather', 'A dark, windy sky during a real storm or tornado warning', 'storm');
   const k = days.find(isKid), a = k && ageOn(today0()), nm = k?.n || 'She', nx = !k ? '' : a < 1 ? `${nm} climbs out of the stroller on ${MO[k.m]} ${k.d}, her first birthday.` : a < 3 ? `${nm} walks between you now. At 3 she’ll run ahead.` : a < 6 ? `${nm} runs ahead of you now. At 6 she gets a bike.` : a < 10 ? `${nm} rides her bike now. At 10 she gets a scooter.` : `${nm} rides her scooter ahead of you now.`;
-  $('gsay').textContent = k ? nx + ' Pick an age to see her:' : 'Add your daughter’s birthday above, and she’ll grow up on the block along with her. Pick an age to see her:';
+  $('gsay').textContent = k ? nx + ' Pick an age to see her:' : 'Add your daughter’s birthday in Special days, and she’ll grow up on the block along with her. Pick an age to see her:';
   $('ages').innerHTML = Object.keys(AGES).map((n) => `<button data-age="${n}" aria-label="See her at age ${n}">${n}</button>`).join('');
   $('xouts').innerHTML = Object.entries(FUN).map(([k2, x]) => row(x.row, x.sub, k2)).join('');
   const when = (ms) => { const d = new Date(ms - DAY); return `Starts the evening of ${MO[d.getUTCMonth()]} ${d.getUTCDate()}`; };
@@ -1563,20 +1561,9 @@ $('xfeasts').onclick = (e) => {
   if (k === 'shabbat') return see(t + ((5 - new Date(t).getUTCDay() + 7) % 7) * DAY, dusk(.7)); const f = nextFeast(k); if (k === 'rosh') see(f, 15); else if (k === 'purim') see(f, 14); else if (k === 'hanukkah') see(f + 3 * DAY, dusk(1.2)); else see(f - DAY, dusk(.8));
 };
 $('xdays').onclick = (e) => {
-  const b = e.target.closest('button'); if (!b || !W) return; if (b.dataset.rm) { days.splice(+b.dataset.rm, 1); store.set('days', days); $('lmsg').textContent = ''; drawDays(); drawToday(); return; }
+  const b = e.target.closest('button'); if (!b || !W) return; 
   const k = b.dataset.see; sheet('places', false); if (k === 'ny') return newYearShow(); if (k === 'july') return preview(6, 4, 21.6); if (k === 'storm') { const d = new Date(parse(W.daily.time[W.D0])); return preview(d.getUTCMonth(), d.getUTCDate(), 15, { storm: true }); }
-  const x = days[+k]; preview(x.m, x.d, 11);
 };
-$('dmon').innerHTML = MO.map((m, i) => `<option value="${i}">${m}</option>`).join('');
-const fillDays = () => { const n = new Date(Date.UTC(2024, +$('dmon').value + 1, 0)).getUTCDate(), v = Math.min(+$('dday').value || 1, n); $('dday').innerHTML = Array.from({ length: n }, (_, i) => `<option>${i + 1}</option>`).join(''); $('dday').value = v; }; fillDays(); $('dmon').onchange = fillDays;
-$('dkind').onchange = () => { const k = $('dkind').value; $('dname').hidden = k === 'love'; $('dname').placeholder = k === 'kid' ? 'Her name' : 'Whose birthday?'; $('dname').setAttribute('aria-label', $('dname').placeholder); $('dyear').hidden = k !== 'kid'; $('derr').textContent = ''; };
-{ const y = new Date().getFullYear(); $('dyear').innerHTML = Array.from({ length: 18 }, (_, i) => `<option>${y - i}</option>`).join(''); }
-$('dform').onsubmit = (e) => { e.preventDefault(); const k = $('dkind').value, kid = k === 'kid' ? { y: +$('dyear').value } : {}; if (kid.y && Date.UTC(kid.y, +$('dmon').value, +$('dday').value) > today0()) { $('derr').textContent = 'That date hasn’t happened yet. Check the year.'; return; } $('derr').textContent = ''; days = days.filter((x) => !(k === 'love' && isLove(x)) && !(k === 'kid' && isKid(x))); days.push({ k, n: k === 'love' ? '' : $('dname').value.trim(), m: +$('dmon').value, d: +$('dday').value, ...kid }); if (!store.set('days', days)) $('derr').textContent = 'This browser isn’t letting the app save, so this day will be gone when you close it. A private tab can do that.'; navigator.storage?.persist?.().catch(() => {}); $('lmsg').textContent = ''; $('dname').value = ''; $('dname').blur(); drawDays(); if (W) drawToday(); $('xdays').firstElementChild.scrollIntoView({ block: 'center', behavior: quietMo.matches ? 'auto' : 'smooth' }); };
-const linkSay = (t) => { $('lmsg').textContent = t; };
-const linkIn = (t) => { const l = unpack(t); if (!l || !l.d.length) return false; const ok = takeIn(l); $('lbox').hidden = true; $('lbox').value = ''; drawDays(); if (W) drawToday(); linkSay(!ok ? 'Your days are here for now, but this browser isn’t letting the app save them. A private tab can do that.' : l.d.length === 1 ? 'Added 1 day. It’s saved here now.' : `Added ${l.d.length} days. They’re saved here now.`); return true; };
-$('lcopy').onclick = async () => { const t = myLink(); $('lbox').hidden = true; try { await navigator.clipboard.writeText(t); linkSay('Copied. On the other copy, tap Paste my link. On another phone, open the link and add it to the Home Screen.'); } catch { $('lbox').hidden = false; $('lbox').value = t; $('lbox').focus(); $('lbox').select(); linkSay('Copy the link from the box above.'); } };
-$('lpaste').onclick = async () => { linkSay(''); let t = null; try { t = await navigator.clipboard.readText(); } catch {} if (t != null && linkIn(t)) return; $('lbox').hidden = false; $('lbox').value = ''; $('lbox').placeholder = 'Paste your link here'; $('lbox').focus(); linkSay(t ? 'What you copied isn’t your link. On the copy that has your days, tap Copy my link, then paste it here.' : 'Press and hold the box above, then tap Paste.'); };
-$('lbox').oninput = () => { const t = $('lbox').value.trim(); if (t && t !== myLink() && !linkIn(t)) linkSay('That isn’t your link. On the copy that has your days, tap Copy my link, then paste it here.'); };
 $('xsound').onclick = () => { const v = !store.get('sound'); store.set('sound', v); drawExtras(); if (v) { armSound(); if (snd) snd.on(true); } else snd?.on(false); };
 $('xopen').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; how = b.dataset.o; store.set('open', how); drawExtras(); };
 $('xplay').onclick = () => { sheet('places', false); vd = 0; pv = null; scrub = null; go('today'); if (W) drawToday(); if (quietMo.matches) return; openShow(); };
@@ -1827,7 +1814,7 @@ $('rplay').onclick = () => play(!$('rplay').dataset.on);
 $('rs').oninput = (e) => { play(false); frame(+e.target.value); };
 
 /* open instantly from the saved copy, then move to a newer version as soon as it's here: right away if nothing has been touched yet, or with one tap */
-const VER = 92;
+const VER = 93;
 if (!SAMPLE && 'serviceWorker' in navigator && location.protocol === 'https:') {
   const born = Date.now(); let ready = 0, asking = false, touched = false;
   const busy = () => away || TWO.busy() || (guest && !parked()) || skyUp || counting || opening || playing || wk || pv || zoomed || scrub != null || all('.sheet').some((x) => !x.hidden);
