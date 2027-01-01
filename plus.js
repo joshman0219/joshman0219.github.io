@@ -107,7 +107,7 @@ window.PLUS = (() => {
 .pform{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.pform .w{grid-column:1/-1}.pform select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%23101b3f' stroke-width='2.200' stroke-linecap='round'%3E%3Cpath d='M2 2l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center}.pfam li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}.pact{display:flex;flex:none;margin-right:-4px}.pfam li button{flex:none;height:44px;padding:0 8px;border:0;background:none;color:#d5dcf2;font:inherit;cursor:pointer}.pmsg{min-height:1.4em;margin-top:10px!important;color:#ffd79a!important}
 #ptrip{display:flex;align-items:center;gap:11px;width:100%;min-height:54px;margin-top:10px;padding:8px 16px;border:0;border-radius:18px;background:#101b3f;color:#fff;font:inherit;font-weight:600;font-size:calc(17px*var(--k,1));cursor:pointer;text-align:left}#ptrip svg:last-child{margin-left:auto}#ptrip svg:first-child{color:#ffc163}
 @media(min-width:760px){.psheet header{padding-top:calc(var(--psat,0px) + 30px)}.psheet>.in{max-width:660px}.pgraph{padding-top:14px}}
-@media(max-width:374px){.pchips button{font-size:15px}.tcols strong{font-size:22px}.tcols small{font-size:13.500px}.tdays>*{font-size:15px;gap:4px}}`;
+@media(max-width:410px){.xl #grid small.x3 .an{display:none}}@media(max-width:374px){.pchips button{font-size:15px}.tcols strong{font-size:22px}.tcols small{font-size:13.500px}.tdays>*{font-size:15px;gap:4px}}`;
   { const s = document.createElement('style'); s.id = 'pluscss'; s.textContent = css; document.head.append(s); }
 
   /* ---------- a sheet of its own, over whatever is on screen ---------- */
