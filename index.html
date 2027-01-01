@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#101b3f">
 <link rel="apple-touch-icon" sizes="180x180" href="airport-icon-180.png">
 <link rel="icon" href="airport-icon.png">
-<link rel="modulepreload" href="world.js?v=85"><link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="world.js?v=86"><link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600&display=swap">
 <style>
 :root{--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--k:1;color-scheme:dark;--ink:#101b3f;--soft:#d5dcf2;--g:22px;--top:calc(var(--sat) + 10px)}
@@ -203,7 +203,8 @@ iframe.sky2{position:absolute;top:0;left:0;width:100%;height:calc(100% + var(--x
 <div id="look" data-new inert><h1 id="lh">Tonight’s sky</h1><p id="lp" role="status"></p><div id="lb"><button id="llines" aria-pressed="true">Constellations</button><button id="ldone">Back to the block</button></div></div><div id="tip" role="status"></div><div id="count" role="status" aria-live="polite"></div><button id="skip">Tap to skip</button>
 <div id="note" role="status" hidden></div>
 <div id="ztop" inert><b id="ztime"></b><span id="ztemp"></span></div>
-<div id="zbar" inert><button id="zplay"></button><button id="znext" hidden></button><button id="zout">Zoom out</button></div></div>
+<div id="zgame" hidden><b class="h">ATL <i id="zga"></i></b><b class="v">VIS <i id="zgb"></i></b><span id="zgc"></span><span id="zgd"></span></div>
+<div id="zbar" inert><button id="zplay"></button><button id="zstad">Game</button><button id="znext" hidden></button><button id="zout">Zoom out</button></div></div>
 <div class="pane" id="two"><header><h2 id="story"></h2><button id="up" aria-label="Back up"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></header><div id="strip"></div><div class="facts" id="facts"></div><button class="pbtn" id="gtk2">Shabbos, house watch, trips</button></div></div>
 </section>
 
@@ -314,6 +315,7 @@ iframe.sky2{position:absolute;top:0;left:0;width:100%;height:calc(100% + var(--x
 #note{position:absolute;z-index:9;left:50%;bottom:calc(var(--sab) + 96px);transform:translateX(-50%);padding:13px 20px;border-radius:24px;background:#fff;color:var(--ink);font-weight:600;font-size:calc(16px*var(--k));white-space:nowrap;box-shadow:0 6px 24px rgba(16,27,63,.3)}#note{cursor:pointer}#note[hidden]{display:none}
 #dform p{margin:2px 0 0;color:#ffb4a8}#dform p:empty{display:none}#dform [hidden]{display:none}
 #znext[hidden]{display:none}
+#zgame{position:fixed;z-index:4;top:calc(var(--top) + 2px);left:50%;transform:translateX(-50%);display:flex;align-items:stretch;height:40px;border-radius:12px;overflow:hidden;background:rgba(14,16,22,.92);color:#fff;font-size:calc(15px*var(--k));font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}#zgame[hidden]{display:none}#zgame>*{display:flex;align-items:center;gap:8px;padding:0 11px;font-style:normal}#zgame i{font-style:normal;font-size:1.25em}#zgame .h{background:#a81c2a}#zgame .v{background:#2a4f8f}#zgame b.has::after{content:"";width:6px;height:6px;border-radius:3px;background:#ffd35a}#zgd{background:rgba(255,255,255,.12)}#zgd:empty{display:none}#zgd.big{background:#ffc62e;color:#14161c;font-weight:700}#zout{margin-left:auto}.ingame #ztop,.ingame #zplay,.ingame #znext{display:none!important}
 #dform{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}#dform .w{grid-column:1/-1}#dform select,#dform input{font:inherit;appearance:none;-webkit-appearance:none;width:100%;height:50px;border:0;border-radius:14px;padding:0 16px;background:#fff;color:var(--ink);font-size:calc(17px*var(--k))}
 #dform select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%23101b3f' stroke-width='2.200' stroke-linecap='round'%3E%3Cpath d='M2 2l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center}
 .xtra p{font-size:calc(14px*var(--k));line-height:1.35;color:var(--soft);margin-top:10px}.xtra h2+p{margin:0 0 4px}
@@ -383,7 +385,7 @@ iframe.sky2{position:absolute;top:0;left:0;width:100%;height:calc(100% + var(--x
 </div>
 
 <div id="inset" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)"></div><div id="cloud2" aria-hidden="true"></div><div id="cloudt" role="status"></div><div id="cloudb" aria-hidden="true"><i></i></div><div id="tip2" role="status"></div><div id="pickw" role="dialog" aria-label="Choose a place"><div><div class="cards2 n3" id="pc"></div><div id="pmore"></div></div></div>
-<script src="plus.js?v=85"></script>
+<script src="plus.js?v=86"></script>
 <script>
 {
 const $ = (id) => document.getElementById(id), all = (s, r = document) => [...r.querySelectorAll(s)];
@@ -945,6 +947,9 @@ const SEASON = {
 const heb = (() => { try { const f = new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric', month: 'long', timeZone: 'UTC' }); f.format(0); return f; } catch { return null; } })(), hanCache = {};
 function sinceFirstEve(t) { const k = Math.floor(t / 864e5); if (!(k in hanCache)) { let o = -1; if (heb) for (let i = 0; i < 9; i++) if (/24 Kislev|Kislev 24/.test(heb.format((k - i) * 864e5 + 432e5))) { o = i; break; } hanCache[k] = o; } return hanCache[k]; }
 /* on the eight nights the menorah shows the right count, lit at sunset. The blue and white lights, the menorah and the dreidel are out only while it is Hanukkah: from sunset on the first night to sunset on the eighth day */
+/* the lights on King and Queen: [King, Queen], one pair a day in turn */
+const CROWNS = { xmas: [['#ff2a2a', '#1fbf4a'], ['#1fbf4a', '#ff2a2a']], hanukkah: [['#3f7bff', '#ffffff'], ['#ffffff', '#3f7bff']], valentine: [['#ff4f8a', '#ff2a4a'], ['#ff2a4a', '#ff4f8a']], stpat: [['#1fd05a', '#1fd05a'], ['#ffffff', '#1fd05a']], july: [['#ff3030', '#3f6bff'], ['#ffffff', '#ff3030'], ['#3f6bff', '#ffffff']], halloween: [['#ff7a1a', '#8a3cff'], ['#8a3cff', '#ff7a1a']], pink: [['#ff6fae', '#ff6fae'], ['#ffffff', '#ff6fae']], gold: [['#ffd35a', '#ffd35a']] };
+function crownColors(h, ss) { const ms = W ? dayMs() : Date.now() - new Date().getTimezoneOffset() * 6e4, q = new Date(ms), m = q.getUTCMonth() + 1, d = q.getUTCDate(), is = (a, b, c) => m === a && d >= b && d <= c, k = hanukkah(h, ss) ? 'hanukkah' : is(12, 31, 31) || is(1, 1, 1) ? 'gold' : is(12, 1, 26) ? 'xmas' : is(2, 12, 14) ? 'valentine' : is(3, 16, 17) ? 'stpat' : is(7, 2, 4) || is(11, 11, 11) ? 'july' : is(10, 24, 31) ? 'halloween' : is(10, 1, 23) ? 'pink' : ''; return k ? CROWNS[k][Math.floor(ms / 864e5) % CROWNS[k].length] : ['#ffffff', '#ffffff']; }
 function candles(h, ss) { const o = sinceFirstEve(W ? dayMs() : Date.now()); if (o < 0) return 8; return Math.min(8, o + (h >= ss ? 1 : 0)); }
 function hanukkah(h, ss) { const o = sinceFirstEve(W ? dayMs() : Date.now()); return (o > 0 && o < 8) || (o === 0 && h >= ss) || (o === 8 && h < ss); }
 function season(h, ss) {
@@ -1048,6 +1053,10 @@ function preview(m, d, h, o = {}) {
 }
 const AGES = { 1: 'First steps, holding both your hands.', 2: 'One, two, three, wheee!', 4: 'Running ahead, then waiting for you.', 7: 'Off on her own bike.', 10: 'On her scooter, a step ahead of you.' }, ageName = (n) => `${days.find(isKid)?.n || 'Age'} ${days.find(isKid)?.n ? 'at ' : ''}${n}`;
 /* round to the back of the house, where the towers make way for the yard */
+/* the stadium: in through the roof, and along with the ball. The score sits at the top while the game is on */
+let gameT = 0; const toGame = () => { if (!world?.toGame) return; stopDay(true); zoomUi(true); world.toGame(); clearInterval(gameT); gameT = setInterval(gameBug, 200); gameBug(); };
+function gameBug() { const on = world?.gameOn?.() || 0, b = on && world.board(); $('app').classList.toggle('ingame', !!on); $('zgame').hidden = !b; $('zstad').hidden = on === 1 || !!pv?.age; $('zstad').textContent = on === 2 ? 'Follow the ball' : 'Game'; if (!on) { clearInterval(gameT); gameT = 0; zlabel(); return; } if (!b) return;
+  const t = Math.max(0, Math.ceil(b.clk)), nth = ['', '1st', '2nd', '3rd', '4th'][b.dn] || '', put = (i, v) => { if ($(i).textContent !== v) $(i).textContent = v; }; put('zga', String(b.home)); put('zgb', String(b.away)); put('zgc', `${b.q > 4 ? 'OT' : 'Q' + b.q}  ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`); put('zgd', b.td ? 'Touchdown!' : b.kind === 'kick' ? 'Kickoff' : b.kind === 'xp' ? 'Extra point' : b.kind === 'fg' ? 'Field goal' : nth ? `${nth} & ${b.dist === 'GOAL' ? 'goal' : b.dist}` : ''); $('zgd').classList.toggle('big', !!b.td); $('zgame').children[0].classList.toggle('has', b.off === 0); $('zgame').children[1].classList.toggle('has', b.off === 1); }
 const toYard = () => { zoomUi(true); world?.toYard(); zlabel(); };
 function walkWith(fresh) { zoomUi(true); world?.follow(9.5, fresh); zlabel(); }
 function seeAge(n) { if (pv?.age) { pv.age = n; drawToday(); world?.joy(); zlabel(); } else preview(4, 15, 11, { age: n }); }
@@ -1106,7 +1115,7 @@ function scene(h, live) {
   if (!$('app').classList.contains('flat')) {
     const night = ph < 7 ? clamp((7.3 - ph) / 1.5) : clamp((ph - 16.3) / 1.5), ws = Math.max(bad > 1 ? 30 : 0, pv ? pv.wind : W ? (live ? W.current.wind_speed_10m : lerpH('wind_speed_10m', h)) : 6), fz = festive(h, ss), T = !W ? 99 : pv ? pvT(h) : live ? W.current.temperature_2m ?? 0 : lerpH('temperature_2m', h); hue = bad;
     $('app').dataset.sky = JSON.stringify([rgb(c.top), rgb(c.mid), rgb(c.low), rgb(c.ridgeA), rgb(c.ridgeB)]); paintSky(ph, Math.max(gloom, clamp(snow) * .9), night, cl);
-    const leaveYard = zoomed && !lawn && world?.behind(); world?.brisk?.(!live && !pv); world?.set({ sun: clamp((h - sr) / (ss - sr)), night, cloud: cl, gloom, rain, snow: clamp(snow), settled, fog: c0 === 45 || c0 === 48 ? 1 : 0, storm: bolt, wet: Math.max(clamp(rain * 2.5), puddle * .5), puddle, fun, lawn, wind: clamp((ws ?? 6) / 24, .12, 1), season: sn.name, lights: sn.lights, candles: candles(h, ss), warm: T > 58 }); { const c = fz?.drop != null || (wk && wkDrop()) ? 40 : 0; if (c !== peachRoom) { peachRoom = c; fit(); } } world?.fest(fz ? { theme: fz.theme, text: fz.text, drop: fz.drop, fire: bad ? 0 : fz.fire } : { theme: '', text: '', drop: null, fire: 0 }); world?.storm(bad > 1 ? 1 : 0, bad === 3); { const o = tradition(h, ss); world?.rite(o.candles && !pv?.storm, o.yard, o.candles && !pv?.storm && new Date(dayMs()).getUTCDay() === 5); world?.wear(o.feast?.id === 'purim' ? 3 : fz?.kid ? 1 : 0); world?.grow(pv?.age ?? (W ? ageOn(dayMs()) : null)); } setStars(h, night, cl); moonAt(h, night, cl, gloom);
+    const leaveYard = zoomed && !lawn && world?.behind(); world?.brisk?.(!live && !pv); world?.set({ sun: clamp((h - sr) / (ss - sr)), night, cloud: cl, gloom, rain, snow: clamp(snow), settled, fog: c0 === 45 || c0 === 48 ? 1 : 0, storm: bolt, wet: Math.max(clamp(rain * 2.5), puddle * .5), puddle, fun, lawn, wind: clamp((ws ?? 6) / 24, .12, 1), season: sn.name, lights: sn.lights, candles: candles(h, ss), warm: T > 58 }); { const c = fz?.drop != null || (wk && wkDrop()) ? 40 : 0; if (c !== peachRoom) { peachRoom = c; fit(); } } world?.crowns?.(...crownColors(h, ss)); world?.fest(fz ? { theme: fz.theme, text: fz.text, drop: fz.drop, fire: bad ? 0 : fz.fire } : { theme: '', text: '', drop: null, fire: 0 }); world?.storm(bad > 1 ? 1 : 0, bad === 3); { const o = tradition(h, ss); world?.rite(o.candles && !pv?.storm, o.yard, o.candles && !pv?.storm && new Date(dayMs()).getUTCDay() === 5); world?.wear(o.feast?.id === 'purim' ? 3 : fz?.kid ? 1 : 0); world?.grow(pv?.age ?? (W ? ageOn(dayMs()) : null)); } setStars(h, night, cl); moonAt(h, night, cl, gloom);
     air2 = { rain, snow: clamp(snow), wind: clamp((ws ?? 6) / 30), storm: bolt, night, season: sn.name, warm: T > 58 }; snd?.set(air2); if (leaveYard) zoomOut();
     $('world').setAttribute('aria-label', `A small block of Atlanta: ${W ? word(c0, night < .5).toLowerCase() : 'loading'}, ${night > .5 ? 'night' : 'day'}`); return;
   }
@@ -1262,7 +1271,7 @@ document.addEventListener('keydown', (e) => { if (opening && ['Escape', 'Enter',
 if (due()) { waiting = true; $('app').classList.add('opening', 'hush'); setTimeout(() => { if (waiting) { reveal(); world?.intro(); alive(); } }, 9e3); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { leftAt = Date.now(); return; } if (world && !away && !opening && view === 'today' && !vd && !pv && all('.sheet').every((x) => x.hidden) && due() && (how === 'day' || Date.now() - leftAt > 6e4)) openShow(); });
 const flat = () => { world = null; reveal(); $('app').classList.add('flat'); $('two').style.background = 'var(--ground)'; for (const v of ['--tf', '--bf', '--bi', '--tp', '--bp', '--rule']) $('app').style.removeProperty(v); if (W) drawToday(); else scene(12, 1); };
-import('./world.js?v=85').then(async (m) => { world = await m.createWorld($('world'), { gentle: () => { try { return window.frameElement?.dataset.quiet || ''; } catch { return ''; } } }); window.wd3 = world; world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); world.onpong((n) => { if (!document.hidden) snd?.hit(n); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (guest) { reveal(); await world.warm(); up2 = true; alive(); return; } if (!waiting) { world.intro(); alive(); return; } await world.warm(); const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
+import('./world.js?v=86').then(async (m) => { world = await m.createWorld($('world'), { gentle: () => { try { return window.frameElement?.dataset.quiet || ''; } catch { return ''; } } }); window.wd3 = world; world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); world.onpong((n) => { if (!document.hidden) snd?.hit(n); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (guest) { reveal(); await world.warm(); up2 = true; alive(); return; } if (!waiting) { world.intro(); alive(); return; } await world.warm(); const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
 /* touch: one finger turns the block; pinch or double tap zooms in, then one finger moves around and a twist turns it */
 let zoomed = false;
 function zoomUi(on) {
@@ -1271,13 +1280,13 @@ function zoomUi(on) {
   for (const el of [all('.now')[0], $('dock'), $('nav')]) el.inert = on; $('zbar').inert = $('ztop').inert = !on; if (on) $('snap').scrollTop = 0;
 }
 const zoomOut = () => { zoomUi(false); zlabel(); world?.zoomTo(1); world?.face(); };
-$('zout').onclick = zoomOut; $('yard').onclick = () => { stopDay(true); toYard(); }; $('zplay').onclick = () => $('play').click();
-function zlabel() { const a = pv?.age, k = Object.keys(AGES).map(Number), n = a && k[(k.indexOf(a) + 1) % k.length]; $('ztime').textContent = a ? ageName(a) : pv?.spot || wk ? $('place').textContent + (wk?.held ? ', ' + $('time').textContent : '') : $('time').textContent; $('ztemp').textContent = a || pv?.spot ? '' : $('temp').textContent; $('ztemp').hidden = !!(a || pv?.spot); $('zplay').hidden = !!a; $('znext').hidden = !a; if (a) $('znext').textContent = `See age ${n}`; }
+$('zout').onclick = zoomOut; $('zstad').onclick = toGame; $('yard').onclick = () => { stopDay(true); toYard(); }; $('zplay').onclick = () => $('play').click();
+function zlabel() { const a = pv?.age, k = Object.keys(AGES).map(Number), n = a && k[(k.indexOf(a) + 1) % k.length]; $('ztime').textContent = a ? ageName(a) : pv?.spot || wk ? $('place').textContent + (wk?.held ? ', ' + $('time').textContent : '') : $('time').textContent; $('ztemp').textContent = a || pv?.spot ? '' : $('temp').textContent; $('ztemp').hidden = !!(a || pv?.spot); $('zplay').hidden = !!a; $('znext').hidden = !a; if (!gameT) { $('zstad').hidden = !!a || !world?.toGame; $('zstad').textContent = 'Game'; } if (a) $('znext').textContent = `See age ${n}`; }
 $('znext').onclick = () => { const k = Object.keys(AGES).map(Number); seeAge(k[(k.indexOf(pv.age) + 1) % k.length]); };
 new MutationObserver(zlabel).observe($('one').querySelector('.dock'), { childList: true, characterData: true, subtree: true });
 {
   let tt = 0, tip0 = 0; const c = $('world'), touched = (x, y) => {
-    const n = world?.poke(x, y); if (n) return snd?.hit(n); if (!moonSpot || zoomed || Math.hypot(x - moonSpot.x, y - moonSpot.y) > 40) return;
+    const n = world?.poke(x, y); if (n === 'stadium') { if (!world.gameOn()) toGame(); return; } if (n) return snd?.hit(n); if (!moonSpot || zoomed || Math.hypot(x - moonSpot.x, y - moonSpot.y) > 40) return;
     const t = $('tip'), m = moonSpot.m, nm = X.moonName(m); t.textContent = /Full|New/.test(nm) ? nm : `${nm}, ${R(m.lit * 100)}% lit`; t.style.right = '16px'; t.style.top = moonSpot.y + 32 + 'px'; t.classList.add('on'); clearTimeout(tip0); tip0 = setTimeout(() => t.classList.remove('on'), 2600);
   };
   const pts = new Map(); let p = null, tap = 0, tx = 0, ty = 0, g = null, turned = 0, twist = false;
@@ -1322,8 +1331,8 @@ function starsTonight() {
 }
 const Sky = { on: false }, WAY = ['North', 'Northeast', 'East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest'], wayOf = (az) => WAY[Math.round(((az % 360) + 360) % 360 / 45) % 8].toLowerCase();
 let setStars = () => {}, lookSky = () => {};
-import('./sky.js?v=85').then(async (K) => {
-  const D = await K.load('sky.json?v=85'), cv = $('sk'), g = cv.getContext('2d'), N = D.m.length, PI = Math.PI; let k = 0, k1 = 0, raf = 0, az = K.AZ0, alt = 0, altTo = .7, azTo = null, vx = 0, vy = 0, last = 0, held = false, E = null, pl = [], plAt = 0, opa = 0, drawnKey = '', n = 0;
+import('./sky.js?v=86').then(async (K) => {
+  const D = await K.load('sky.json?v=86'), cv = $('sk'), g = cv.getContext('2d'), N = D.m.length, PI = Math.PI; let k = 0, k1 = 0, raf = 0, az = K.AZ0, alt = 0, altTo = .7, azTo = null, vx = 0, vy = 0, last = 0, held = false, E = null, pl = [], plAt = 0, opa = 0, drawnKey = '', n = 0;
   /* soft round glows, drawn once and stamped */
   const dot = (stops) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); stops.forEach(([a, b]) => q.addColorStop(a, b)); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return c; }, rgbA = (c, a) => `rgba(${c.map((v) => R(v * 255)).join()},${a})`;
   const TINT = [[.74, .84, 1], [1, .98, .95], [1, .86, .70]], spr = TINT.map((c) => dot([[0, '#fff'], [.16, rgbA(c.map((v) => v * .5 + .5), .95)], [.34, rgbA(c, .30)], [1, rgbA(c, 0)]])), fog = [[.46, .56, .92], [.80, .72, .82], [1, .82, .66]].map((c) => dot([[0, rgbA(c, 1)], [.5, rgbA(c, .38)], [1, rgbA(c, 0)]])), hue1 = Array.from({ length: N }, (_, i) => D.c[i * 3] < .95 ? 0 : D.c[i * 3 + 2] > .84 ? 1 : 2), css1 = TINT.map((c) => rgbA(c, 1));
@@ -1482,7 +1491,7 @@ function newYearShow() {
   const go2 = () => countTo(Date.now() + 10400, (n) => { world?.fest({ theme: 'gold', text: '', drop: 1 - n / 10, fire: .12 }); }, () => { preview(0, 1, .02); cheer(y); }); if (quietMo.matches) go2(); else clear0 = setTimeout(go2, 1500);
 }
 const say = (t) => { $('msg').textContent = t; };
-import('./extras.js?v=85').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
+import('./extras.js?v=86').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
 /* phones only let sound start from a touch, so when it's on, the first touch wakes it */
 let armed = false; function armSound() { if (armed || !X) return; armed = true; const f = () => { if (!store.get('sound')) return; if (!snd) { try { snd = X.sound(); } catch { return; } snd.set(air2); snd.live(view === 'today' && !document.hidden); snd.on(true); } snd.wake(); }; for (const t of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(t, f, { passive: true }); }
 let big = !!store.get('big'); const drawBig = () => { document.documentElement.classList.toggle('xl', big); all('#xtext button').forEach((b) => b.setAttribute('aria-checked', !!+b.dataset.s === big)); }; drawBig();
@@ -1774,7 +1783,7 @@ $('rplay').onclick = () => play(!$('rplay').dataset.on);
 $('rs').oninput = (e) => { play(false); frame(+e.target.value); };
 
 /* open instantly from the saved copy, then move to a newer version as soon as it's here: right away if nothing has been touched yet, or with one tap */
-const VER = 85;
+const VER = 86;
 if (!SAMPLE && 'serviceWorker' in navigator && location.protocol === 'https:') {
   const born = Date.now(); let ready = 0, asking = false, touched = false;
   const busy = () => away || TWO.busy() || (guest && !parked()) || skyUp || counting || opening || playing || wk || pv || zoomed || scrub != null || all('.sheet').some((x) => !x.hidden);
