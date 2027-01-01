@@ -78,6 +78,8 @@ function lightAt(now, p, kind) {
   const sky = slot === "night" ? (gloom ? "wetNight" : "night") : slot === "day" ? kind : slot
   let s = slot, k = slot === "day" || slot === "night" ? kind : "clear"; if (season === "summer" && k === "snow") k = "rain"
   if (p.id !== "atl") { if (s === "dawn") s = "gold"; k = { part: "clear", storm: "rain", fog: "cloud" }[k] ?? k }
+  // these four were never drawn in every size: the gold one is the same light
+  if (/^(atl-(fall|winter)-dawn|sky-(spring|summer)-dusk)$/.test(`${p.id}-${season}-${s}`)) s = "gold"
   return { pic: `${p.id}-${season}-${s}-${k}`, sky, slot, up, down }
 }
 const partsOf = day => { const d = new Date(day * DAY); return { month: d.getUTCMonth() + 1, n: d.getUTCDate() } }
