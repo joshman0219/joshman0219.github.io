@@ -65,7 +65,7 @@ function rainAt(s, now, loc, p) {
   if (wet(i0)) { let e = i0; while (e < n && (wet(e) || wet(e + 1))) e++; const w = WORD[kindOf(s.K[i0])]; return e - i0 > 24 || e >= n ? `${w} on and off` : `${w} until ${label(e)}` }
   let i = i0; while (i < n && !wet(i)) i++
   if (i >= n) return "Dry all week"
-  const w = WORD[kindOf(s.K[i])]; return i - i0 < 36 ? `${w} at ${label(i)}` : `${w} on ${daySay(dayOf(when(i), p.zone), loc, "long")}`
+  const w = WORD[kindOf(s.K[i])]; return i - i0 < 36 ? `${w} at ${label(i)}` : ((D) => D - today > 3 ? `Dry through ${daySay(D - 1, loc, "long")}` : `${w} on ${daySay(D, loc, "long")}`)(dayOf(when(i), p.zone))
 }
 const settingsOf = ctx => ctx.settings ?? Object.fromEntries(Object.entries(widget.settings).map(([key, s]) => [key, s.default]))
 const placeOf = ctx => { const i = PLACES.findIndex(p => p.name === settingsOf(ctx).option); return { fixed: i >= 0, i: i >= 0 ? i : (ctx.state.at ?? 0) % 3 } }
