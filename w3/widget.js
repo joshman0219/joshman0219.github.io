@@ -93,7 +93,7 @@ function facts(ctx) {
     for (let q = day + 1; day >= 0 && q < s.D.length && d.days.length < 5; q++) d.days.push({ t: daySay(s.D[q], loc), hi: deg(s.hi[q]) + "°", lo: deg(s.lo[q]) + "°", k: kindOf(s.C[q]) })
     d.warn = (s.W || []).filter(w => w.b < now + 12 * HR && w.e > now)[0]?.n ?? ""
   }
-  d.light = lightAt(now, p, d.kind); return d
+  d.light = lightAt(now, p, d.kind); d.sky = !s ? "" : d.kind === "clear" && !/^(night|dusk)$/.test(d.light.slot) ? "Sunny" : SAYS[d.kind]; return d
 }
 
 async function load(ctx) {
@@ -186,10 +186,10 @@ async function build(ctx, f, tap) {
     w.setPadding(12, 16, 14, 12); const b = line2(w, 0); if (!d.fixed && b.setAction) cityButton(b, d, 13, 32); else say(b, d.p.name, 15); b.addSpacer()
     w.addSpacer(2); say(w, d.temp, 24, { weight: "bold" }); w.addSpacer(); lines(w, d, 13, false)
   } else if (f === "medium") {
-    w.setPadding(14, 20, 18, 16); head(w, d, 15); w.addSpacer(2); const r = line2(w, 12); say(r, d.temp, 34, { weight: "bold" }); const q = r.addStack(); q.layoutVertically(); q.spacing = 3; for (const s of ["H " + d.hi, "L " + d.lo]) say(q, s, 13, { weight: "regular", a: .85 }); r.addSpacer()
+    w.setPadding(14, 20, 18, 16); head(w, d, 15); w.addSpacer(2); const r = line2(w, 12); say(r, d.temp, 34, { weight: "bold" }); const q = r.addStack(); q.layoutVertically(); q.spacing = d.sky ? 2 : 3; if (d.sky) say(q, d.sky, 15); for (const s of d.sky ? [`H ${d.hi}  L ${d.lo}`] : ["H " + d.hi, "L " + d.lo]) say(q, s, 13, { weight: "regular", a: .85 }); r.addSpacer()
     w.addSpacer(); lines(w, d, 15, true)
   } else {
-    w.setPadding(16, 20, 18, 16); head(w, d, 17); w.addSpacer(4); say(w, d.temp, 48, { weight: "bold" }); say(w, SAYS[d.kind], 15); w.addSpacer(6); say(w, `H ${d.hi}  L ${d.lo}`, 15, { weight: "regular", a: .85 }); w.addSpacer(); lines(w, d, 15, true); w.addSpacer(12)
+    w.setPadding(16, 20, 18, 16); head(w, d, 17); w.addSpacer(4); say(w, d.temp, 48, { weight: "bold" }); if (d.sky) say(w, d.sky, 15); w.addSpacer(6); say(w, `H ${d.hi}  L ${d.lo}`, 15, { weight: "regular", a: .85 }); w.addSpacer(); lines(w, d, 15, true); w.addSpacer(12)
     const r = line2(w, 0); d.hours.forEach((h, i) => { if (i) r.addSpacer(); const q = r.addStack(); q.layoutVertically(); q.size = new Size(46, 0); q.spacing = 3; const mid = g => { const m = q.addStack(); m.layoutHorizontally(); m.addSpacer(); g(m); m.addSpacer() }; mid(m => say(m, h.t, 13, { weight: "regular", a: .85 })); mid(m => icon(m, SIGN[h.k][h.n ? 1 : 0], 15, h.k === "clear" ? SUN : INK, 22)); mid(m => say(m, h.v, 15)) })
   }
   return w
