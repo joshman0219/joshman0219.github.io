@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#101b3f">
 <link rel="apple-touch-icon" sizes="180x180" href="airport-icon-180.png">
 <link rel="icon" href="airport-icon.png">
-<link rel="modulepreload" href="world.js?v=94"><link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="world.js?v=95"><link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600&display=swap">
 <style>
 :root{--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--k:1;color-scheme:dark;--ink:#101b3f;--soft:#d5dcf2;--g:22px;--top:calc(var(--sat) + 10px)}
@@ -86,7 +86,7 @@ nav button[aria-current]{background:#fff;color:var(--ink)}
 .tr{display:flex;align-items:flex-end;gap:13px}#feel{font-size:calc(17px*var(--k));font-weight:500;line-height:1.36;padding-bottom:13px;white-space:nowrap}.now{position:relative;z-index:2;padding:var(--top) var(--g) 0}
 .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .fly{pointer-events:none}.fly #dock,.fly #nav,.fly .now{opacity:0!important;transition:opacity .3s}
-.two2 #place{pointer-events:auto;cursor:pointer;padding:12px 14px 2px 0;margin:-12px 0 -2px;-webkit-tap-highlight-color:transparent}.two2 #place::after{content:"";display:inline-block;flex:none;width:8px;height:8px;margin:0 3px 4px 9px;border:solid currentColor;border-width:0 2.4px 2.4px 0;transform:rotate(45deg)}.two2 .up #place,.two2 .zoomed #place,.two2 .film #place,.two2 .opening #place{pointer-events:none}
+.two2 #place{pointer-events:auto;cursor:pointer;padding:12px 14px 2px 0;margin:-12px 0 -2px;-webkit-tap-highlight-color:transparent}.two2 #place{position:relative;padding-right:22px}.two2 #place::after{content:"";position:absolute;width:8px;height:8px;margin:calc(.5em - 3px) 0 0 9px;border:solid currentColor;border-width:0 2.4px 2.4px 0;transform:rotate(45deg)}.two2 .up #place,.two2 .zoomed #place,.two2 .film #place,.two2 .opening #place{pointer-events:none}
 iframe.sky2{position:absolute;top:0;left:0;width:100%;height:calc(100% + var(--xt,0px));border:0;z-index:20;visibility:hidden;background:#8dc4ef}iframe.sky2.on{visibility:visible}
 #cloud2{position:fixed;inset:-10% -60%;z-index:22;pointer-events:none;opacity:0;visibility:hidden;--f:255,255,255}#cloud2.nt{--f:128,143,192}#cloud2 i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgb(var(--f)) 0,rgba(var(--f),.93) 38%,rgba(var(--f),0) 100%)}
 #cloudt{position:fixed;z-index:23;left:0;right:0;top:46%;text-align:center;color:var(--ink);font-size:calc(20px*var(--k));font-weight:600;opacity:0;pointer-events:none;transition:opacity .4s}#cloudt.on{opacity:1}#cloud2{transition:background-color .6s;background-color:rgba(var(--f),0)}#cloud2.full{background-color:rgb(203,222,242)}#cloud2.nt.full{background-color:rgb(74,87,138)}#cloudb{position:fixed;z-index:23;left:50%;top:calc(46% + 44px);width:168px;height:6px;margin-left:-84px;border-radius:3px;overflow:hidden;background:rgba(16,27,63,.14);opacity:0;pointer-events:none;transition:opacity .4s}#cloudb.on{opacity:1}#cloudb i{display:block;height:100%;border-radius:3px;background:var(--ink);transform:translateX(-100%);transition:transform .35s linear}#cloudb.nt{background:rgba(255,255,255,.25)}#cloudb.nt i{background:#fff}#cloudt.nt{color:#fff}
@@ -388,7 +388,7 @@ iframe.sky2{position:absolute;top:0;left:0;width:100%;height:calc(100% + var(--x
 </div>
 
 <div id="inset" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)"></div><div id="cloud2" aria-hidden="true"></div><div id="cloudt" role="status"></div><div id="cloudb" aria-hidden="true"><i></i></div><div id="tip2" role="status"></div><div id="pickw" role="dialog" aria-label="Choose a place"><div><div class="cards2 n3" id="pc"></div><div id="pmore"></div></div></div>
-<script src="plus.js?v=94"></script>
+<script src="plus.js?v=95"></script>
 <script>
 {
 const $ = (id) => document.getElementById(id), all = (s, r = document) => [...r.querySelectorAll(s)];
@@ -892,8 +892,8 @@ function hourStory() {
 }
 
 /* what the three places share: Shabbos times, the house watch, the graph, the calendar and trips */
-const PL = window.PLUS && !SAMPLE ? PLUS.make({ place: 'atl', mine: window.top !== window ? null : { age: () => ageSay(today0()), see: (m, d) => { all('.sheet').forEach((x) => { if (!x.hidden) sheet(x.id, false); }); if (W) preview(m, d, 11); }, link: (t) => { const l = unpack(t); if (!l?.d.length) return 0; takeIn(l); readDays(); return l.d.length; } }, W: () => W, alerts: () => alerts, lat: () => places[at].lat, lon: () => places[at].lon, tz: () => W?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone, name: () => (places[at].area || '').split(',')[0].replace(/ [A-Z]{2}$/, '') || places[at].name, home: () => at === 0, code, prob, wet, wetKind, KW, svg, icon, dayInfo, clock, wd, curT: () => fresh() ? curT() : R(H('temperature_2m', W.N)), usual: () => usual, redraw: () => { if (W) render(); }, openHour: (i) => { openHour = i; drawHourly(); }, hush: () => setTimeout(() => { alive(); edge(); }, 0) }) : null;
-$('gtk2').onclick = () => PL?.open(); $('gtk2').hidden = !PL; $('xdates').hidden = !PL; $('xdates').onclick = () => { sheet('places', false); PL.dates(); }; $('xgtk').hidden = !PL; $('xgtk').onclick = (e) => { const g = e.target.closest('button')?.dataset.g; if (!g || !PL) return; sheet('places', false); g === 'open' ? W && PL.open() : g === 'trip' ? window.PLUSTRIP?.() : PL.dates(); };
+const PL = window.PLUS && !SAMPLE ? PLUS.make({ place: 'atl', mine: window.top !== window ? null : { age: () => ageSay(today0()), see: (m, d) => { all('.sheet').forEach((x) => { if (!x.hidden) sheet(x.id, false); }); if (W) preview(m, d, 11); }, link: (t) => { const l = unpack(t); if (!l?.d.length) return 0; const ok = takeIn(l); readDays(); return ok ? l.d.length : -1; } }, W: () => W, alerts: () => alerts, lat: () => places[at].lat, lon: () => places[at].lon, tz: () => W?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone, name: () => (places[at].area || '').split(',')[0].replace(/ [A-Z]{2}$/, '') || places[at].name, home: () => at === 0, code, prob, wet, wetKind, KW, svg, icon, dayInfo, clock, wd, curT: () => fresh() ? curT() : R(H('temperature_2m', W.N)), usual: () => usual, redraw: () => { if (W) render(); }, openHour: (i) => { openHour = i; drawHourly(); }, hush: () => setTimeout(() => { alive(); edge(); }, 0) }) : null;
+$('gtk2').onclick = () => PL?.open(); $('gtk2').hidden = !PL; $('xdates').hidden = !PL; $('xdates').onclick = () => { const y = $('places').scrollTop; sheet('places', false); PL.dates('', () => { sheet('places', true); $('places').scrollTop = y; }); }; $('xgtk').hidden = !PL; $('xgtk').onclick = (e) => { const g = e.target.closest('button')?.dataset.g; if (!g || !PL) return; sheet('places', false); g === 'open' ? W && PL.open() : g === 'trip' ? window.PLUSTRIP?.() : PL.dates(); };
 if (PL) { $('month').classList.add('pm'); $('mnote').insertAdjacentHTML('afterend', '<div class="pag" id="pag"></div>'); $('pag').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.fam) return PL.dates(); if (b.dataset.g) return PL.open(); if (b.dataset.n) { selDay = +b.dataset.n; drawMonth(); $('month').scrollTo({ top: 0, behavior: quietMo.matches ? 'auto' : 'smooth' }); } }; }
 
 /* ---------- drawing ---------- */
@@ -1000,9 +1000,9 @@ function paintSky(ph, gloom, night, cl) {
 }
 
 /* ---------- special days: what the block wears, by date ---------- */
-let days = store.get('days') || [];
+let days = window.PLUS ? PLUS.days9('wx.days') : store.get('days') || [];
 /* everyone else's birthdays and anniversaries, from the same list. They dress up the block too, but nobody's home changes for them */
-let others = []; const readDays = () => { days = store.get('days') || []; others = guest1 || SAMPLE || !window.PLUS ? [] : PLUS.family('atl').filter((x) => !x.own && x.t !== 'o').map((x) => ({ k: 'party', n: x.n || '', m: x.m, d: x.d, an: x.t === 'a', far: 1 })); drawDays(); if (W) drawToday(); }, guest1 = (() => { try { return window.top !== window; } catch { return true; } })(), onDay = (m, d) => [...days, ...others].filter((x) => x.m === m && x.d === d);
+let others = []; const readDays = () => { days = window.PLUS ? PLUS.days9('wx.days') : store.get('days') || []; others = guest1 || SAMPLE || !window.PLUS ? [] : PLUS.family('atl').filter((x) => !x.own && x.t !== 'o').map((x) => ({ k: 'party', n: x.n || '', m: x.m, d: x.d, an: x.t === 'a', far: 1 })); drawDays(); if (W) drawToday(); }, guest1 = (() => { try { return window.top !== window; } catch { return true; } })(), onDay = (m, d, y) => [...days, ...others].filter((x) => window.PLUS ? PLUS.falls(x, y, m, d) : x.m === m && x.d === d);
 addEventListener('wd-days', () => readDays()); setTimeout(() => readDays(), 0);
 /* the personal link: the place, to about half a mile, and the days, after the # so they are never sent to a server */
 const HAS = /#my=([\w-]+)/;
@@ -1049,12 +1049,15 @@ const lightFact = (ms, ss, h = 0) => { const c = lighting(ms, ss); const q = c !
 function festive(h, ss) {
   if (!W) return null; const d = new Date(dayMs()), m = d.getUTCMonth(), n = d.getUTCDate(), y = d.getUTCFullYear(), dark = h > ss + .6;
   if (pv?.storm) return null;
-  const mine = onDay(m, n); let a = mine.find(isLove) || mine[0]; /* a holiday comes before a relative's birthday */ if (a?.far && tradition(h, ss).feast) a = null; const same = a?.far ? mine.filter((x) => x.far && x.an === a.an && x.n).map((x) => x.n) : [], who = same.length > 1 ? same.slice(0, -1).join(', ') + ' and ' + same[same.length - 1] : a?.n;
-  if (m === 11 && n === 31) return { label: 'New Year’s Eve', theme: 'gold', text: '', drop: h >= 17 ? clamp((h - 23.9833) * 60) : null, fire: h < 20 ? 0 : h < 23.4 ? .16 : h < 23.98 ? .4 : .12 };
-  if (m === 0 && n === 1) return { label: `Happy ${y}!`, theme: 'gold', text: `Happy New Year ${y}`, drop: h < 1 ? 1 : null, fire: h < .6 ? 1 : h < 1 ? .4 : 0 };
-  if (a) return isLove(a) ? { label: 'Happy anniversary!', theme: 'love', text: 'Happy Anniversary', drop: null, fire: dark && h < 23.2 ? .5 : 0 } : a.an ? { label: `Happy anniversary${who ? ', ' + who : ''}!`, theme: 'party', text: `Happy Anniversary${who ? ' ' + who : ''}`, drop: null, fire: dark && h < 23.2 ? .22 : 0 } : { label: `Happy ${isKid(a) && y > a.y ? ord(y - a.y) + ' ' : ''}birthday${who ? ', ' + who : ''}!`, theme: 'party', text: `Happy Birthday${who ? ' ' + who : ''}`, drop: null, fire: dark && h < 23.2 ? .22 : 0, kid: isKid(a) };
+  const mine = onDay(m, n, y); let a = mine.find(isLove) || mine[0]; const say9 = (L) => { const k = L.filter(Boolean), s = k.length > 1 ? k.slice(0, -1).join(', ') + ' and ' + k[k.length - 1] : k[0] || ''; return s.length > 34 && k.length > 2 ? `${k[0]} and ${k.length - 1} more` : s; };
+  /* everyone whose day it is gets a mention, also when a holiday or an anniversary comes first */
+  const bd = mine.filter((x) => !isLove(x) && !x.an), an = mine.filter((x) => x.an), plus9 = (skip) => (skip === 'b' || !bd.length ? '' : ` Happy birthday${say9(bd.map((x) => x.n)) && ', ' + say9(bd.map((x) => x.n))}!`) + (skip === 'a' || !an.length ? '' : ` Happy anniversary${say9(an.map((x) => x.n)) && ', ' + say9(an.map((x) => x.n))}!`), us9 = mine.some(isLove) ? ' Happy anniversary!' : '';
+  if (a?.far && tradition(h, ss).feast) a = null; const who = !a ? '' : a.an ? say9(an.map((x) => x.n)) : isLove(a) ? '' : say9(bd.map((x) => x.n));
+  if (m === 11 && n === 31) return { label: 'New Year’s Eve' + (us9 || plus9() ? '.' + us9 + plus9() : ''), theme: 'gold', text: '', drop: h >= 17 ? clamp((h - 23.9833) * 60) : null, fire: h < 20 ? 0 : h < 23.4 ? .16 : h < 23.98 ? .4 : .12 };
+  if (m === 0 && n === 1) return { label: `Happy ${y}!` + us9 + plus9(), theme: 'gold', text: `Happy New Year ${y}`, drop: h < 1 ? 1 : null, fire: h < .6 ? 1 : h < 1 ? .4 : 0 };
+  if (a) return isLove(a) ? { label: 'Happy anniversary!' + plus9(), theme: 'love', text: 'Happy Anniversary', drop: null, fire: dark && h < 23.2 ? .5 : 0 } : a.an ? { label: `Happy anniversary${who ? ', ' + who : ''}!` + plus9('a'), theme: 'party', text: `Happy Anniversary${who ? ' ' + who : ''}`, drop: null, fire: dark && h < 23.2 ? .22 : 0 } : { label: `Happy ${isKid(a) && bd.length < 2 && y > a.y ? ord(y - a.y) + ' ' : ''}birthday${who ? ', ' + who : ''}!` + plus9('b'), theme: 'party', text: `Happy Birthday${who ? ' ' + who : ''}`, drop: null, fire: dark && h < 23.2 ? .22 : 0, kid: isKid(a) };
   if (m === 6 && n === 4) return { label: 'Happy Fourth of July!', theme: 'july', text: '', drop: null, fire: !dark || h > 23.2 ? 0 : h > 21.4 && h < 22 ? 1 : .55 };
-  const o = tradition(h, ss); return !o.label ? null : o.feast?.id === 'purim' ? { label: o.label, theme: 'party', text: 'Happy Purim', drop: null, fire: 0 } : { label: o.label, theme: '', text: '', drop: null, fire: 0 };
+  const o = tradition(h, ss); if (o.label && o.feast && o.feast.id !== 'kippur' && mine.length) o.label += (/[!.]$/.test(o.label) ? '' : '.') + plus9(); return !o.label ? null : o.feast?.id === 'purim' ? { label: o.label, theme: 'party', text: 'Happy Purim', drop: null, fire: 0 } : { label: o.label, theme: '', text: '', drop: null, fire: 0 };
 }
 /* sunrise and sunset for any date, close enough to dress the sky */
 function sunOn(ms, lat, lon, off) {
@@ -1065,7 +1068,7 @@ function offsetOn(ms) { try { const f = Object.fromEntries(new Intl.DateTimeForm
 const pvT = (h) => lerp(pv.lo, pv.hi, .5 - .5 * Math.cos((h - 4) / 24 * 2 * Math.PI));
 /* show the block as it will look on another date: usual weather, real moon and sun */
 function preview(m, d, h, o = {}) {
-  if (!W) return; const p = places[at], t = parse(W.daily.time[W.D0]), y = new Date(t).getUTCFullYear(); let ms = o.ms ?? Date.UTC(y, m, d); if (ms < t - DAY) ms = Date.UTC(y + 1, m, d); const off = offsetOn(ms), uu = usual && usual[doy(ms)], near = o.storm || Math.abs(ms - t) < 20 * DAY, known = near || (uu && isFinite(uu[0])), u = uu && isFinite(uu[0]) ? uu : [R(W.daily.temperature_2m_max[W.D0]), R(W.daily.temperature_2m_min[W.D0])];
+  if (!W) return; const p = places[at], t = parse(W.daily.time[W.D0]), y = new Date(t).getUTCFullYear(); const real = (y2) => { const q = Date.UTC(y2, m, d); return m === 1 && d === 29 && new Date(q).getUTCMonth() !== 1 ? q - DAY : q; }; let ms = o.ms ?? real(y); if (ms < t - DAY) ms = real(y + 1); const off = offsetOn(ms), uu = usual && usual[doy(ms)], near = o.storm || Math.abs(ms - t) < 20 * DAY, known = near || (uu && isFinite(uu[0])), u = uu && isFinite(uu[0]) ? uu : [R(W.daily.temperature_2m_max[W.D0]), R(W.daily.temperature_2m_min[W.D0])];
   stopDay(true); vd = 0; pv = { ms, off, known, hi: u[0], lo: u[1], sun: o.storm ? W.sun[W.D0] : sunOn(ms, p.lat, p.lon, off), code: o.storm ? 95 : 1, wind: o.storm ? 34 : 7, ...o, ms }; if (typeof h === 'function') h = h(pv.sun[1]); vh = scrub = h; $('snap').scrollTop = 0; go('today'); drawToday(); if (pv.age) walkWith(true); else if (pv.spot) { zoomUi(true); world?.follow(pv.spot[3], false, pv.spot, pv.spot[4]); zlabel(); } else { zoomUi(false); world?.zoomTo(1); world?.whirl(); } $('back').focus({ preventScroll: true });
 }
 const AGES = { 1: 'First steps, holding both your hands.', 2: 'One, two, three, wheee!', 4: 'Running ahead, then waiting for you.', 7: 'Off on her own bike.', 10: 'On her scooter, a step ahead of you.' }, ageName = (n) => `${days.find(isKid)?.n || 'Age'} ${days.find(isKid)?.n ? 'at ' : ''}${n}`;
@@ -1079,7 +1082,7 @@ function gdayDraw() { const e = $('gday'), g = !pv && !vd && !wk && scrub == nul
 /* the score once a minute while the game is on, and every 12 seconds for somebody in the stadium */
 async function pollReal() { clearTimeout(realT); realT = 0; if (document.hidden || !GL9) return; const g = gameDay(); if (!g) { real = null; gdayDraw(); return; } const wait = g.t - Date.now(); if (real?.id === g.id && real.state === 'post') return; if (wait < 12e5 || !real && inGame) { const r = await GL9.score(g); if (r) { real = r; r.at = Date.now(); if (W) gdayDraw(); world?.gameFeed?.(feedGame); } } if (!realT) realT = setTimeout(pollReal, wait > 12e5 ? Math.min(wait - 11e5, 36e5) : inGame ? 8e3 : 2e4); }
 function feedGame(G) { const g = !pv && !vd && gameDay(), r = g && real?.id === g.id ? real : null; if (!r || r.state === 'pre') { G.feed(null); G.empty(false); return; } G.feed(r, r.state === 'post'); G.empty(!!(r.half && G.board()?.hold)); }
-import('./live.js?v=94').then(async (m) => { GL9 = m; if (W) gdayDraw(); dome = await m.schedule(store.get('dome')); if (dome) store.set('dome', dome); if (W) gdayDraw(); pollReal(); }).catch(() => {}); document.addEventListener('visibilitychange', () => { if (!document.hidden) pollReal(); });
+import('./live.js?v=95').then(async (m) => { GL9 = m; if (W) gdayDraw(); dome = await m.schedule(store.get('dome')); if (dome) store.set('dome', dome); if (W) gdayDraw(); pollReal(); }).catch(() => {}); document.addEventListener('visibilitychange', () => { if (!document.hidden) pollReal(); });
 const toGame = async () => { if (!world?.toGame) return; stopDay(true); zoomUi(true); inGame = 1; const g = !pv && !vd && gameDay(); let o = {}; if (g) { if (real?.id !== g.id) await Promise.race([pollReal(), new Promise((f) => setTimeout(f, 2500))]); const r = real?.id === g.id ? real : null; o = { kit: g.k, ...(r?.color ? { color: r.color } : {}), ...(g.k === 'ga' ? { away: (r?.name || g.opp).toUpperCase() } : {}) }; } if (!zoomed) { inGame = 0; return; } world.gameFeed(feedGame); world.toGame(o); pollReal(); clearInterval(gameT); gameT = setInterval(gameBug, 200); gameBug(); };
 function gameBug() { const on = world?.gameOn?.() || 0, b = on && world.board(); $('app').classList.toggle('ingame', !!on); $('zgame').hidden = !b; $('zstad').hidden = on === 1 || !!pv?.age; $('zstad').textContent = on === 2 ? 'Follow the ball' : 'Game'; if (!on) { clearInterval(gameT); gameT = inGame = 0; zlabel(); return; } if (!b) return;
   const g = !pv && !vd && gameDay(), r = g && real?.id === g.id ? real : null, go9 = r && r.state !== 'pre', /* the score and the clock are always the real ones, even while the players are still catching up */ acted = go9 && r.state === 'in' && b.after && !b.hold, s9 = go9 ? [r.us, r.them] : [b.home, b.away], t = Math.max(0, Math.ceil(go9 ? r.clk : b.clk)), q = go9 ? r.q : b.q, nth = ['', '1st', '2nd', '3rd', '4th'][b.dn] || '', put = (i, v) => { if ($(i).textContent !== v) $(i).textContent = v; }, late = go9 && r.state === 'post'; put('zna', g ? GL9.team(g).ab : 'ATL'); put('znb', g ? r?.ab || g.ab : 'VIS'); $('zgv').style.background = r?.color || ''; put('zga', g ? go9 ? String(s9[0]) : '' : String(b.home)); put('zgb', g ? go9 ? String(s9[1]) : '' : String(b.away));
@@ -1314,7 +1317,7 @@ document.addEventListener('keydown', (e) => { if (opening && ['Escape', 'Enter',
 if (due()) { waiting = true; $('app').classList.add('opening', 'hush'); setTimeout(() => { if (waiting) { reveal(); world?.intro(); alive(); } }, 9e3); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { leftAt = Date.now(); return; } if (world && !away && !opening && view === 'today' && !vd && !pv && all('.sheet').every((x) => x.hidden) && due() && (how === 'day' || Date.now() - leftAt > 6e4)) openShow(); });
 const flat = () => { world = null; reveal(); $('app').classList.add('flat'); $('two').style.background = 'var(--ground)'; for (const v of ['--tf', '--bf', '--bi', '--tp', '--bp', '--rule']) $('app').style.removeProperty(v); if (W) drawToday(); else scene(12, 1); };
-import('./world.js?v=94').then(async (m) => { world = await m.createWorld($('world'), { gentle: () => { try { return window.frameElement?.dataset.quiet || ''; } catch { return ''; } } }); window.wd3 = world; $('world').addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (guest) { window.wdLost = 1; return; } gone3 = true; bring3(); }); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); world.onpong((n) => { if (!document.hidden) snd?.hit(n); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (guest) { reveal(); await world.warm(); up2 = true; alive(); return; } if (!waiting) { world.intro(); alive(); return; } await world.warm(); const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
+import('./world.js?v=95').then(async (m) => { world = await m.createWorld($('world'), { gentle: () => { try { return window.frameElement?.dataset.quiet || ''; } catch { return ''; } } }); window.wd3 = world; $('world').addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (guest) { window.wdLost = 1; return; } gone3 = true; bring3(); }); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); world.onpong((n) => { if (!document.hidden) snd?.hit(n); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (guest) { reveal(); await world.warm(); up2 = true; alive(); return; } if (!waiting) { world.intro(); alive(); return; } await world.warm(); const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
 /* touch: one finger turns the block; pinch or double tap zooms in, then one finger moves around and a twist turns it */
 let zoomed = false;
 function zoomUi(on) {
@@ -1374,8 +1377,8 @@ function starsTonight() {
 }
 const Sky = { on: false }, WAY = ['North', 'Northeast', 'East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest'], wayOf = (az) => WAY[Math.round(((az % 360) + 360) % 360 / 45) % 8].toLowerCase();
 let setStars = () => {}, lookSky = () => {};
-import('./sky.js?v=94').then(async (K) => {
-  const D = await K.load('sky.json?v=94'), cv = $('sk'), g = cv.getContext('2d'), N = D.m.length, PI = Math.PI; let k = 0, k1 = 0, raf = 0, az = K.AZ0, alt = 0, altTo = .7, azTo = null, vx = 0, vy = 0, last = 0, held = false, E = null, pl = [], plAt = 0, opa = 0, drawnKey = '', n = 0;
+import('./sky.js?v=95').then(async (K) => {
+  const D = await K.load('sky.json?v=95'), cv = $('sk'), g = cv.getContext('2d'), N = D.m.length, PI = Math.PI; let k = 0, k1 = 0, raf = 0, az = K.AZ0, alt = 0, altTo = .7, azTo = null, vx = 0, vy = 0, last = 0, held = false, E = null, pl = [], plAt = 0, opa = 0, drawnKey = '', n = 0;
   /* soft round glows, drawn once and stamped */
   const dot = (stops) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); stops.forEach(([a, b]) => q.addColorStop(a, b)); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return c; }, rgbA = (c, a) => `rgba(${c.map((v) => R(v * 255)).join()},${a})`;
   const TINT = [[.74, .84, 1], [1, .98, .95], [1, .86, .70]], spr = TINT.map((c) => dot([[0, '#fff'], [.16, rgbA(c.map((v) => v * .5 + .5), .95)], [.34, rgbA(c, .30)], [1, rgbA(c, 0)]])), fog = [[.46, .56, .92], [.80, .72, .82], [1, .82, .66]].map((c) => dot([[0, rgbA(c, 1)], [.5, rgbA(c, .38)], [1, rgbA(c, 0)]])), hue1 = Array.from({ length: N }, (_, i) => D.c[i * 3] < .95 ? 0 : D.c[i * 3 + 2] > .84 ? 1 : 2), css1 = TINT.map((c) => rgbA(c, 1));
@@ -1460,7 +1463,7 @@ function drawWk() { $('gtk').hidden = true;
 }
 function weekPace(t) {
   const n = Math.floor(t / 24), d = W.D0 + n, h = t % 24, [sr, ss] = W.sun[d] || [7, 18], i = d * 24 + Math.floor(h), g = new Date(parse(W.daily.time[d])), m = g.getUTCMonth(), q = g.getUTCDate();
-  if (m === 11 && q === 31 && h >= 23) return 6; if (m === 0 && q === 1 && h < 1) return 7; if (m === 6 && q === 4 && h > ss + .7 && h < 23) return 2.6; if (h > ss + .6 && h < ss + 2.6 && onDay(m, q).length) return 2.4;
+  if (m === 11 && q === 31 && h >= 23) return 6; if (m === 0 && q === 1 && h < 1) return 7; if (m === 6 && q === 4 && h > ss + .7 && h < 23) return 2.6; if (h > ss + .6 && h < ss + 2.6 && onDay(m, q, g.getUTCFullYear()).length) return 2.4;
   if (h < sr - 1 || h > ss + 2.6) return .22; const k = wet(i) ? wetKind(i) : ''; return (k === 'storm' ? 1.6 : k ? 1.3 : 1) * (h > ss - .8 && h < ss + 1 ? 1.35 : 1);
 }
 function playWeek() {
@@ -1534,7 +1537,7 @@ function newYearShow() {
   const go2 = () => countTo(Date.now() + 10400, (n) => { world?.fest({ theme: 'gold', text: '', drop: 1 - n / 10, fire: .12 }); }, () => { preview(0, 1, .02); cheer(y); }); if (quietMo.matches) go2(); else clear0 = setTimeout(go2, 1500);
 }
 const say = (t) => { $('msg').textContent = t; };
-import('./extras.js?v=94').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
+import('./extras.js?v=95').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
 /* phones only let sound start from a touch, so when it's on, the first touch wakes it */
 let armed = false; function armSound() { if (armed || !X) return; armed = true; const f = () => { if (!store.get('sound')) return; if (!snd) { try { snd = X.sound(); } catch { return; } snd.set(air2); snd.live(view === 'today' && !document.hidden); snd.on(true); } snd.wake(); }; for (const t of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(t, f, { passive: true }); }
 let big = !!store.get('big'); const drawBig = () => { document.documentElement.classList.toggle('xl', big); all('#xtext button').forEach((b) => b.setAttribute('aria-checked', !!+b.dataset.s === big)); }; drawBig();
@@ -1815,7 +1818,7 @@ $('rplay').onclick = () => play(!$('rplay').dataset.on);
 $('rs').oninput = (e) => { play(false); frame(+e.target.value); };
 
 /* open instantly from the saved copy, then move to a newer version as soon as it's here: right away if nothing has been touched yet, or with one tap */
-const VER = 94;
+const VER = 95;
 if (!SAMPLE && 'serviceWorker' in navigator && location.protocol === 'https:') {
   const born = Date.now(); let ready = 0, asking = false, touched = false;
   const busy = () => away || TWO.busy() || (guest && !parked()) || skyUp || counting || opening || playing || wk || pv || zoomed || scrub != null || all('.sheet').some((x) => !x.hidden);

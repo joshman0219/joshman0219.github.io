@@ -1,6 +1,6 @@
 /* Opens the app from its saved copy at once, then checks for a newer one in the background. */
-const C = 'weather-v94';
-const SHELL = ['./', 'airport-icon.png', 'airport-icon-180.png', 'place-home.jpg', 'place-sky.jpg', 'place-memphis.jpg', 'memphis/', 'memphis/world.js?v=94', 'world.js?v=94', 'extras.js?v=94', 'plus.js?v=94', 'live.js?v=94', 'football.js?v=94', 'sky.js?v=94', 'sky.json?v=94', 'vendor/three.module.min.js', 'vendor/RoundedBoxGeometry.js', 'vendor/BufferGeometryUtils.js', 'vendor/leaflet.js', 'vendor/leaflet.css'];
+const C = 'weather-v95';
+const SHELL = ['./', 'airport-icon.png', 'airport-icon-180.png', 'place-home.jpg', 'place-sky.jpg', 'place-memphis.jpg', 'memphis/', 'memphis/world.js?v=95', 'world.js?v=95', 'extras.js?v=95', 'plus.js?v=95', 'live.js?v=95', 'football.js?v=95', 'sky.js?v=95', 'sky.json?v=95', 'vendor/three.module.min.js', 'vendor/RoundedBoxGeometry.js', 'vendor/BufferGeometryUtils.js', 'vendor/leaflet.js', 'vendor/leaflet.css'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('weather') && k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
