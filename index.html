@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#101b3f">
 <link rel="apple-touch-icon" sizes="180x180" href="airport-icon-180.png">
 <link rel="icon" href="airport-icon.png">
-<link rel="modulepreload" href="world.js?v=101"><link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="world.js?v=102"><link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600&display=swap">
 <style>
 :root{--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--k:1;color-scheme:dark;--ink:#101b3f;--soft:#d5dcf2;--g:22px;--top:calc(var(--sat) + 10px)}
@@ -390,7 +390,7 @@ iframe.sky2{position:absolute;top:0;left:0;width:100%;height:calc(100% + var(--x
 </div>
 
 <div id="inset" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)"></div><div id="cloud2" aria-hidden="true"></div><div id="cloudt" role="status"></div><div id="cloudb" aria-hidden="true"><i></i></div><div id="tip2" role="status"></div><div id="pickw" role="dialog" aria-label="Choose a place"><div><div class="cards2 n3" id="pc"></div><div id="pmore"></div></div></div>
-<script src="plus.js?v=101"></script>
+<script src="plus.js?v=102"></script>
 <script>
 {
 const $ = (id) => document.getElementById(id), all = (s, r = document) => [...r.querySelectorAll(s)];
@@ -898,7 +898,7 @@ function hourStory() {
     return { on: false, s, e, k, text: top >= 50 ? (e - s >= 3 && e < s + 30 ? `${K} from about ${/ tomorrow$/.test(when(s)) && / tomorrow$/.test(when(e)) ? when(s).slice(0, -9) : when(s)} to ${when(e)}.` : `${K} likely around ${when(s)}.`) : `A chance of ${K.toLowerCase()} around ${when(s)}.` };
   }
   const sure = (d) => Math.min(W.rainTo ?? W.n, W.n) >= d * 24 + 20; let d = W.D0 + 1; while (d < W.daily.time.length && d < W.D0 + 8 && sure(d) && (W.daily.precipitation_probability_max[d] ?? 0) < 30 && !(s < W.n && Math.floor(s / 24) === d)) d++;
-  return { on: false, s: s < W.n ? s : null, text: d >= W.D0 + 8 ? 'Dry all week.' : d - 1 <= W.D0 ? (W.h < 19 && sure(W.D0) ? 'Dry for the rest of today.' : sure(W.D0 + 1) ? 'Rain possible tomorrow.' : 'No rain forecast to show right now.') : `Dry through ${d - 1 === W.D0 + 1 ? 'tomorrow' : wd(parse(W.daily.time[d - 1]))}.` };
+  return { on: false, s: s < W.n ? s : null, m: d < W.D0 + 8 && d < W.daily.time.length && (W.daily.precipitation_probability_max[d] ?? 0) >= 30 ? d : null, text: d >= W.D0 + 8 ? 'Dry all week.' : d - 1 <= W.D0 ? (W.h < 19 && sure(W.D0) ? 'Dry for the rest of today.' : sure(W.D0 + 1) ? 'Rain possible tomorrow.' : 'No rain forecast to show right now.') : `Dry through ${d - 1 === W.D0 + 1 ? 'tomorrow' : wd(parse(W.daily.time[d - 1]))}.` };
 }
 
 /* what the three places share: Shabbos times, the house watch, the graph, the calendar and trips */
@@ -954,6 +954,8 @@ function drawToday() {
   if (story.at) nt = story.at; else if (story.radar) nt = story.over2 ? 'Over 2 hours' : story.long ? 'Over an hour' : 'See radar'; else if (story.near) nt = 'Nearby';
   else if (story.soon != null) nt = story.soon < 5 ? 'Any minute' : `In ${Math.max(5, R(story.soon / 5) * 5)} min`;
   else if (nx != null) { const d = Math.floor(nx / 24) - W.D0; nt = d === 0 || (d === 1 && nx % 24 < 5) ? (nx % 24 ? clock(nx % 24) : 'Midnight') : d === 1 ? 'Tomorrow' : d < 7 ? wd(parse(W.daily.time[W.D0 + d])) : MO[new Date(parse(W.daily.time[W.D0 + d])).getUTCMonth()].slice(0, 3) + ' ' + new Date(parse(W.daily.time[W.D0 + d])).getUTCDate(); }
+  /* the same day the headline stops at, as a maybe, when no hour that day is likely enough to name */
+  if (!story.on && story.m != null && !story.at && !story.radar && !story.near && story.soon == null && (nx == null || Math.floor(nx / 24) > story.m)) nt = story.m - W.D0 === 1 ? 'Maybe tomorrow' : 'Maybe ' + wd(parse(W.daily.time[story.m])).slice(0, 3);
   const sunNext = W.h < sr ? ['Sunrise', sr] : W.h < ss ? ['Sunset', ss] : ['Sunrise', (W.sun[W.D0 + 1] || W.sun[W.D0])[0]];
   const kw = story.k ? KW[story.k] : 'Rain';
   const ws = walkSay(D0()), bo = ws && ws.fact; drawWalk(D0()); PL?.pill(live && !vd && !playing && !(alerts.length && innerHeight < 800)); if (!$('gtk').hidden && innerHeight < 700) $('walk').hidden = true;
@@ -1100,7 +1102,7 @@ function gdayDraw() { const e = $('gday'), g = !pv && !vd && !wk && scrub == nul
 /* the score once a minute while the game is on, and every 12 seconds for somebody in the stadium */
 async function pollReal() { clearTimeout(realT); realT = 0; if (document.hidden || !GL9) return; const g = gameDay(); if (!g) { real = null; gdayDraw(); return; } const wait = g.t - Date.now(); if (real?.id === g.id && real.state === 'post') return; if (wait < 12e5 || !real && inGame) { const r = await GL9.score(g); if (r) { real = r; r.at = Date.now(); if (W) gdayDraw(); world?.gameFeed?.(feedGame); } } if (!realT) realT = setTimeout(pollReal, wait > 12e5 ? Math.min(wait - 11e5, 36e5) : inGame ? 8e3 : 2e4); }
 function feedGame(G) { const g = !pv && !vd && gameDay(), r = g && real?.id === g.id ? real : null; if (!r || r.state === 'pre') { G.feed(null); G.empty(false); return; } G.feed(r, r.state === 'post'); G.empty(!!(r.half && G.board()?.hold)); }
-import('./live.js?v=101').then(async (m) => { GL9 = m; if (W) gdayDraw(); dome = await m.schedule(store.get('dome')); if (dome) store.set('dome', dome); if (W) gdayDraw(); pollReal(); }).catch(() => {}); document.addEventListener('visibilitychange', () => { if (!document.hidden) pollReal(); });
+import('./live.js?v=102').then(async (m) => { GL9 = m; if (W) gdayDraw(); dome = await m.schedule(store.get('dome')); if (dome) store.set('dome', dome); if (W) gdayDraw(); pollReal(); }).catch(() => {}); document.addEventListener('visibilitychange', () => { if (!document.hidden) pollReal(); });
 const toGame = async () => { if (!world?.toGame) return; stopDay(true); zoomUi(true); inGame = 1; const g = !pv && !vd && gameDay(); let o = {}; if (g) { if (real?.id !== g.id) await Promise.race([pollReal(), new Promise((f) => setTimeout(f, 2500))]); const r = real?.id === g.id ? real : null; o = { kit: g.k, ...(r?.color ? { color: r.color } : {}), ...(g.k === 'ga' ? { away: (r?.name || g.opp).toUpperCase() } : {}) }; } if (!zoomed) { inGame = 0; return; } world.gameFeed(feedGame); world.toGame(o); pollReal(); clearInterval(gameT); gameT = setInterval(gameBug, 200); gameBug(); };
 function gameBug() { const on = world?.gameOn?.() || 0, b = on && world.board(); $('app').classList.toggle('ingame', !!on); $('zgame').hidden = !b; $('zstad').hidden = on === 1 || !!pv?.age; $('zstad').textContent = on === 2 ? 'Follow the ball' : 'Game'; if (!on) { clearInterval(gameT); gameT = inGame = 0; zlabel(); return; } if (!b) return;
   const g = !pv && !vd && gameDay(), r = g && real?.id === g.id ? real : null, go9 = r && r.state !== 'pre', /* the score and the clock are always the real ones, even while the players are still catching up */ acted = go9 && r.state === 'in' && b.after && !b.hold, s9 = go9 ? [r.us, r.them] : [b.home, b.away], t = Math.max(0, Math.ceil(go9 ? r.clk : b.clk)), q = go9 ? r.q : b.q, nth = ['', '1st', '2nd', '3rd', '4th'][b.dn] || '', put = (i, v) => { if ($(i).textContent !== v) $(i).textContent = v; }, late = go9 && r.state === 'post'; put('zna', g ? GL9.team(g).ab : 'ATL'); put('znb', g ? r?.ab || g.ab : 'VIS'); $('zgv').style.background = r?.color || ''; put('zga', g ? go9 ? String(s9[0]) : '' : String(b.home)); put('zgb', g ? go9 ? String(s9[1]) : '' : String(b.away));
@@ -1338,7 +1340,7 @@ document.addEventListener('keydown', (e) => { if (opening && ['Escape', 'Enter',
 if (due()) { waiting = true; $('app').classList.add('opening', 'hush'); setTimeout(() => { if (waiting) { reveal(); world?.intro(); alive(); } }, 9e3); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { leftAt = Date.now(); return; } if (world && !away && !opening && view === 'today' && !vd && !pv && all('.sheet').every((x) => x.hidden) && due() && (how === 'day' || Date.now() - leftAt > 6e4)) openShow(); });
 const flat = () => { world = null; window.wdFlat = 1; up2 = true; reveal(); $('app').classList.add('flat'); $('two').style.background = 'var(--ground)'; for (const v of ['--tf', '--bf', '--bi', '--tp', '--bp', '--rule']) $('app').style.removeProperty(v); if (W) drawToday(); else scene(12, 1); };
-import('./world.js?v=101').then(async (m) => { world = await m.createWorld($('world'), { gentle: () => { try { return window.frameElement?.dataset.quiet || ''; } catch { return ''; } } }); window.wd3 = world; $('world').addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (guest) { window.wdLost = 1; return; } gone3 = true; bring3(); }); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); world.onpong((n) => { if (!document.hidden) snd?.hit(n); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (guest) { reveal(); await world.warm(); up2 = true; alive(); return; } if (!waiting) { world.intro(); alive(); return; } await world.warm(); const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
+import('./world.js?v=102').then(async (m) => { world = await m.createWorld($('world'), { gentle: () => { try { return window.frameElement?.dataset.quiet || ''; } catch { return ''; } } }); window.wd3 = world; $('world').addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (guest) { window.wdLost = 1; return; } gone3 = true; bring3(); }); world.onboom(() => { if (!document.hidden) snd?.hit('boom'); }); world.onpong((n) => { if (!document.hidden) snd?.hit(n); }); { const n = store.get('turn') ? 0 : 1; world.pushes(n); store.set('turn', n); } fit(); if (W) drawToday(); else scene(12, 1); if (guest) { reveal(); await world.warm(); up2 = true; alive(); return; } if (!waiting) { world.intro(); alive(); return; } await world.warm(); const t0 = Date.now(), go1 = () => { if (!waiting) return; if (W || Date.now() - t0 > 2500) openShow(); else setTimeout(go1, 80); }; go1(); }).catch((e) => { console.info('3D is not available, showing the drawing', e); flat(); });
 /* touch: one finger turns the block; pinch or double tap zooms in, then one finger moves around and a twist turns it */
 let zoomed = false;
 function zoomUi(on) {
@@ -1398,8 +1400,8 @@ function starsTonight() {
 }
 const Sky = { on: false }, WAY = ['North', 'Northeast', 'East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest'], wayOf = (az) => WAY[Math.round(((az % 360) + 360) % 360 / 45) % 8].toLowerCase();
 let setStars = () => {}, lookSky = () => {};
-import('./sky.js?v=101').then(async (K) => {
-  const D = await K.load('sky.json?v=101'), cv = $('sk'), g = cv.getContext('2d'), N = D.m.length, PI = Math.PI; let k = 0, k1 = 0, raf = 0, az = K.AZ0, alt = 0, altTo = .7, azTo = null, vx = 0, vy = 0, last = 0, held = false, E = null, pl = [], plAt = 0, opa = 0, drawnKey = '', n = 0;
+import('./sky.js?v=102').then(async (K) => {
+  const D = await K.load('sky.json?v=102'), cv = $('sk'), g = cv.getContext('2d'), N = D.m.length, PI = Math.PI; let k = 0, k1 = 0, raf = 0, az = K.AZ0, alt = 0, altTo = .7, azTo = null, vx = 0, vy = 0, last = 0, held = false, E = null, pl = [], plAt = 0, opa = 0, drawnKey = '', n = 0;
   /* soft round glows, drawn once and stamped */
   const dot = (stops) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); stops.forEach(([a, b]) => q.addColorStop(a, b)); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return c; }, rgbA = (c, a) => `rgba(${c.map((v) => R(v * 255)).join()},${a})`;
   const TINT = [[.74, .84, 1], [1, .98, .95], [1, .86, .70]], spr = TINT.map((c) => dot([[0, '#fff'], [.16, rgbA(c.map((v) => v * .5 + .5), .95)], [.34, rgbA(c, .30)], [1, rgbA(c, 0)]])), fog = [[.46, .56, .92], [.80, .72, .82], [1, .82, .66]].map((c) => dot([[0, rgbA(c, 1)], [.5, rgbA(c, .38)], [1, rgbA(c, 0)]])), hue1 = Array.from({ length: N }, (_, i) => D.c[i * 3] < .95 ? 0 : D.c[i * 3 + 2] > .84 ? 1 : 2), css1 = TINT.map((c) => rgbA(c, 1));
@@ -1559,7 +1561,7 @@ function newYearShow() {
   const go2 = () => countTo(Date.now() + 10400, (n) => { world?.fest({ theme: 'gold', text: '', drop: 1 - n / 10, fire: .12 }); }, () => { preview(0, 1, .02); cheer(y); }); if (quietMo.matches) go2(); else clear0 = setTimeout(go2, 1500);
 }
 const say = (t) => { $('msg').textContent = t; };
-import('./extras.js?v=101').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
+import('./extras.js?v=102').then((m) => { X = m; if (W) drawToday(); if (store.get('sound')) armSound(); }).catch(() => {});
 /* phones only let sound start from a touch, so when it's on, the first touch wakes it */
 let armed = false; function armSound() { if (armed || !X) return; armed = true; const f = () => { if (!store.get('sound')) return; if (!snd) { try { snd = X.sound(); } catch { return; } snd.set(air2); snd.live(view === 'today' && !document.hidden); snd.on(true); } snd.wake(); }; for (const t of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(t, f, { passive: true }); }
 let big = !!store.get('big'); const drawBig = () => { document.documentElement.classList.toggle('xl', big); all('#xtext button').forEach((b) => b.setAttribute('aria-checked', !!+b.dataset.s === big)); }; drawBig();
@@ -1844,7 +1846,7 @@ $('rplay').onclick = () => play(!$('rplay').dataset.on);
 $('rs').oninput = (e) => { play(false); frame(+e.target.value); };
 
 /* open instantly from the saved copy, then move to a newer version as soon as it's here: right away if nothing has been touched yet, or with one tap */
-const VER = 101;
+const VER = 102;
 if (!SAMPLE && 'serviceWorker' in navigator && location.protocol === 'https:') {
   const born = Date.now(); let ready = 0, asking = false, touched = false;
   const busy = () => away || TWO.busy() || (guest && !parked()) || skyUp || counting || opening || playing || wk || pv || zoomed || scrub != null || all('.sheet').some((x) => !x.hidden);
